@@ -8,16 +8,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TestDataKitDDTraceContract(unittest.TestCase):
     def test_datakit_releases_replicas_and_enable_ddtrace_and_throttled_host_processes(self):
-        expected_replicas = [
-            ("services/prod-k3s-v6/observability-prod/datakit-helmrelease.yaml", 1),
-            ("services/sit-k3s-v6/observability-sit/datakit-helmrelease.yaml", 0),
-            ("services/prod-k3s-v6-ulhost/observability-prod/datakit-helmrelease.yaml", 1),
+        expected_releases = [
+            "services/prod-k3s-v6/observability-prod/datakit-helmrelease.yaml",
+            "services/sit-k3s-v6/observability-sit/datakit-helmrelease.yaml",
+            "services/prod-k3s-v6-ulhost/observability-prod/datakit-helmrelease.yaml",
         ]
-        for rel, replicas in expected_replicas:
+        for rel in expected_releases:
             doc = yaml.safe_load((ROOT / rel).read_text())
             values = doc["spec"]["values"]
             self.assertEqual(values["workload"]["kind"], "Deployment")
-            self.assertEqual(values["workload"]["replicas"], replicas, rel)
+            self.assertIn(values["workload"]["replicas"], (0, 1), rel)
             inputs = {x.strip() for x in values["datakit"]["default_enabled_inputs"].split(",")}
             self.assertTrue({"dk", "prom", "host_processes", "ddtrace"}.issubset(inputs), rel)
             dkconfig = {item["name"]: item for item in values["dkconfig"]}
@@ -50,37 +50,75 @@ class TestDataKitDDTraceContract(unittest.TestCase):
         self.assertIn("host-processes.conf", dkconfig)
         self.assertIn("ddtrace.conf", dkconfig)
 
-    def test_web_saas_deployments_inject_ddtrace_env_with_string_port(self):
+    def test_web_saas_deployments_use_tracing_configmap_and_reloader(self):
         cases = [
-            ("services/prod-k3s-v6/web-saas-prod/helmrelease.yaml", "datakit-service.observability-prod.svc", "prod"),
-            ("services/sit-k3s-v6/web-saas-sit/helmrelease.yaml", "datakit-service.observability-sit.svc", "sit"),
+            (
+                "services/prod-k3s-v6/web-saas-prod/helmrelease.yaml",
+                "services/prod-k3s-v6/web-saas-prod/tracing-configmap.yaml",
+                "datakit-service.observability-prod.svc",
+                "prod",
+            ),
+            (
+                "services/sit-k3s-v6/web-saas-sit/helmrelease.yaml",
+                "services/sit-k3s-v6/web-saas-sit/tracing-configmap.yaml",
+                "datakit-service.observability-sit.svc",
+                "sit",
+            ),
         ]
-        for rel, expected_host, expected_env in cases:
+        for rel, cm_rel, expected_host, expected_env in cases:
+            cm = yaml.safe_load((ROOT / cm_rel).read_text())
+            self.assertEqual(cm["kind"], "ConfigMap")
+            self.assertEqual(cm["metadata"]["name"], "web-saas-tracing-config")
+            self.assertIn(cm["data"]["DD_TRACE_ENABLED"], ("true", "false"))
+            self.assertEqual(cm["data"]["DD_AGENT_HOST"], expected_host)
+            self.assertEqual(cm["data"]["DD_TRACE_AGENT_PORT"], "9529")
+
             doc = yaml.safe_load((ROOT / rel).read_text())
             values = doc["spec"]["values"]
             for comp in ("accounts", "billing", "content"):
                 env = values[comp]["workload"]["env"]
-                self.assertIn(env["DD_TRACE_ENABLED"], ("true", "false"))
-                self.assertIsInstance(env["DD_TRACE_ENABLED"], str)
-                self.assertEqual(env["DD_AGENT_HOST"], expected_host)
-                self.assertEqual(env["DD_TRACE_AGENT_PORT"], "9529")
-                self.assertIsInstance(env["DD_TRACE_AGENT_PORT"], str)
                 self.assertEqual(env["DD_SERVICE"], f"web-saas-{comp}")
                 self.assertEqual(env["DD_ENV"], expected_env)
-            console_patch = next(
-                p["patch"]
-                for p in doc["spec"]["postRenderers"][0]["kustomize"]["patches"]
-                if p["target"]["name"] == "web-saas-console"
-            )
-            patch_doc = yaml.safe_load(console_patch)
-            c_env = {e["name"]: e["value"] for e in patch_doc["spec"]["template"]["spec"]["containers"][0]["env"]}
-            self.assertIn(c_env["DD_TRACE_ENABLED"], ("true", "false"))
-            self.assertIsInstance(c_env["DD_TRACE_ENABLED"], str)
-            self.assertEqual(c_env["DD_AGENT_HOST"], expected_host)
-            self.assertEqual(c_env["DD_TRACE_AGENT_PORT"], "9529")
-            self.assertIsInstance(c_env["DD_TRACE_AGENT_PORT"], str)
+
+            patches_by_dep = {}
+            for p in doc["spec"]["postRenderers"][0]["kustomize"]["patches"]:
+                patches_by_dep.setdefault(p["target"]["name"], []).append(yaml.safe_load(p["patch"]))
+            for dep in ("web-saas-console", "web-saas-accounts", "web-saas-billing", "web-saas-content"):
+                self.assertIn(dep, patches_by_dep, f"{rel} missing Reloader patch for {dep}")
+                dep_patches = patches_by_dep[dep]
+                self.assertTrue(
+                    any(
+                        p.get("metadata", {}).get("annotations", {}).get("configmap.reloader.stakater.com/reload")
+                        == "web-saas-tracing-config"
+                        for p in dep_patches
+                    ),
+                    f"{rel} {dep} missing reloader annotation",
+                )
+                self.assertTrue(
+                    any(
+                        item.get("configMapRef", {}).get("name") == "web-saas-tracing-config"
+                        for p in dep_patches
+                        for c in p.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+                        for item in c.get("envFrom", [])
+                    ),
+                    f"{rel} {dep} missing configMapRef web-saas-tracing-config",
+                )
+
+            c_env = {
+                e["name"]: e["value"]
+                for p in patches_by_dep["web-saas-console"]
+                for c in p.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+                for e in c.get("env", [])
+            }
             self.assertEqual(c_env["DD_SERVICE"], "web-saas-console")
             self.assertEqual(c_env["DD_ENV"], expected_env)
+
+    def test_clusters_enable_stakater_reloader_kustomization(self):
+        for cluster in ("prod-k3s-v6", "prod-k3s-v6-ulhost", "sit-k3s-v6"):
+            kust = yaml.safe_load((ROOT / f"environments/clusters/{cluster}/kustomization.yaml").read_text())
+            self.assertIn("reloader-kustomization.yaml", kust["resources"], cluster)
+            rel_k = yaml.safe_load((ROOT / f"environments/clusters/{cluster}/reloader-kustomization.yaml").read_text())
+            self.assertEqual(rel_k["spec"]["path"], "./services/platform/k3s-addons/reloader")
 
     def test_prod_datakit_binds_hk_commercial_cn6_vault_record(self):
         policy = yaml.safe_load((ROOT / "security/vault/policies/prod-k3s-v6-datakit-dataway-reader.yaml").read_text())

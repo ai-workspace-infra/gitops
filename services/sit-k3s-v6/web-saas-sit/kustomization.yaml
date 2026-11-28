@@ -9,6 +9,7 @@ resources:
   - oci-repository.yaml
   - console-nginx-configmap.yaml
   - download-channels-configmap.yaml
+  - tracing-configmap.yaml
   - helmrelease.yaml
   - business-networkpolicy.yaml
   - flagger-metrics-service.yaml
