@@ -83,26 +83,28 @@ class TestDataKitDDTraceContract(unittest.TestCase):
             patches_by_dep = {}
             for p in doc["spec"]["postRenderers"][0]["kustomize"]["patches"]:
                 patches_by_dep.setdefault(p["target"]["name"], []).append(yaml.safe_load(p["patch"]))
-            for dep in ("web-saas-console", "web-saas-accounts", "web-saas-billing", "web-saas-content"):
-                self.assertIn(dep, patches_by_dep, f"{rel} missing Reloader patch for {dep}")
-                dep_patches = patches_by_dep[dep]
-                self.assertTrue(
-                    any(
-                        p.get("metadata", {}).get("annotations", {}).get("configmap.reloader.stakater.com/reload")
-                        == "web-saas-tracing-config"
-                        for p in dep_patches
-                    ),
-                    f"{rel} {dep} missing reloader annotation",
-                )
-                self.assertTrue(
-                    any(
-                        item.get("configMapRef", {}).get("name") == "web-saas-tracing-config"
-                        for p in dep_patches
-                        for c in p.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
-                        for item in c.get("envFrom", [])
-                    ),
-                    f"{rel} {dep} missing configMapRef web-saas-tracing-config",
-                )
+            global_tracing_cm = values.get("global", {}).get("tracing", {}).get("configMapName")
+            if global_tracing_cm != "web-saas-tracing-config":
+                for dep in ("web-saas-console", "web-saas-accounts", "web-saas-billing", "web-saas-content"):
+                    self.assertIn(dep, patches_by_dep, f"{rel} missing Reloader patch for {dep}")
+                    dep_patches = patches_by_dep[dep]
+                    self.assertTrue(
+                        any(
+                            p.get("metadata", {}).get("annotations", {}).get("configmap.reloader.stakater.com/reload")
+                            == "web-saas-tracing-config"
+                            for p in dep_patches
+                        ),
+                        f"{rel} {dep} missing reloader annotation",
+                    )
+                    self.assertTrue(
+                        any(
+                            item.get("configMapRef", {}).get("name") == "web-saas-tracing-config"
+                            for p in dep_patches
+                            for c in p.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+                            for item in c.get("envFrom", [])
+                        ),
+                        f"{rel} {dep} missing configMapRef web-saas-tracing-config",
+                    )
 
             c_env = {
                 e["name"]: e["value"]

@@ -29,8 +29,6 @@ spec:
               kind: Deployment
               metadata:
                 name: web-saas-accounts
-                annotations:
-                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
               spec:
                 template:
                   spec:
@@ -41,10 +39,6 @@ spec:
                           defaultMode: 0400
                     containers:
                       - name: accounts
-                        envFrom:
-                          - configMapRef:
-                              name: web-saas-tracing-config
-                              optional: true
                         env:
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
@@ -56,64 +50,20 @@ spec:
                             readOnly: true
           - target:
               kind: Deployment
-              name: web-saas-billing
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: web-saas-billing
-                annotations:
-                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: billing
-                        envFrom:
-                          - configMapRef:
-                              name: web-saas-tracing-config
-                              optional: true
-          - target:
-              kind: Deployment
-              name: web-saas-content
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: web-saas-content
-                annotations:
-                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: content
-                        envFrom:
-                          - configMapRef:
-                              name: web-saas-tracing-config
-                              optional: true
-          - target:
-              kind: Deployment
               name: web-saas-console
             patch: |
               apiVersion: apps/v1
               kind: Deployment
               metadata:
                 name: web-saas-console
-                annotations:
-                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
               spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.11.28-stripe-tier-reconciliation"
+                      delivery.svc.plus/rollout-revision: "v2026.11.29-tracing-hot-reload"
                   spec:
                     containers:
                       - name: console
-                        envFrom:
-                          - configMapRef:
-                              name: web-saas-tracing-config
-                              optional: true
                         env:
                           - name: PORT
                             value: '3000'
@@ -194,6 +144,8 @@ spec:
     global:
       environment: prod
       expectedNamespace: web-saas-prod
+      tracing:
+        configMapName: web-saas-tracing-config
     caddy:
       enabled: false
     postgresql:
@@ -204,7 +156,7 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:sha-208d8620cbe8a52ca2621d32477dbd55a8f03dd8@sha256:893aba79405e031f9c79acc4636fa87bf1153e9bf132e7c5f468707b56ffe384
+        image: ghcr.io/ai-workspace-services/console:sha-2f96df41970a2357272dc5e2da981b636b93c249@sha256:ccd4a4728e71ab895e59bae22ab39e2e12f8af33f78efb59a03ab30712bbe023
         resources:
           requests: {cpu: 50m, memory: 128Mi}
           limits: {cpu: 250m, memory: 256Mi}
@@ -251,7 +203,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-7b84ea74df3b621f4d45e251d37d1ee48c1f1612@sha256:dd590307f86ea978bf7b3c127009a99c0f0c0a08bd5c0cde939a07289e125e2e
+        image: ghcr.io/ai-workspace-services/accounts:sha-45fb72364b3cb1f4ecfaf4d08c80bc8e9dae801f@sha256:03ee8b762419437aa96eb988e1ac972d6bd9bc65b622496dd8ea62059e83c11a
         probes:
           startupProbe:
             httpGet:
@@ -297,7 +249,7 @@ spec:
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/ai-workspace-services/billing-service:sha-3f78d10f1d475976b8af047757307a62800dc13d@sha256:6bea9270368f46a15df1478725a659b3f2c46c1d307816ddaa6fddedee494334
+        image: ghcr.io/ai-workspace-services/billing-service:sha-582c9f4662e93f35dfbd667e10a9ee4ef0d1f63b@sha256:0e704b1fdc16e0f19e497fc5008ad368f57ca212a3b84fb17da712861be7991d
         probes:
           startupProbe:
             httpGet:
@@ -334,7 +286,7 @@ spec:
           KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/ai-workspace-services/docs:sha-0ba1980d2d94de9e3c32b0fff818f8784e096f59@sha256:6e48124aa15242ab3e1690c7273b90af7d965231009289e0c08cafe722d56fed
+        image: ghcr.io/ai-workspace-services/docs:sha-2795c4ee5265704a6f96eeb9bcbe54524420a703@sha256:407c76f19a649b0be1a177e25bea5c65458379a2a2e7ce6a4cf2dfeb4f3423c8
         secretRefs:
         - web-saas-secrets
         resources:

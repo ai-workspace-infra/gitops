@@ -7,7 +7,7 @@ spec:
   interval: 10m
   url: oci://ghcr.io/ai-workspace-infra/distributed-web-saas-fullstack
   ref:
-    digest: sha256:fd96509336d24bb3e8292add3fbd24ff2efb0f10c76019823841b212d13a1b62
+    digest: sha256:52264c8303dfdb8f25cab12157f34e6fa2baef5e7e3788af20d1c1b0310fda6a
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
