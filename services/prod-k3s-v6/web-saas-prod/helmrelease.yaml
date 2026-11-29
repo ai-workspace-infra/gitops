@@ -341,6 +341,7 @@ spec:
           ACCOUNTS_JWKS_URL: "http://web-saas-accounts.web-saas-prod.svc.cluster.local:80/.well-known/jwks.json"
           PUBLIC_URL: "https://accounts.svc.plus"
           XCONNECT_AGENT_USERS_CACHE_TTL: "15s"
+          XCONNECT_NODES_CACHE_TTL: "1h"
           OTEL_SERVICE_NAME: web-saas-xconnect-controller
           OTEL_ENVIRONMENT: prod
           OTEL_EXPORTER_OTLP_PROTOCOL: grpc
