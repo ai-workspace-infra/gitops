@@ -6,6 +6,7 @@ resources:
 - oci-repository.yaml
 - console-nginx-configmap.yaml
 - download-channels-configmap.yaml
+- tracing-configmap.yaml
 - helmrelease.yaml
 - vault-secrets.yaml
 - database-vault-secrets.yaml

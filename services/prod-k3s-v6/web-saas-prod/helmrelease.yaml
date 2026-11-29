@@ -1,7 +1,8 @@
 # ==============================================================================
-# DDTrace 链路追踪快速开关 (GitOps HelmRelease Values):
-# - 业务侧快速关闭: 将下方各组件 env 中 DD_TRACE_ENABLED 设为 "false"
-#   (升级至 chart >= 0.2.20 后可直接通过 values.global.tracing.ddtrace.enabled: true/false 统一控制)
+# Option B: DDTrace 链路追踪开关 (GitOps ConfigMap + Stakater Reloader):
+# - 业务侧切换: 修改本目录 tracing-configmap.yaml (web-saas-tracing-config) 中的
+#   DD_TRACE_ENABLED ("true"/"false") 与 TRACING_PROVIDER，Stakater Reloader 自动触发
+#   console / accounts / billing / content 无损滚动重启。
 # - 采集器侧快速关闭: 将 observability-prod/datakit-helmrelease.yaml 的 workload.replicas 设为 0
 # ==============================================================================
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -28,6 +29,8 @@ spec:
               kind: Deployment
               metadata:
                 name: web-saas-accounts
+                annotations:
+                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
               spec:
                 template:
                   spec:
@@ -38,6 +41,10 @@ spec:
                           defaultMode: 0400
                     containers:
                       - name: accounts
+                        envFrom:
+                          - configMapRef:
+                              name: web-saas-tracing-config
+                              optional: true
                         env:
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
@@ -49,12 +56,52 @@ spec:
                             readOnly: true
           - target:
               kind: Deployment
+              name: web-saas-billing
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: web-saas-billing
+                annotations:
+                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: billing
+                        envFrom:
+                          - configMapRef:
+                              name: web-saas-tracing-config
+                              optional: true
+          - target:
+              kind: Deployment
+              name: web-saas-content
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: web-saas-content
+                annotations:
+                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: content
+                        envFrom:
+                          - configMapRef:
+                              name: web-saas-tracing-config
+                              optional: true
+          - target:
+              kind: Deployment
               name: web-saas-console
             patch: |
               apiVersion: apps/v1
               kind: Deployment
               metadata:
                 name: web-saas-console
+                annotations:
+                  configmap.reloader.stakater.com/reload: "web-saas-tracing-config"
               spec:
                 template:
                   metadata:
@@ -63,6 +110,10 @@ spec:
                   spec:
                     containers:
                       - name: console
+                        envFrom:
+                          - configMapRef:
+                              name: web-saas-tracing-config
+                              optional: true
                         env:
                           - name: PORT
                             value: '3000'
@@ -90,22 +141,10 @@ spec:
                             value: ghcr.io/ai-workspace-services/console:sha-208d8620cbe8a52ca2621d32477dbd55a8f03dd8@sha256:893aba79405e031f9c79acc4636fa87bf1153e9bf132e7c5f468707b56ffe384
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
-                          - name: DD_TRACE_ENABLED
-                            value: "false"
-                          - name: OTEL_SDK_DISABLED
-                            value: "true"
-                          - name: TRACING_PROVIDER
-                            value: "none"
-                          - name: DD_AGENT_HOST
-                            value: datakit-service.observability-prod.svc
-                          - name: DD_TRACE_AGENT_PORT
-                            value: "9529"
                           - name: DD_SERVICE
                             value: web-saas-console
                           - name: DD_ENV
                             value: prod
-                          - name: DD_TRACE_PROPAGATION_STYLE
-                            value: datadog,tracecontext
                         securityContext:
                           capabilities:
                             add: [CHOWN, SETUID, SETGID]
@@ -205,14 +244,8 @@ spec:
           ACCOUNTS_AGENT_USERS_CACHE_TTL: "15s"
           ACCOUNTS_MARKETING_EMAIL_POLL_INTERVAL: "60s"
           GOMEMLIMIT: "400MiB"
-          DD_TRACE_ENABLED: "false"
-          OTEL_SDK_DISABLED: "true"
-          TRACING_PROVIDER: "none"
-          DD_AGENT_HOST: datakit-service.observability-prod.svc
-          DD_TRACE_AGENT_PORT: "9529"
           DD_SERVICE: web-saas-accounts
           DD_ENV: prod
-          DD_TRACE_PROPAGATION_STYLE: datadog,tracecontext
         secretRefs:
         - web-saas-secrets
         - accounts-db-runtime
@@ -259,14 +292,8 @@ spec:
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
           IMAGE: ghcr.io/ai-workspace-services/billing-service:sha-3f78d10f1d475976b8af047757307a62800dc13d@sha256:6bea9270368f46a15df1478725a659b3f2c46c1d307816ddaa6fddedee494334
-          DD_TRACE_ENABLED: "false"
-          OTEL_SDK_DISABLED: "true"
-          TRACING_PROVIDER: "none"
-          DD_AGENT_HOST: datakit-service.observability-prod.svc
-          DD_TRACE_AGENT_PORT: "9529"
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
-          DD_TRACE_PROPAGATION_STYLE: datadog,tracecontext
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
@@ -305,14 +332,8 @@ spec:
         env:
           KNOWLEDGE_REPO_PATH: /tmp/knowledge
           KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
-          DD_TRACE_ENABLED: "false"
-          OTEL_SDK_DISABLED: "true"
-          TRACING_PROVIDER: "none"
-          DD_AGENT_HOST: datakit-service.observability-prod.svc
-          DD_TRACE_AGENT_PORT: "9529"
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-          DD_TRACE_PROPAGATION_STYLE: datadog,tracecontext
         image: ghcr.io/ai-workspace-services/docs:sha-0ba1980d2d94de9e3c32b0fff818f8784e096f59@sha256:6e48124aa15242ab3e1690c7273b90af7d965231009289e0c08cafe722d56fed
         secretRefs:
         - web-saas-secrets

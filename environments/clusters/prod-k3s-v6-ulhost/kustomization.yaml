@@ -12,5 +12,6 @@ resources:
   - postgresql-kustomization.yaml
   - ingress-kustomization.yaml
   - observability-kustomization.yaml
+  - reloader-kustomization.yaml
   - web-saas-kustomization.yaml
   - cluster-identities-kustomization.yaml
