@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.11.30-geo-seo-batch1"
+                      delivery.svc.plus/rollout-revision: "v2026.11.30-geo-seo-batch1-r2"
                   spec:
                     containers:
                       - name: console
@@ -100,7 +100,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-208d8620cbe8a52ca2621d32477dbd55a8f03dd8@sha256:893aba79405e031f9c79acc4636fa87bf1153e9bf132e7c5f468707b56ffe384
+                            value: ghcr.io/ai-workspace-services/console:sha-2eaaea644fa20e48b7206a5f07ad325913f82e23@sha256:5548c76cb22b1207ac931546ab4efb83b92c02a1654b849eaf4ec5208e4b8cb6
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: DD_SERVICE
@@ -168,10 +168,10 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:sha-2f96df41970a2357272dc5e2da981b636b93c249@sha256:ccd4a4728e71ab895e59bae22ab39e2e12f8af33f78efb59a03ab30712bbe023
+        image: ghcr.io/ai-workspace-services/console:sha-2eaaea644fa20e48b7206a5f07ad325913f82e23@sha256:5548c76cb22b1207ac931546ab4efb83b92c02a1654b849eaf4ec5208e4b8cb6
         resources:
-          requests: {cpu: 50m, memory: 128Mi}
-          limits: {cpu: 250m, memory: 256Mi}
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: 500m, memory: 512Mi}
         volumes:
           - name: nginx-config
             configMap:
