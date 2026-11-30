@@ -95,7 +95,7 @@ data:
       }
 
       location / {
-        try_files $uri $uri/ @frontend_server;
+        try_files $uri $uri/index.html @frontend_server;
       }
 
       location @frontend_server {

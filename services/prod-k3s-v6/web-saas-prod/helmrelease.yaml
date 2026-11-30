@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.11.29-tracing-hot-reload"
+                      delivery.svc.plus/rollout-revision: "v2026.11.30-geo-seo-batch1"
                   spec:
                     containers:
                       - name: console
@@ -84,6 +84,11 @@ spec:
                             value: http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
                           - name: RUNTIME_DOCS_SERVICE_URL
                             value: http://web-saas-content.web-saas-prod.svc.cluster.local:80
+                          - name: INTERNAL_SERVICE_TOKEN
+                            valueFrom:
+                              secretKeyRef:
+                                name: web-saas-secrets
+                                key: INTERNAL_SERVICE_TOKEN
                           - name: RUNTIME_BILLING_SERVICE_URL
                             value: http://web-saas-billing.web-saas-prod.svc.cluster.local:80
                           - name: CONSOLE_PING_UPSTREAM_PROBE
