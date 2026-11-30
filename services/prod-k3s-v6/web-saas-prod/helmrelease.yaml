@@ -37,6 +37,10 @@ spec:
                         secret:
                           secretName: accounts-controller-config
                           defaultMode: 0400
+                      - name: accounts-stripe-profiles
+                        secret:
+                          secretName: accounts-stripe-profiles
+                          defaultMode: 0400
                     containers:
                       - name: accounts
                         env:
@@ -47,6 +51,9 @@ spec:
                         volumeMounts:
                           - name: accounts-controller-config
                             mountPath: /var/run/accounts-controller-config
+                            readOnly: true
+                          - name: accounts-stripe-profiles
+                            mountPath: /var/run/accounts-stripe-profiles
                             readOnly: true
           - target:
               kind: Deployment
@@ -198,6 +205,8 @@ spec:
           GOMEMLIMIT: "400MiB"
           DD_SERVICE: web-saas-accounts
           DD_ENV: prod
+          STRIPE_PROFILES_FILE: /var/run/accounts-stripe-profiles/stripe-profiles.json
+          STRIPE_DEFAULT_PROFILE: hk
         secretRefs:
         - web-saas-secrets
         - accounts-db-runtime
