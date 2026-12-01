@@ -1,0 +1,91 @@
+# Hybrid content split for /docs*, /blogs*, and /blog* across xworktech.com and console.svc.plus:
+# - Routes public crawler-heavy content completely off web-saas-console into Fluxgate
+#   (Cloudflare Worker + Pages weight 100 -> Go web-saas-content weight 0 fallback).
+# - Crawlers are allowed (never 403) and rate/concurrency-limited at priority 280.
+# - ClusterIP Service forbids spec.failover.service.healthCheck in Traefik v3.
+---
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: fluxgate-content-failover
+  namespace: ingress-prod
+spec:
+  failover:
+    service:
+      name: fluxgate
+      port: 8080
+    fallback:
+      name: web-saas-content
+      namespace: web-saas-prod
+      port: 80
+    errors:
+      status:
+        - "502-504"
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-xworktech-content-hybrid
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: >-
+        Host(`xworktech.com`) &&
+        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`)) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-content-failover
+          kind: TraefikService
+    - match: >-
+        Host(`xworktech.com`) &&
+        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`))
+      kind: Rule
+      priority: 260
+      services:
+        - name: fluxgate-content-failover
+          kind: TraefikService
+  tls:
+    secretName: brand-console-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-console-content-hybrid
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: >-
+        Host(`console.svc.plus`) &&
+        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`)) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-content-failover
+          kind: TraefikService
+    - match: >-
+        Host(`console.svc.plus`) &&
+        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`))
+      kind: Rule
+      priority: 260
+      services:
+        - name: fluxgate-content-failover
+          kind: TraefikService
+  tls:
+    secretName: console-tls
