@@ -16,3 +16,4 @@ resources:
 - fluxgate-helmrelease.yaml
 - fluxgate-noncore-routes.yaml
 - fluxgate-console-routes.yaml
+- traefik-crawler-ratelimit.yaml
