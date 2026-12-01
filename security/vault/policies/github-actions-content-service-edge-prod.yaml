@@ -1,0 +1,14 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: github-actions-content-service-edge-prod
+  description: Least-privilege Vault policy for ai-workspace-services/content-service Cloudflare Pages/Worker deployment on main.
+spec:
+  paths:
+  - path: kv/data/prod/serverless/cloudflare
+    capabilities:
+    - read
+  - path: kv/metadata/prod/serverless/cloudflare
+    capabilities:
+    - read
