@@ -7,8 +7,13 @@
 #          ▼
 #   [xworkmate-bridge] (:8787) ── 连接与事件转发层 (薄控制面)
 #          │
-#          ├─── 在线即时任务直通 ──► [DSH Harness (:3000)] (调度各类 Agent CLI / 执行体)
-#          └─── 离线后台任务编排 ──► [DS-Bot (:3080/13080)] (角色规划与任务编排层)
+#          ├─── 在线即时任务 ──► [dsh-acp-agent (:8795/acp WebSocket)]
+#          │                         xworkmate-go-core adapter acp-agent
+#          │                           --command dsh --args "--profile acp"
+#          │                           --provider-id deepseek-harness
+#          │                         └─ child: dsh --profile acp (官方 ACP stdio)
+#          │                    不要再假设 DSH HTTP :3000 / POST /rpc / GET /health
+#          └─── 离线后台任务编排 ──► [DS-Bot (:3080/13080)] (角色规划与任务编排层；本轮未切生产)
 #                                         │
 #          ┌──────────────────────────────┴──────────────────────────────┐
 #          ▼                                                             ▼
@@ -127,15 +132,41 @@ services:
       - workspace_net
     ports:
       - "${LISTEN_IP:-127.0.0.1}:${CPA_PORT:-8317}:8317"
-  # DSH Harness: DeepSeek-Harness 编排核心 (调度器 / stdio worker)
-  dsh-harness:
-    image: ${DSH_IMAGE:-ghcr.io/deepseek-ai/deepseek-harness:latest}
+  # Official DSH path (ACP stdio, not HTTP :3000).
+  # `@deepseek-ai/dsh@latest` (`dsh web` included) does not implement
+  # GET /health or POST /rpc session/new on :3000. Official automation is:
+  #   xworkmate-go-core adapter acp-agent --command dsh --args "--profile acp"
+  #     --provider-id deepseek-harness --listen 0.0.0.0:8795
+  #   child process: dsh --profile acp  (npx @deepseek-ai/dsh@latest)
+  # Official upstream publishes no production Dockerfile. The image must be an
+  # operator-built artifact that contains Node, floating `@deepseek-ai/dsh@latest`,
+  # and the xworkmate-go-core adapter binary. Do not treat
+  # ghcr.io/deepseek-ai/deepseek-harness:latest as a proven :3000 HTTP server.
+  dsh-acp-agent:
+    image: ${DSH_ACP_AGENT_IMAGE:-${DSH_IMAGE:-ghcr.io/ai-workspace-lab/dsh-acp-agent:unverified}}
     pull_policy: ${PULL_POLICY_DSH:-if_not_present}
-    container_name: workspace-dsh-harness
+    container_name: workspace-dsh-acp-agent
     restart: unless-stopped
+    command:
+      - xworkmate-go-core
+      - adapter
+      - acp-agent
+      - --command
+      - dsh
+      - --args
+      - --profile acp
+      - --provider-id
+      - deepseek-harness
+      - --listen
+      - 0.0.0.0:8795
     environment:
       NODE_ENV: production
       DSH_HOME: /app/.dsh
+      ACP_AGENT_ADAPTER_AUTH_TOKEN: ${ACP_AGENT_ADAPTER_AUTH_TOKEN:?ACP_AGENT_ADAPTER_AUTH_TOKEN is required}
+      ACP_AGENT_ADAPTER_COMMAND: dsh
+      ACP_AGENT_ADAPTER_ARGS: "--profile acp"
+      ACP_AGENT_ADAPTER_PROVIDER_ID: deepseek-harness
+      ACP_AGENT_ADAPTER_LISTEN_ADDR: "0.0.0.0:8795"
       DSH_MCP_ENDPOINT: "http://qmd:8181/mcp"
       DSH_MCP_TOKEN: ${QMD_MCP_TOKEN}
       DEEPSEEK_BASE_URL: "http://litellm:4000/v1"
@@ -149,6 +180,10 @@ services:
         condition: service_started
     networks:
       - workspace_net
+    expose:
+      - "8795"
+    ports:
+      - "${LISTEN_IP:-127.0.0.1}:${DSH_ACP_AGENT_PORT:-8795}:8795"
 
   # DS-Bot: DeepSeek-Bot 角色选择与任务编排插件
   ds-bot:
@@ -159,7 +194,7 @@ services:
     environment:
       DSH_HOST: "0.0.0.0"
       DSH_LISTEN_PORT: "3080"
-      DSH_TRUSTED_HOST: "localhost,127.0.0.1,xworkmate-bridge,dsh-harness"
+      DSH_TRUSTED_HOST: "localhost,127.0.0.1,xworkmate-bridge,dsh-acp-agent"
       DEEPSEEK_BASE_URL: "http://litellm:4000/v1"
       DEEPSEEK_API_KEY: ${LITELLM_MASTER_KEY:-sk-litellm-master-key}
     volumes:
@@ -168,11 +203,14 @@ services:
     ports:
       - "${LISTEN_IP:-127.0.0.1}:${DS_BOT_PORT:-13080}:3080"
     depends_on:
-      - dsh-harness
+      - dsh-acp-agent
     networks:
       - workspace_net
 
-  # xworkmate-bridge: 连接与事件转发层 (替代原有 openclaw-gateway 依赖，直连 DSH + DS-Bot)
+  # xworkmate-bridge: 连接与事件转发层。在线同步任务走官方 ACP 包装，
+  # 不要把 BRIDGE_DSH_HARNESS_URL 指向 http://dsh-harness:3000。
+  # 本文件是目标态，未授权不得把现网 xworkmate-bridge.svc.plus 的
+  # BRIDGE_ROUTER_TYPE 切到 dsh。
   xworkmate-bridge:
     image: ${BRIDGE_IMAGE:-ghcr.io/ai-workspace-lab/xworkmate-bridge:v1.0-beta2}
     pull_policy: ${PULL_POLICY_BRIDGE:-if_not_present}
@@ -182,7 +220,8 @@ services:
       AI_WORKSPACE_AUTH_TOKEN: ${AI_WORKSPACE_AUTH_TOKEN:?AI_WORKSPACE_AUTH_TOKEN is required}
       BRIDGE_AUTH_TOKEN: ${AI_WORKSPACE_AUTH_TOKEN}
       BRIDGE_ROUTER_TYPE: "dsh"
-      BRIDGE_DSH_HARNESS_URL: "http://dsh-harness:3000"
+      DEEPSEEK_HARNESS_RPC_URL: "ws://dsh-acp-agent:8795/acp"
+      UPSTREAM_AUTHORIZATION_HEADER: "Bearer ${ACP_AGENT_ADAPTER_AUTH_TOKEN}"
       BRIDGE_DS_BOT_URL: "http://ds-bot:3080"
       BRIDGE_QMD_INGEST_API_URL: ${BRIDGE_QMD_INGEST_API_URL:-http://qmd:8181/api/v1/agent/ingest}
       BRIDGE_QMD_INGEST_TOKEN: ${QMD_INGEST_TOKEN}
@@ -194,6 +233,8 @@ services:
     depends_on:
       qmd:
         condition: service_healthy
+      dsh-acp-agent:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "curl -f -H \"Authorization: Bearer ${AI_WORKSPACE_AUTH_TOKEN}\" http://127.0.0.1:8787/api/v1/agent/catalog || bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/8787' || exit 1"]
       interval: 10s
