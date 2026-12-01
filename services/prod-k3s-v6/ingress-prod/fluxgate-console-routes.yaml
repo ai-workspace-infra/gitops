@@ -1,6 +1,6 @@
 # Pluggable Traefik -> Fluxgate Phase 1 static offload for console.svc.plus:
-# - Static marketing pages & /robots.txt, /favicon.ico -> Fluxgate (cf_pages weight 100) + web-saas-console Pod fallback (weight 0).
-# - Dynamic /panel*, /login*, /api/*, /healthz, /_next/static/*, console-selfhost-prod-v6.svc.plus, and xworktech.com
+# - Static marketing pages & /favicon.ico -> Fluxgate (cf_pages weight 100) + web-saas-console Pod fallback (weight 0).
+# - Dynamic /panel*, /login*, /api/*, /robots.txt, /healthz, /_next/static/*, console-selfhost-prod-v6.svc.plus, and xworktech.com
 #   remain directly routed by traefik-ingress -> web-saas-console.
 # - ClusterIP Service forbids spec.healthCheck in Traefik v3; native readinessProbe + failover errors handle fallback.
 ---
@@ -42,7 +42,6 @@ spec:
         Path(`/terms`) || Path(`/terms/`) ||
         Path(`/support`) || Path(`/support/`) ||
         Path(`/xworkmate-suite`) || Path(`/xworkmate-suite/`) ||
-        Path(`/robots.txt`) ||
         Path(`/favicon.ico`)
         )
       kind: Rule
