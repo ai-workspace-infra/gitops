@@ -302,7 +302,7 @@ spec:
           KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/ai-workspace-services/docs:sha-f1124c30623b8027476a4edd299615e318ebafd4@sha256:ee2c7b7b34dbd8844eb02012afc3d04c2fe11115c4aaf62755301a661862fd87
+        image: ghcr.io/ai-workspace-services/docs:sha-f5e981e27dded0c1a6315895192f7de6e8a1a260@sha256:3e7e4c06768038407bec2004ce1dd7b48cc728da0810581e5809ad00d7df8ac3
         secretRefs:
         - web-saas-secrets
         resources:
