@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: openmausbot
+  namespace: openmausbot-sit
+  labels:
+    app.kubernetes.io/name: openmausbot
+    app.kubernetes.io/part-of: openmausbot
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: openmausbot
+  ports:
+    - name: http
+      port: 8799
+      targetPort: http
+      protocol: TCP
+    - name: hooks
+      port: 8800
+      targetPort: hooks
+      protocol: TCP

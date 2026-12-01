@@ -9,6 +9,7 @@ resources:
   - ../../observability-kustomization.yaml
   - ../../vpa-kustomization.yaml
   - ../../platform-mcp-kustomization.yaml
+  - ../../openmausbot-kustomization.yaml
   - ../../ingress-kustomization.yaml
   - ../../ingress-routes-kustomization.yaml
   - ../../external-dns-kustomization.yaml
@@ -98,6 +99,19 @@ patches:
       group: kustomize.toolkit.fluxcd.io
       version: v1
       kind: Kustomization
+      name: openmausbot-sit
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/path
+        value: ./services/sit-k3s-v6/overlays/contabo-vps/openmausbot-sit
+      - op: replace
+        path: /spec/suspend
+        value: false
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
       name: ingress-sit
       namespace: flux-system
     patch: |-
@@ -170,6 +184,20 @@ patches:
         path: /spec/ref
         value:
           tag: sit-k3s-v6-contabo-ingress-r1
+  # This unit is not in sit-k3s-v6-contabo-r29. Follow main until the next
+  # immutable SIT tag includes services/sit-k3s-v6/openmausbot-sit and this
+  # overlay, then drop this exception so the source is pinned with the rest.
+  - target:
+      group: source.toolkit.fluxcd.io
+      version: v1
+      kind: GitRepository
+      name: openmausbot-sit-config
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/ref
+        value:
+          branch: main
   # Root source follows main (applied after the tag patch above).
   - target:
       group: source.toolkit.fluxcd.io
