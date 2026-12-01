@@ -93,3 +93,39 @@ spec:
   url: https://github.com/ai-workspace-infra/gitops.git
   ref:
     branch: main
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: openmausbot-sit-config
+  namespace: flux-system
+spec:
+  suspend: false
+  interval: 1m
+  url: https://github.com/ai-workspace-infra/gitops.git
+  ref:
+    branch: main
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: xworkmate-bridge-sit-config
+  namespace: flux-system
+spec:
+  suspend: false
+  interval: 1m
+  url: https://github.com/ai-workspace-infra/gitops.git
+  ref:
+    branch: main
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ai-desktop-sit-config
+  namespace: flux-system
+spec:
+  suspend: false
+  interval: 1m
+  url: https://github.com/ai-workspace-infra/gitops.git
+  ref:
+    branch: main

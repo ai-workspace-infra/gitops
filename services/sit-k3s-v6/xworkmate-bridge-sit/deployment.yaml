@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xworkmate-bridge
+  namespace: xworkmate-bridge-sit
+  labels:
+    app.kubernetes.io/name: xworkmate-bridge
+    app.kubernetes.io/part-of: xworkmate-bridge-sit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: xworkmate-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: xworkmate-bridge
+        app.kubernetes.io/part-of: xworkmate-bridge-sit
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: xworkmate-bridge
+          # Last published GHCR image as of 2026-12-01 (commit d128940 / daily-build-2026.10.24-r2).
+          # runtime-0922129732f7 (#41) has binaries only; do not set BRIDGE_ROUTER_TYPE here.
+          image: ghcr.io/ai-workspace-lab/xworkmate-bridge:d128940bd060817faf9aa0006fe1bf7c44fa97c7@sha256:81670c9d83730ac5489523bcefbdcd2dd10b76399953244c9ec2e9170382f9ec
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ACP_LISTEN_ADDR
+              value: 0.0.0.0:8787
+            - name: BRIDGE_ACCOUNTS_INTROSPECTION_URL
+              value: https://accounts.svc.plus
+            - name: BRIDGE_ACCOUNTS_SESSION_API_URL
+              value: https://accounts.svc.plus
+            - name: BRIDGE_ACCOUNTS_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: xworkmate-bridge-sit-runtime
+                  key: BRIDGE_ACCOUNTS_SERVICE_TOKEN
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8787
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /api/ping
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /api/ping
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: business-namespaces-ingress
+  namespace: openmausbot-sit
+# Ingress only. Egress is intentionally unrestricted (no Egress policyType):
+# the server and bot engines need outbound HTTPS to model providers, npm/GHCR,
+# and the public control URLs. Do not tighten egress without an allow-list.
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - ingress-sit
+                  - openmausbot-sit

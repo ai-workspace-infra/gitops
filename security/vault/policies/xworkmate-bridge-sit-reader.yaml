@@ -1,0 +1,14 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: xworkmate-bridge-sit-reader
+spec:
+  # Secrets only; field list: services/sit-k3s-v6/xworkmate-bridge-sit/SECRETS.md.
+  paths:
+    - path: kv/data/sit/xworkmate-bridge-sit/runtime
+      capabilities: [read]
+    - path: auth/token/renew-self
+      capabilities: [update]
+    - path: auth/token/lookup-self
+      capabilities: [read]

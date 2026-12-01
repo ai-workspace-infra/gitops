@@ -1,0 +1,17 @@
+# Host-backend service (no pod selector). The EndpointSlice points at the
+# node-local CNI bridge, same pattern as qmd-hub-sync in ingress-sit-routes.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-desktop
+  namespace: ai-desktop-sit
+  labels:
+    app.kubernetes.io/name: ai-desktop
+    app.kubernetes.io/part-of: ai-desktop-sit
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8091
+      targetPort: 8091
+      protocol: TCP
