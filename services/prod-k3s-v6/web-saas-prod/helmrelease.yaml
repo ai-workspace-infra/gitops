@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.01-ai-workspace-dsh-app"
+                      delivery.svc.plus/rollout-revision: "v2026.12.01-fix-console-oom"
                   spec:
                     containers:
                       - name: console
@@ -100,9 +100,11 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-43d0af5b4019f8826fcff4c50c98f8fb75c8701b@sha256:5c1efb26015893e4fd432b3a3d138ac2dbcc5591c80ca34d01deef5f97958acc
+                            value: ghcr.io/ai-workspace-services/console:sha-ecff1514808f2e85e2d42fab75a61c62b6ba0549@sha256:2c78352d83279362b2ae54dd86d7c42d47d5457e916bc17e42adec0f75fbb0ba
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
+                          - name: NODE_OPTIONS
+                            value: "--max-old-space-size=384"
                           - name: DD_SERVICE
                             value: web-saas-console
                           - name: DD_ENV
@@ -112,26 +114,26 @@ spec:
                             add: [CHOWN, SETUID, SETGID]
                         startupProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           periodSeconds: 5
-                          timeoutSeconds: 3
+                          timeoutSeconds: 5
                           failureThreshold: 18
                         readinessProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           periodSeconds: 10
-                          timeoutSeconds: 3
+                          timeoutSeconds: 5
                           failureThreshold: 3
                         livenessProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           initialDelaySeconds: 20
                           periodSeconds: 10
-                          timeoutSeconds: 3
-                          failureThreshold: 3
+                          timeoutSeconds: 5
+                          failureThreshold: 5
           - target:
               kind: Deployment
               name: web-saas-content
@@ -168,7 +170,7 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:sha-43d0af5b4019f8826fcff4c50c98f8fb75c8701b@sha256:5c1efb26015893e4fd432b3a3d138ac2dbcc5591c80ca34d01deef5f97958acc
+        image: ghcr.io/ai-workspace-services/console:sha-ecff1514808f2e85e2d42fab75a61c62b6ba0549@sha256:2c78352d83279362b2ae54dd86d7c42d47d5457e916bc17e42adec0f75fbb0ba
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
