@@ -12,13 +12,15 @@ spec:
   bound_claims_type: glob
   token_no_default_policy: true
   token_type: batch
-  token_ttl: 20m
-  token_max_ttl: 20m
-  token_explicit_max_ttl: 20m
+  token_ttl: 30m
+  token_max_ttl: 30m
+  token_explicit_max_ttl: 30m
   bound_claims:
     repository: ai-workspace-services/content-service
+    environment: prod
     ref:
     - refs/heads/main
+    ref_protected: 'true'
     job_workflow_ref:
     - ai-workspace-services/content-service/.github/workflows/deploy-content-edge.yml@refs/heads/main
   token_policies:
