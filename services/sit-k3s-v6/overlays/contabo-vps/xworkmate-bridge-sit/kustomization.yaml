@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../xworkmate-bridge-sit
+  - ingressroute.yaml
+patches:
+  - target:
+      group: external-secrets.io
+      version: v1
+      kind: SecretStore
+      name: xworkmate-bridge-sit-reader
+      namespace: xworkmate-bridge-sit
+    patch: |-
+      - op: replace
+        path: /spec/provider/vault/auth/jwt/path
+        value: jwt-sit-k3s-v6-contabo-vps
+      - op: replace
+        path: /spec/provider/vault/auth/jwt/role
+        value: sit-k3s-v6-contabo-vps-xworkmate-bridge-sit-reader
+      - op: replace
+        path: /spec/provider/vault/auth/jwt/kubernetesServiceAccountToken/audiences/0
+        value: vault-sit-k3s-v6-contabo-vps-xworkmate-bridge-sit-reader

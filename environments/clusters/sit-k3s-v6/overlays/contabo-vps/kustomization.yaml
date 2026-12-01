@@ -10,6 +10,8 @@ resources:
   - ../../vpa-kustomization.yaml
   - ../../platform-mcp-kustomization.yaml
   - ../../openmausbot-kustomization.yaml
+  - ../../xworkmate-bridge-kustomization.yaml
+  - ../../ai-desktop-kustomization.yaml
   - ../../ingress-kustomization.yaml
   - ../../ingress-routes-kustomization.yaml
   - ../../external-dns-kustomization.yaml
@@ -112,6 +114,32 @@ patches:
       group: kustomize.toolkit.fluxcd.io
       version: v1
       kind: Kustomization
+      name: xworkmate-bridge-sit
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/path
+        value: ./services/sit-k3s-v6/overlays/contabo-vps/xworkmate-bridge-sit
+      - op: replace
+        path: /spec/suspend
+        value: false
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: ai-desktop-sit
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/path
+        value: ./services/sit-k3s-v6/overlays/contabo-vps/ai-desktop-sit
+      - op: replace
+        path: /spec/suspend
+        value: false
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
       name: ingress-sit
       namespace: flux-system
     patch: |-
@@ -184,14 +212,36 @@ patches:
         path: /spec/ref
         value:
           tag: sit-k3s-v6-contabo-ingress-r1
-  # This unit is not in sit-k3s-v6-contabo-r29. Follow main until the next
-  # immutable SIT tag includes services/sit-k3s-v6/openmausbot-sit and this
-  # overlay, then drop this exception so the source is pinned with the rest.
+  # These units are not in sit-k3s-v6-contabo-r29. Follow main until the next
+  # immutable SIT tag includes the OpenMausBot / SIT Bridge / ai-desktop units
+  # and this overlay, then drop these exceptions so the sources are pinned with the rest.
   - target:
       group: source.toolkit.fluxcd.io
       version: v1
       kind: GitRepository
       name: openmausbot-sit-config
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/ref
+        value:
+          branch: main
+  - target:
+      group: source.toolkit.fluxcd.io
+      version: v1
+      kind: GitRepository
+      name: xworkmate-bridge-sit-config
+      namespace: flux-system
+    patch: |-
+      - op: replace
+        path: /spec/ref
+        value:
+          branch: main
+  - target:
+      group: source.toolkit.fluxcd.io
+      version: v1
+      kind: GitRepository
+      name: ai-desktop-sit-config
       namespace: flux-system
     patch: |-
       - op: replace

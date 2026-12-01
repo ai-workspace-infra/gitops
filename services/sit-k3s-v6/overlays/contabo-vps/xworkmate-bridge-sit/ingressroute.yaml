@@ -1,0 +1,31 @@
+# Public hostname is bridge.svc.plus only. This is not
+# xworkmate-bridge.svc.plus, cn-xworkmate-bridge.svc.plus, or
+# internal-xworkmate-bridge.svc.plus. TLS reuses shared-observability-tls.
+# No ExternalDNS annotation or external-dns label until the backend is healthy.
+# Independent of mausbot.svc.plus and ai-desktop.svc.plus; do not proxy here.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: xworkmate-bridge-sit
+  namespace: ingress-sit
+  labels:
+    app.kubernetes.io/name: xworkmate-bridge
+    app.kubernetes.io/part-of: xworkmate-bridge-sit
+    platform.svc.plus/cluster: sit-k3s-v6
+    platform.svc.plus/environment: sit
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`bridge.svc.plus`)
+      kind: Rule
+      services:
+        - name: xworkmate-bridge
+          namespace: xworkmate-bridge-sit
+          port: 8787
+          passHostHeader: true
+          responseForwarding:
+            flushInterval: -1ms
+  tls:
+    secretName: shared-observability-tls
