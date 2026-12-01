@@ -1,0 +1,14 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: openmausbot-reader
+spec:
+  # Secrets only; field list: services/sit-k3s-v6/openmausbot-sit/SECRETS.md.
+  paths:
+    - path: kv/data/sit/openmausbot/runtime
+      capabilities: [read]
+    - path: auth/token/renew-self
+      capabilities: [update]
+    - path: auth/token/lookup-self
+      capabilities: [read]

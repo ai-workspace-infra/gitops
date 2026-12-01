@@ -1,0 +1,42 @@
+# Public hostname is mausbot.svc.plus only (not mausbot-sit.onwalk.net or
+# mausbot-sit.svc.plus). TLS reuses the existing *.svc.plus wildcard Secret
+# shared-observability-tls in ingress-sit.
+# No ExternalDNS annotation or external-dns label until the backend is healthy.
+# No forwardAuth / accounts.svc.plus SSO. passHostHeader and flushInterval
+# follow the xconnect-gateway IngressRoute in this overlay.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: openmausbot
+  namespace: ingress-sit
+  labels:
+    app.kubernetes.io/name: openmausbot
+    app.kubernetes.io/part-of: openmausbot
+    platform.svc.plus/cluster: sit-k3s-v6
+    platform.svc.plus/environment: sit
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`mausbot.svc.plus`) && PathPrefix(`/hooks/`)
+      kind: Rule
+      priority: 100
+      services:
+        - name: openmausbot
+          namespace: openmausbot-sit
+          port: 8800
+          passHostHeader: true
+          responseForwarding:
+            flushInterval: -1ms
+    - match: Host(`mausbot.svc.plus`)
+      kind: Rule
+      services:
+        - name: openmausbot
+          namespace: openmausbot-sit
+          port: 8799
+          passHostHeader: true
+          responseForwarding:
+            flushInterval: -1ms
+  tls:
+    secretName: shared-observability-tls

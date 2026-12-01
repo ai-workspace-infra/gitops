@@ -1,0 +1,17 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultKubernetesJWTAuthRole
+metadata:
+  name: sit-k3s-v6-openmausbot-reader
+  description: SIT ESO identity for the OpenMausBot runtime secret record (kv/sit/openmausbot/runtime).
+spec:
+  role_type: jwt
+  user_claim: sub
+  bound_subject: system:serviceaccount:openmausbot-sit:openmausbot-reader
+  bound_audiences: [vault-sit-k3s-v6-openmausbot-reader]
+  token_no_default_policy: true
+  token_type: batch
+  token_ttl: 10m
+  token_max_ttl: 10m
+  token_explicit_max_ttl: 10m
+  token_policies: [openmausbot-reader]

@@ -11,6 +11,7 @@ resources:
   - reloader-kustomization.yaml
   - vpa-kustomization.yaml
   - platform-mcp-kustomization.yaml
+  - openmausbot-kustomization.yaml
   - ingress-kustomization.yaml
   - external-dns-kustomization.yaml
   - web-saas-kustomization.yaml
