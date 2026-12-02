@@ -151,6 +151,7 @@ spec:
     # Keep the shared frontend aliases aligned with serverless mode.
     console_aliases:
       - console.svc.plus
+      - xconnect.svc.plus
       # Keep the legacy public aliases on the production Frontend Router
       # Worker while callers migrate away from the retired Contabo host.
       - xworkmate.com
