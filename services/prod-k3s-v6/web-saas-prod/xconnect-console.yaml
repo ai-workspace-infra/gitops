@@ -26,6 +26,8 @@ spec:
   values:
     image: ghcr.io/ai-workspace-services/console:v2026.12.03-r1@sha256:920f2a96c386a0f476693760b3badf428aeeb88e4b3d5e661f304389d2e81a1c
     env:
+      - name: PORTAL_BUILD_PROFILE
+        value: xconnect
       - name: PORT
         value: "3000"
       - name: RUNTIME_ENV
