@@ -170,7 +170,7 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:v2026.12.02-r1@sha256:a3a756c67e16a1e0ab92e8a1481819d674c13ce3bf7a3ae1d6d897e81ddff81a
+        image: ghcr.io/ai-workspace-services/console:sha-8f9d91436c11afb9b6bb2dff12412d45706151c1@sha256:00e18f97fc59b8ed74ebaade8c1c93d6d4871ac2a9720d9368721722b031b888
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -219,7 +219,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-45fb72364b3cb1f4ecfaf4d08c80bc8e9dae801f@sha256:03ee8b762419437aa96eb988e1ac972d6bd9bc65b622496dd8ea62059e83c11a
+        image: ghcr.io/ai-workspace-services/accounts:sha-aa802974184480fe4a3c57fac9d7fe15608547b0@sha256:47ce438104bd13fc753e97338c3fa337bad18d3fd1ed7fb5b8fc6ba397364646
         probes:
           startupProbe:
             httpGet:
