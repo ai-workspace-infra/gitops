@@ -109,7 +109,6 @@ spec:
     # Production UI hostnames are direct custom domains of Frontend Router.
     console_aliases:
       - console.svc.plus
-      - xconnect.svc.plus
       - console-serverless-prod.svc.plus
       # Legacy public aliases are direct custom domains of the same
       # production Frontend Router Worker; they no longer point at the
