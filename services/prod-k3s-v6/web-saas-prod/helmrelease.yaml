@@ -196,6 +196,7 @@ spec:
       vpa:
         enabled: false
       workload:
+        replicas: 0
         env:
           IMAGE: ghcr.io/ai-workspace-services/accounts:sha-aa802974184480fe4a3c57fac9d7fe15608547b0@sha256:47ce438104bd13fc753e97338c3fa337bad18d3fd1ed7fb5b8fc6ba397364646
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
@@ -251,6 +252,7 @@ spec:
       vpa:
         enabled: false
       workload:
+        replicas: 0
         env:
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
