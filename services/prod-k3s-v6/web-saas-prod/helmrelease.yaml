@@ -100,7 +100,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-ecff1514808f2e85e2d42fab75a61c62b6ba0549@sha256:2c78352d83279362b2ae54dd86d7c42d47d5457e916bc17e42adec0f75fbb0ba
+                            value: ghcr.io/ai-workspace-services/console:sha-8f9d91436c11afb9b6bb2dff12412d45706151c1@sha256:00e18f97fc59b8ed74ebaade8c1c93d6d4871ac2a9720d9368721722b031b888
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -197,7 +197,7 @@ spec:
         enabled: false
       workload:
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-7b84ea74df3b621f4d45e251d37d1ee48c1f1612@sha256:dd590307f86ea978bf7b3c127009a99c0f0c0a08bd5c0cde939a07289e125e2e
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-aa802974184480fe4a3c57fac9d7fe15608547b0@sha256:47ce438104bd13fc753e97338c3fa337bad18d3fd1ed7fb5b8fc6ba397364646
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
