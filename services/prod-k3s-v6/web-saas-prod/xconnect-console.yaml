@@ -1,0 +1,55 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: xconnect-console-chart
+  namespace: web-saas-prod
+spec:
+  interval: 10m
+  url: oci://ghcr.io/ai-workspace-infra/xconnect-console
+  ref:
+    digest: sha256:303f83cf7da6499bd16e2dded950c1168a8b33817522359ed8307b41bbedacb0
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: xconnect-console
+  namespace: web-saas-prod
+spec:
+  interval: 5m
+  releaseName: xconnect-console
+  chartRef:
+    kind: OCIRepository
+    name: xconnect-console-chart
+  values:
+    image: ghcr.io/ai-workspace-services/console:v2026.12.03-r1@sha256:920f2a96c386a0f476693760b3badf428aeeb88e4b3d5e661f304389d2e81a1c
+    env:
+      - name: PORT
+        value: "3000"
+      - name: RUNTIME_ENV
+        value: prod
+      - name: RUNTIME_AUTH_URL
+        value: http://web-saas-accounts.web-saas-prod.svc.cluster.local:80
+      - name: RUNTIME_BILLING_SERVICE_URL
+        value: http://web-saas-billing.web-saas-prod.svc.cluster.local:80
+      - name: RUNTIME_AGENT_SERVER_URL
+        value: http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
+      - name: RUNTIME_XCONNECT_ZERO_URL
+        value: http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
+      - name: RUNTIME_DOCS_SERVICE_URL
+        value: http://web-saas-content.web-saas-prod.svc.cluster.local:80
+      - name: RUNTIME_DASHBOARD_URL
+        value: https://xconnect.svc.plus
+      - name: INTERNAL_SERVICE_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: web-saas-secrets
+            key: INTERNAL_SERVICE_TOKEN
+      - name: CONSOLE_PING_UPSTREAM_PROBE
+        value: "true"
+      - name: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - name: NODE_OPTIONS
+        value: "--max-old-space-size=384"

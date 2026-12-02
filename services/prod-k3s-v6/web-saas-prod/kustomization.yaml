@@ -18,3 +18,4 @@ resources:
 - observability-query-auth.yaml
 - noncore-standby-workloads.yaml
 - cloudflared-pg-tunnel.yaml
+- xconnect-console.yaml
