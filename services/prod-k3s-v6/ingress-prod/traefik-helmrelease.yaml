@@ -58,6 +58,14 @@ spec:
           enabled: true
           publishedService:
             enabled: false
+      additionalArguments:
+        - "--tracing=true"
+        - "--tracing.servicename=traefik-ingress"
+        - "--tracing.samplerate=1.0"
+        - "--tracing.otlp=true"
+        - "--tracing.otlp.grpc=true"
+        - "--tracing.otlp.grpc.endpoint=datakit-service.observability-prod.svc:4317"
+        - "--tracing.otlp.grpc.insecure=true"
       resources:
         requests:
           cpu: 50m
