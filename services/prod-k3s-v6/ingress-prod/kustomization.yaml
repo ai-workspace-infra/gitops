@@ -10,6 +10,7 @@ resources:
 - traefik-serverstransport.yaml
 - traefik-metrics-service.yaml
 - traefik-routes.yaml
+- xconnect-product-route.yaml
 - observability-ingest-route.yaml
 - fluxgate-vault.yaml
 - fluxgate-oci-repository.yaml
