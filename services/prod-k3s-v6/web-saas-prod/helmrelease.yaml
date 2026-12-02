@@ -170,6 +170,7 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
+        replicas: 0
         image: ghcr.io/ai-workspace-services/console:sha-883f6b09009dfd118671edb0b065701b4611fad3@sha256:37af2cadce473e6df988fe4b4c92b2fffb7b3ceeeb4f5d6f5d63c137064597ab
         resources:
           requests: {cpu: 100m, memory: 256Mi}
