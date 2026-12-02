@@ -66,7 +66,7 @@ spec:
         path: /usr/local/datakit/conf.d/opentelemetry/opentelemetry.conf
         value: |-
           [[inputs.opentelemetry]]
-            compatible_ddtrace = true
+            compatible_ddtrace = false
             split_service_name = true
             clean_message = true
             [inputs.opentelemetry.http]
