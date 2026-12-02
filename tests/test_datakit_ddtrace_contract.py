@@ -107,7 +107,7 @@ class TestDataKitDDTraceContract(unittest.TestCase):
                     )
 
             c_env = {
-                e["name"]: e["value"]
+                e["name"]: e.get("value")
                 for p in patches_by_dep["web-saas-console"]
                 for c in p.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
                 for e in c.get("env", [])
