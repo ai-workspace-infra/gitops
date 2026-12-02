@@ -7,7 +7,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: - match: Host(`xconnect.svc.plus`) && Path(`/`)
+    - match: Host(`xconnect.svc.plus`) && Path(`/`)
       kind: Rule
       middlewares:
         - name: xconnect-product-home
