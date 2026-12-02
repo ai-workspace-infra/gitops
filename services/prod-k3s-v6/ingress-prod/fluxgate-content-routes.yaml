@@ -22,6 +22,45 @@ spec:
       status:
         - "502-504"
 ---
+# The documentation landing page and its legacy ebook path are Portal-owned.
+# Route only these exact paths to Flagger's weighted console service; all other
+# /docs/* content remains on the Worker + Pages route below.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-xworktech-portal-content-roots
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: >-
+        Host(`xworktech.com`) &&
+        (Path(`/docs`) || Path(`/docs/`) || Path(`/docs/ebooks`) || Path(`/ebooks`)) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 300
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+      services:
+        - name: web-saas-console
+          namespace: web-saas-prod
+          kind: TraefikService
+    - match: >-
+        Host(`xworktech.com`) &&
+        (Path(`/docs`) || Path(`/docs/`) || Path(`/docs/ebooks`) || Path(`/ebooks`))
+      kind: Rule
+      priority: 290
+      services:
+        - name: web-saas-console
+          namespace: web-saas-prod
+          kind: TraefikService
+  tls:
+    secretName: brand-console-tls
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
