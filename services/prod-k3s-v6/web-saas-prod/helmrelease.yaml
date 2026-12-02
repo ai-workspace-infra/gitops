@@ -170,7 +170,7 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:sha-ecff1514808f2e85e2d42fab75a61c62b6ba0549@sha256:2c78352d83279362b2ae54dd86d7c42d47d5457e916bc17e42adec0f75fbb0ba
+        image: ghcr.io/ai-workspace-services/console:v2026.12.02-r1@sha256:a3a756c67e16a1e0ab92e8a1481819d674c13ce3bf7a3ae1d6d897e81ddff81a
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -302,7 +302,7 @@ spec:
           KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/ai-workspace-services/docs:sha-f5e981e27dded0c1a6315895192f7de6e8a1a260@sha256:3e7e4c06768038407bec2004ce1dd7b48cc728da0810581e5809ad00d7df8ac3
+        image: ghcr.io/ai-workspace-services/docs:v2026.12.02-r1@sha256:16db4d187a6301f975e1fc7c8bfe5ffbb6493304aef7e8c3114fd7903ac4cc1b
         secretRefs:
         - web-saas-secrets
         resources:
