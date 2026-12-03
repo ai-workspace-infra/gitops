@@ -29,7 +29,7 @@ spec:
       - name: PORTAL_BUILD_PROFILE
         value: xconnect
       - name: PORT
-        value: "3000"
+        value: "8080"
       - name: RUNTIME_ENV
         value: prod
       - name: RUNTIME_AUTH_URL
