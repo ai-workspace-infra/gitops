@@ -7,6 +7,14 @@ spec:
   entryPoints:
     - websecure
   routes:
+    - match: Host(`xconnect.svc.plus`) && Path(`/`) && (Method(`GET`) || Method(`HEAD`))
+      kind: Rule
+      priority: 210
+      middlewares:
+        - name: xconnect-product-home
+      services:
+        - kind: TraefikService
+          name: xconnect-public-failover
     - match: Host(`xconnect.svc.plus`) && Path(`/`)
       kind: Rule
       middlewares:
@@ -34,3 +42,23 @@ metadata:
 spec:
   replacePath:
     path: /products/xconnect
+---
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: xconnect-public-failover
+  namespace: ingress-prod
+spec:
+  failover:
+    service:
+      name: fluxgate
+      port: 8080
+    fallback:
+      name: web-saas-console-primary
+      namespace: web-saas-prod
+      port: 80
+      passHostHeader: true
+    errors:
+      status:
+        - "404"
+        - "502-504"
