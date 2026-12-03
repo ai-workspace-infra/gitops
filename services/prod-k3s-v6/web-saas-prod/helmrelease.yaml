@@ -74,6 +74,11 @@ spec:
                         env:
                           - name: PORT
                             value: '3000'
+                          - name: DOWNLOAD_CHANNELS_CONFIG_JSON
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-download-channels
+                                key: download-channels.json
                           - name: RUNTIME_ENV
                             value: prod
                           - name: RUNTIME_AUTH_URL
