@@ -39,9 +39,9 @@ spec:
       enabled: false
     extraEnv:
       - name: OTEL_SDK_DISABLED
-        value: "false"
-      - name: FLUXGATE_APM_ENABLED
         value: "true"
+      - name: FLUXGATE_APM_ENABLED
+        value: "false"
       - name: OTEL_SERVICE_NAME
         value: "fluxgate"
       - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT

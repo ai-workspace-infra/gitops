@@ -9,9 +9,9 @@ metadata:
   name: web-saas-tracing-config
   namespace: web-saas-prod
 data:
-  DD_TRACE_ENABLED: "true"
-  OTEL_SDK_DISABLED: "false"
-  TRACING_PROVIDER: "ddtrace"
+  DD_TRACE_ENABLED: "false"
+  OTEL_SDK_DISABLED: "true"
+  TRACING_PROVIDER: "none"
   DD_AGENT_HOST: "datakit-service.observability-prod.svc"
   DD_TRACE_AGENT_PORT: "9529"
   DD_TRACE_PROPAGATION_STYLE: "tracecontext,datadog"
