@@ -56,7 +56,6 @@ pools:
       - team
     nodes:
       - "us-xconnect-los-angeles-custom-01.svc.plus"
-      - "us-xconnect.svc.plus"
 
 tiers:
   direct_cn_private:

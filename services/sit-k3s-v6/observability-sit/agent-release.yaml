@@ -227,7 +227,6 @@ spec:
           - https://tky-proxy.svc.plus
           - https://www.svc.plus
           - https://jp-xconnect.svc.plus
-          - https://us-xconnect.svc.plus
           - https://hk-xconnect.svc.plus
           - https://ph-xconnect.svc.plus
           - https://console.svc.plus
