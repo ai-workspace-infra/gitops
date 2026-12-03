@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.01-geo-seo-batch2"
+                      delivery.svc.plus/rollout-revision: "v2026.12.01-fix-console-oom"
                   spec:
                     containers:
                       - name: console
@@ -100,9 +100,11 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-05e31d805db5b195d5fbe80e2f95ed195292d0e4@sha256:c197a8d1c7a3a980ce4e53e1f5fb6dce3b685dec626f6603ed2879ccbe88a207
+                            value: ghcr.io/ai-workspace-services/console:v2026.12.03-r2@sha256:2fca3b5615b68e7296a534187e5d6e562c3ab37a25ce6450f93e51e36a42c25e
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
+                          - name: NODE_OPTIONS
+                            value: "--max-old-space-size=384"
                           - name: DD_SERVICE
                             value: web-saas-console
                           - name: DD_ENV
@@ -112,26 +114,26 @@ spec:
                             add: [CHOWN, SETUID, SETGID]
                         startupProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           periodSeconds: 5
-                          timeoutSeconds: 3
+                          timeoutSeconds: 5
                           failureThreshold: 18
                         readinessProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           periodSeconds: 10
-                          timeoutSeconds: 3
+                          timeoutSeconds: 5
                           failureThreshold: 3
                         livenessProbe:
                           httpGet:
-                            path: /healthz
+                            path: /livez
                             port: 8080
                           initialDelaySeconds: 20
                           periodSeconds: 10
-                          timeoutSeconds: 3
-                          failureThreshold: 3
+                          timeoutSeconds: 5
+                          failureThreshold: 5
           - target:
               kind: Deployment
               name: web-saas-content
@@ -168,7 +170,8 @@ spec:
         enabled: false
       deploymentProfile: single-container
       singleContainer:
-        image: ghcr.io/ai-workspace-services/console:sha-05e31d805db5b195d5fbe80e2f95ed195292d0e4@sha256:c197a8d1c7a3a980ce4e53e1f5fb6dce3b685dec626f6603ed2879ccbe88a207
+        replicas: 0
+        image: ghcr.io/ai-workspace-services/console:v2026.12.03-r2@sha256:2fca3b5615b68e7296a534187e5d6e562c3ab37a25ce6450f93e51e36a42c25e
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -194,8 +197,9 @@ spec:
       vpa:
         enabled: false
       workload:
+        replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-7b84ea74df3b621f4d45e251d37d1ee48c1f1612@sha256:dd590307f86ea978bf7b3c127009a99c0f0c0a08bd5c0cde939a07289e125e2e
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-95dde1eabce890b667d6196885a70cb03b9c2523@sha256:97f4de370b08479fe0ee77a5b7c31dacf26afc0b84ceed5e6f8dd5af37f86e99
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -217,7 +221,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-45fb72364b3cb1f4ecfaf4d08c80bc8e9dae801f@sha256:03ee8b762419437aa96eb988e1ac972d6bd9bc65b622496dd8ea62059e83c11a
+        image: ghcr.io/ai-workspace-services/accounts:sha-95dde1eabce890b667d6196885a70cb03b9c2523@sha256:97f4de370b08479fe0ee77a5b7c31dacf26afc0b84ceed5e6f8dd5af37f86e99
         probes:
           startupProbe:
             httpGet:
@@ -249,6 +253,7 @@ spec:
       vpa:
         enabled: false
       workload:
+        replicas: 0
         env:
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
@@ -300,7 +305,7 @@ spec:
           KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/ai-workspace-services/docs:sha-f1124c30623b8027476a4edd299615e318ebafd4@sha256:ee2c7b7b34dbd8844eb02012afc3d04c2fe11115c4aaf62755301a661862fd87
+        image: ghcr.io/ai-workspace-services/docs:v2026.12.02-r1@sha256:16db4d187a6301f975e1fc7c8bfe5ffbb6493304aef7e8c3114fd7903ac4cc1b
         secretRefs:
         - web-saas-secrets
         resources:

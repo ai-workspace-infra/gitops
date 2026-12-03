@@ -72,3 +72,19 @@ metadata:
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: xworkmate-bridge-sit
+  labels:
+    platform.svc.plus/environment: sit
+    platform.svc.plus/cluster: sit-k3s-v6
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-desktop-sit
+  labels:
+    platform.svc.plus/environment: sit
+    platform.svc.plus/cluster: sit-k3s-v6

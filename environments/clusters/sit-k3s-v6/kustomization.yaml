@@ -12,6 +12,8 @@ resources:
   - vpa-kustomization.yaml
   - platform-mcp-kustomization.yaml
   - openmausbot-kustomization.yaml
+  - xworkmate-bridge-kustomization.yaml
+  - ai-desktop-kustomization.yaml
   - ingress-kustomization.yaml
   - external-dns-kustomization.yaml
   - web-saas-kustomization.yaml

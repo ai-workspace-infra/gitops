@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: xworkmate-bridge-sit
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - business-networkpolicy.yaml
+  - vault-secrets.yaml
+labels:
+  - includeSelectors: false
+    pairs:
+      platform.svc.plus/environment: sit
+      platform.svc.plus/cluster: sit-k3s-v6
+images:
+  - name: ghcr.io/ai-workspace-lab/xworkmate-bridge
+    newTag: d128940bd060817faf9aa0006fe1bf7c44fa97c7
+    digest: sha256:81670c9d83730ac5489523bcefbdcd2dd10b76399953244c9ec2e9170382f9ec

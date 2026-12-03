@@ -1,0 +1,31 @@
+# Public hostname is ai-desktop.svc.plus only. This is not desktop.svc.plus
+# or rdm.svc.plus, and it is not an alias of mausbot.svc.plus.
+# TLS reuses shared-observability-tls. No ExternalDNS until the host XRD
+# process on 10.42.0.1:8091 is healthy.
+# Official implementation: ai-desktop-lab/xworkmate-remote-desktop.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ai-desktop-sit
+  namespace: ingress-sit
+  labels:
+    app.kubernetes.io/name: ai-desktop
+    app.kubernetes.io/part-of: ai-desktop-sit
+    platform.svc.plus/cluster: sit-k3s-v6
+    platform.svc.plus/environment: sit
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`ai-desktop.svc.plus`)
+      kind: Rule
+      services:
+        - name: ai-desktop
+          namespace: ai-desktop-sit
+          port: 8091
+          passHostHeader: true
+          responseForwarding:
+            flushInterval: -1ms
+  tls:
+    secretName: shared-observability-tls

@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: xworkmate-bridge-sit
+  namespace: flux-system
+spec:
+  suspend: false
+  interval: 5m
+  prune: true
+  wait: false
+  timeout: 10m
+  dependsOn:
+    - name: ingress-sit
+  sourceRef:
+    kind: GitRepository
+    name: xworkmate-bridge-sit-config
+  path: ./services/sit-k3s-v6/xworkmate-bridge-sit

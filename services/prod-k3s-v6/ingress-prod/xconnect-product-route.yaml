@@ -1,0 +1,36 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-xconnect-product-route
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`xconnect.svc.plus`) && Path(`/`)
+      kind: Rule
+      middlewares:
+        - name: xconnect-product-home
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+    - match: Host(`xconnect.svc.plus`)
+      kind: Rule
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+  tls:
+    secretName: console-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: xconnect-product-home
+  namespace: ingress-prod
+spec:
+  replacePath:
+    path: /products/xconnect

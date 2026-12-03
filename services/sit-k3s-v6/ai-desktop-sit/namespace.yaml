@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-desktop-sit
+  labels:
+    app.kubernetes.io/managed-by: flux
+    app.kubernetes.io/part-of: ai-desktop-sit
+    platform.svc.plus/environment: sit
+    platform.svc.plus/cluster: sit-k3s-v6
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
