@@ -15,7 +15,7 @@ spec:
     ref:
     - refs/tags/v*
     ref_protected: 'true'
-    job_workflow_ref:
+    workflow_ref:
     - ai-workspace-services/portal/.github/workflows/xconnect-pages-pipeline.yml@refs/tags/v*
   token_policies:
   - github-actions-console-xconnect-pages-prod

@@ -35,7 +35,7 @@ class ConsoleXconnectPagesOidcContract(unittest.TestCase):
         self.assertEqual(spec["bound_claims"]["ref"], ["refs/tags/v*"])
         self.assertEqual(spec["bound_claims"]["ref_protected"], "true")
         self.assertEqual(
-            spec["bound_claims"]["job_workflow_ref"],
+            spec["bound_claims"]["workflow_ref"],
             [
                 "ai-workspace-services/portal/.github/workflows/"
                 "xconnect-pages-pipeline.yml@refs/tags/v*"
