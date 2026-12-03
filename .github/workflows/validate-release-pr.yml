@@ -73,6 +73,9 @@ jobs:
                   raise SystemExit(f'{path}: unsupported Vault declaration kind {kind!r}')
           PY
 
+      - name: Verify XConnect Pages Vault identity boundary
+        run: python3 -m unittest discover -s tests -p 'test_console_xconnect_pages_oidc.py' -v
+
   sec-qa-gate:
     name: Sec QA Gate (gitleaks)
     runs-on: ubuntu-latest

@@ -1,0 +1,10 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: github-actions-console-xconnect-pages-prod
+  description: Read-only Cloudflare Pages deployment credentials for the protected Portal XConnect Pages publisher.
+spec:
+  paths:
+  - path: kv/data/prod/serverless/cloudflare
+    capabilities:
+    - read

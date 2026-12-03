@@ -1,0 +1,26 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultJWTAuthRole
+metadata:
+  name: github-actions-console-xconnect-pages-prod
+  description: Protected Portal XConnect Pages publisher on a stable release tag.
+spec:
+  role_type: jwt
+  user_claim: sub
+  bound_audiences:
+  - vault
+  bound_claims_type: glob
+  bound_claims:
+    repository: ai-workspace-services/portal
+    environment: prod
+    ref:
+    - refs/tags/v*
+    ref_protected: 'true'
+    workflow_ref:
+    - ai-workspace-services/portal/.github/workflows/xconnect-pages-pipeline.yml@refs/tags/v*
+  token_policies:
+  - github-actions-console-xconnect-pages-prod
+  token_no_default_policy: true
+  token_type: batch
+  token_ttl: 30m
+  token_max_ttl: 30m
+  token_explicit_max_ttl: 30m
