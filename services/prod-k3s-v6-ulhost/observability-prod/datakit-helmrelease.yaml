@@ -62,11 +62,13 @@ spec:
         value: |-
           [[inputs.ddtrace]]
             endpoints = ["/v0.3/traces", "/v0.4/traces", "/v0.5/traces"]
+            compatible_otel = true
+            trace_128_bit_id = true
       - name: opentelemetry.conf
         path: /usr/local/datakit/conf.d/opentelemetry/opentelemetry.conf
         value: |-
           [[inputs.opentelemetry]]
-            compatible_ddtrace = true
+            compatible_ddtrace = false
             split_service_name = true
             clean_message = true
             [inputs.opentelemetry.http]

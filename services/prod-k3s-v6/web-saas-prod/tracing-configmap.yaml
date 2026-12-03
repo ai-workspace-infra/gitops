@@ -14,4 +14,4 @@ data:
   TRACING_PROVIDER: "ddtrace"
   DD_AGENT_HOST: "datakit-service.observability-prod.svc"
   DD_TRACE_AGENT_PORT: "9529"
-  DD_TRACE_PROPAGATION_STYLE: "datadog,tracecontext"
+  DD_TRACE_PROPAGATION_STYLE: "tracecontext,datadog"

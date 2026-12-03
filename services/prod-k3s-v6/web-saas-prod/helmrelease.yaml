@@ -346,7 +346,7 @@ spec:
           DD_TRACE_AGENT_PORT: "9529"
           DD_SERVICE: web-saas-xconnect-controller
           DD_ENV: prod
-          DD_TRACE_PROPAGATION_STYLE: datadog,tracecontext
+          DD_TRACE_PROPAGATION_STYLE: tracecontext,datadog
         secretRefs:
           - accounts-db-runtime
           - web-saas-secrets
