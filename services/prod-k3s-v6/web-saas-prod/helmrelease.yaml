@@ -339,9 +339,9 @@ spec:
           OTEL_EXPORTER_OTLP_PROTOCOL: grpc
           OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://datakit-service.observability-prod.svc:4317
           OTEL_TRACES_SAMPLER_ARG: "1.0"
-          OTEL_SDK_DISABLED: "true"
-          TRACING_PROVIDER: "none"
-          DD_TRACE_ENABLED: "false"
+          OTEL_SDK_DISABLED: "false"
+          TRACING_PROVIDER: "ddtrace"
+          DD_TRACE_ENABLED: "true"
           DD_AGENT_HOST: datakit-service.observability-prod.svc
           DD_TRACE_AGENT_PORT: "9529"
           DD_SERVICE: web-saas-xconnect-controller
