@@ -54,21 +54,21 @@ data:
                 "id": "app-store",
                 "name": "App Store",
                 "nameZh": "App Store（海外区）",
-                "status": "coming_soon",
-                "url": "",
+                "status": "testflight",
+                "url": "https://testflight.apple.com/join/5gPuRsBr",
                 "availableInCn": false,
-                "note": "App Store submission in preparation.",
-                "noteZh": "App Store 审核上架准备中，预留跳转入口。"
+                "note": "iPhone · iPad · Mac · Public beta",
+                "noteZh": "iPhone · iPad · Mac · 公测版本"
               },
               {
                 "id": "testflight",
                 "name": "TestFlight",
                 "nameZh": "TestFlight 公测",
-                "status": "coming_soon",
-                "url": "",
+                "status": "testflight",
+                "url": "https://testflight.apple.com/join/5gPuRsBr",
                 "availableInCn": true,
-                "note": "TestFlight public link will appear here once published.",
-                "noteZh": "TestFlight 内测链接即将开放，后续将优先服务 iOS 用户。"
+                "note": "iPhone · iPad · Mac · Public beta",
+                "noteZh": "iPhone · iPad · Mac · 公测版本"
               }
             ],
             "android": [
