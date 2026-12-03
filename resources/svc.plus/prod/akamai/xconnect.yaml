@@ -35,21 +35,3 @@ hosts:
       provider_region: jp-tyo-3
       service_domains: [jp-xconnect.svc.plus]
 
-  - name: us-ca
-    region: us-lax
-    type: g6-standard-1
-    image: linode/debian12
-    private_ip: true
-    ansible_user: root
-    groups: [xconnect, agent_proxy, prod, akamai_cloud]
-    tags: [svc-plus, prod, xconnect, logical-us-ca, provider-us-lax]
-    firewall:
-      ssh_cidrs: ["0.0.0.0/0"]
-      ssh_ipv6_cidrs: ["::/0"]
-      allow_http: false
-      allow_https: false
-    host_vars:
-      role: xconnect
-      logical_region: us-ca
-      provider_region: us-lax
-      service_domains: [us-xconnect.svc.plus]

@@ -104,9 +104,6 @@ spec:
         - region: hk
           entrypoint: hk-xconnect.svc.plus
           pool: hk
-        - region: us-ca
-          entrypoint: us-xconnect.svc.plus
-          pool: us
         - region: ph-mnl
           entrypoint: ph-xconnect.svc.plus
           pool: ph

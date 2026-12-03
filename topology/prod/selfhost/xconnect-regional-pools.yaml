@@ -121,21 +121,6 @@ spec:
           enabled: true
           role: standalone
           weight: 100
-    - name: us
-      region: us-ca
-      entrypoint:
-        fqdn: us-xconnect.svc.plus
-        mode: auto
-        single_node_binding: direct
-        multi_node_binding: scheduler
-        scheduler_node: us-01
-      nodes:
-        - id: us-01
-          node_id: ap-prod-us
-          connection_source: terraform_cmdb
-          enabled: true
-          role: standalone
-          weight: 100
     - name: ph
       region: ph-mnl
       entrypoint:
