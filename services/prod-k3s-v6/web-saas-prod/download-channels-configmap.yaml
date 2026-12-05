@@ -76,11 +76,17 @@ data:
                 "id": "google-play",
                 "name": "Google Play",
                 "nameZh": "Google Play",
-                "status": "coming_soon",
-                "url": "",
-                "availableInCn": false,
-                "note": "Google Play listing in preparation; use direct APK meanwhile.",
-                "noteZh": "Google Play 暂未上架，请使用下方官方 APK 直装包。"
+                "status": "live",
+                "url": "https://play.google.com/store/apps/details?id=plus.svc.xconnect",
+                "availableInCn": false
+              },
+              {
+                "id": "google-play-testing",
+                "name": "Google Play testing",
+                "nameZh": "Google Play 测试",
+                "status": "live",
+                "url": "https://play.google.com/apps/testing/plus.svc.xconnect",
+                "availableInCn": false
               }
             ],
             "windows": [
