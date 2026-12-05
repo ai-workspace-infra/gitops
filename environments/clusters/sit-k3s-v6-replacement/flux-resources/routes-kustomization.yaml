@@ -4,13 +4,17 @@ metadata:
   name: sit-replacement-routes
   namespace: flux-system
 spec:
+  suspend: false
   interval: 5m
   prune: true
   wait: false
-  timeout: 2m
+  timeout: 20m
   dependsOn:
-    - name: sit-replacement-bootstrap
+    - name: sit-replacement-foundation
+    - name: sit-replacement-observability
+    - name: sit-replacement-platform-mcp
+    - name: sit-replacement-web-saas
   sourceRef:
     kind: GitRepository
-    name: sit-replacement-config
+    name: sit-k3s-v6-replacement-config
   path: ./services/sit-k3s-v6-replacement/routes

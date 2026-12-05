@@ -35,17 +35,17 @@ spec:
       dashboard:
         enabled: false
     service:
-      spec:
-        type: ClusterIP
-        externalIPs:
-          - "${SIT_REPLACEMENT_INGRESS_IP}"
+      type: NodePort
     ports:
       web:
+        nodePort: 30080
         http:
           redirections:
             entryPoint:
               to: websecure
               scheme: https
+      websecure:
+        nodePort: 30443
     providers:
       kubernetesIngress:
         enabled: false

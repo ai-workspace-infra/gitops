@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespaces.yaml
+  - workload-identities.yaml
+  - cluster-identities-kustomization.yaml
+  - grafana-dashboards
+  - foundation-kustomization.yaml
+  - secrets-kustomization.yaml
+  - observability-kustomization.yaml
+  - database-kustomization.yaml
+  - platform-mcp-kustomization.yaml
+  - web-saas-kustomization.yaml
+  - vpa-kustomization.yaml
+  - routes-kustomization.yaml
