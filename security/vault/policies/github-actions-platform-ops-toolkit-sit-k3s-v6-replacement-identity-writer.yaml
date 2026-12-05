@@ -1,0 +1,14 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: github-actions-platform-ops-toolkit-sit-k3s-v6-replacement-identity-writer
+  description: Initial issuance only for the replacement cluster root, operator, and auditor identities. No update/delete/list/metadata access and no source-cluster paths.
+spec:
+  paths:
+  - path: kv/data/sit/sit-k3s-v6-replacement/root
+    capabilities: [create, read]
+  - path: kv/data/sit/sit-k3s-v6-replacement/operator
+    capabilities: [create, read]
+  - path: kv/data/sit/sit-k3s-v6-replacement/auditor
+    capabilities: [create, read]
