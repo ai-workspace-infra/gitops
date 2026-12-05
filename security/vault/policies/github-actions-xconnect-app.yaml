@@ -23,3 +23,6 @@ spec:
   - path: kv/data/github-actions/xconnect-app
     capabilities:
     - read
+  - path: kv/data/github-actions/xconnect-android-play-signing
+    capabilities:
+    - read
