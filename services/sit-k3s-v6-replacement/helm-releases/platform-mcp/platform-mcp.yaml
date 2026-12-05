@@ -42,10 +42,16 @@ spec:
         enabled: false
     victoriametrics:
       entrypoint: http://observability-observability-stack-victoria-metrics.observability-sit.svc:8428
+      image:
+        tag: latest@sha256:d304060eaf2e104e6c90e6b68c71a0cac668b7c6aa9fedaa5b35023eaabbaa99
     victorialogs:
       entrypoint: http://observability-observability-stack-victoria-logs.observability-sit.svc:9428
+      image:
+        tag: latest@sha256:0b3acd058159adc196ace66b2168895d4fbe6cb2ed75bbad49799863ac4dc56e
     victoriatraces:
       entrypoint: http://observability-observability-stack-victoria-traces.observability-sit.svc:10428
+      image:
+        tag: latest@sha256:72b3227c03856048e0adcbf5d247e3ae0b6cf8ab1bc27df6fe10ed0cacdcd07c
     # Grafana MCP requires a distinct Viewer token, which this candidate does not provision.
     grafanaMcpServer:
       enabled: false
