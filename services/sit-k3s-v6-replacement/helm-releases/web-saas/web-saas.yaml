@@ -18,10 +18,12 @@ spec:
     global:
       environment: sit
       expectedNamespace: web-saas-sit
-    # Set SIT_REPLACEMENT_WEB_SAAS_ENABLED=true in the target Flux runtime
-    # ConfigMap after verifying both database identities and schema compatibility.
+    # All three business workloads are enabled in the replacement SIT. Before
+    # enabling the replacement Flux root, Playbooks must seed the distinct
+    # PostgreSQL, Accounts, Billing, Web SaaS and Grafana credentials referenced
+    # by the ExternalSecrets. Business data is intentionally initialized empty.
     accounts:
-      enabled: ${SIT_REPLACEMENT_WEB_SAAS_ENABLED:=false}
+      enabled: true
       podSecurityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -45,7 +47,7 @@ spec:
           requests: {cpu: 25m, memory: 96Mi}
           limits: {cpu: 100m, memory: 128Mi}
     billing:
-      enabled: ${SIT_REPLACEMENT_WEB_SAAS_ENABLED:=false}
+      enabled: true
       podSecurityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -65,7 +67,7 @@ spec:
           requests: {cpu: 25m, memory: 96Mi}
           limits: {cpu: 100m, memory: 128Mi}
     console:
-      enabled: ${SIT_REPLACEMENT_WEB_SAAS_ENABLED:=false}
+      enabled: true
       podSecurityContext:
         runAsNonRoot: true
         runAsUser: 10001
