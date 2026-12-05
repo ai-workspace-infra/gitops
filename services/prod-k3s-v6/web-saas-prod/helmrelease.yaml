@@ -105,7 +105,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:prod-release-xconnect-stores-2026.12.05@sha256:604326fe0c140ecb62ed9b157e60ab341c47c533043b2cc611428f1dc92d7e01
+                            value: ghcr.io/ai-workspace-services/console:prod-release-xconnect-distribution-2026.12.05@sha256:1b32f9eabb9a555c36fbb61f2a2f8b411b07ca33ac7c3a3ee6cd18f5f1bb4802
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -176,7 +176,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:prod-release-xconnect-stores-2026.12.05@sha256:604326fe0c140ecb62ed9b157e60ab341c47c533043b2cc611428f1dc92d7e01
+        image: ghcr.io/ai-workspace-services/console:prod-release-xconnect-distribution-2026.12.05@sha256:1b32f9eabb9a555c36fbb61f2a2f8b411b07ca33ac7c3a3ee6cd18f5f1bb4802
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
