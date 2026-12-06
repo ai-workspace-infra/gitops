@@ -1,13 +1,5 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - namespaces.yaml
-  - cluster-identities-kustomization.yaml
-  - workload-identities.yaml
-  - ingress-tls.yaml
-  - database-and-web-secrets.yaml
-  - web-saas-database-identities.yaml
-  - web-saas-ingress-policy.yaml
-  - web-saas-postgresql-policy.yaml
-  - observability-mcp-secrets.yaml
-  - grafana-dashboards
+  - source.yaml
+  - root.yaml

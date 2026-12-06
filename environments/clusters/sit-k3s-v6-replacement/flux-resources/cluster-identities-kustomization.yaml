@@ -10,5 +10,5 @@ spec:
   timeout: 5m
   sourceRef:
     kind: GitRepository
-    name: sit-replacement-config
+    name: sit-k3s-v6-replacement-config
   path: ./services/sit-k3s-v6/cluster-identities
