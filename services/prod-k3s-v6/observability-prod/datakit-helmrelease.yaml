@@ -290,6 +290,22 @@ spec:
               host = "prod-k3s-v6"
       # 默认关闭高基数采集 (cadvisor / kubelet / kube-state-metrics / container / kubernetesprometheus)
       # 仅保留低基数核心指标且拉长抓取周期为 60s
+      - name: fluxgate-exporter.conf
+        path: /usr/local/datakit/conf.d/prom/fluxgate-exporter.conf
+        value: |-
+          [[inputs.prom]]
+            urls = ["http://fluxgate.ingress-prod.svc:9102/metrics"]
+            source = "fluxgate"
+            interval = "60s"
+            measurement_name = "fluxgate"
+            keep_exist_metric_name = true
+            election = false
+            [inputs.prom.tags]
+              cluster = "prod-k3s-v6"
+              environment = "prod"
+              env = "prod"
+              service = "fluxgate"
+              host = "prod-k3s-v6"
       - name: postgresql-exporter.conf
         path: /usr/local/datakit/conf.d/prom/postgresql-exporter.conf
         value: |-
