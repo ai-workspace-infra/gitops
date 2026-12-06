@@ -64,7 +64,7 @@ spec:
             }
 
             # 1) Anti-deadlock SSE and stateful agent status/heartbeat ingest stay pinned to in-cluster Go origin
-            @agent_origin_only path /api/agent-server/v1/users/events /api/agent-server/v1/status /api/agent-server/v1/nodes/heartbeat /api/internal/nodes/heartbeat
+            @agent_origin_only path /api/agent-server/v1/users/events /api/agent-server/v1/status /api/agent-server/v1/nodes/heartbeat /api/internal/nodes/heartbeat /api/overlay/v1/enrollment/* /api/overlay/v1/devices/*
             handle @agent_origin_only {
                 reverse_proxy http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
             }
@@ -83,7 +83,7 @@ spec:
                         header_up X-Forwarded-By fluxgate-hybrid
                         connect_timeout 1500ms
                         read_timeout 5000ms
-                        daily_budget 85000
+                        daily_budget 25000
                         fallback_on_status 429 500 501 502 503 504 522 524
                         fallback_on_header X-XConnect-Fallback=origin-go
                     }
