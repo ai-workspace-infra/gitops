@@ -3,6 +3,8 @@ kind: GitRepository
 metadata:
   name: sit-homelab-candidate
   namespace: flux-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   interval: 1m
   url: https://github.com/ai-workspace-infra/gitops.git

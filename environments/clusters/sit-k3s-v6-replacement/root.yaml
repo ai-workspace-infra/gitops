@@ -12,4 +12,4 @@ spec:
   sourceRef:
     kind: GitRepository
     name: sit-homelab-candidate
-  path: ./environments/clusters/sit-k3s-v6-replacement/flux-resources
+  path: ./environments/clusters/sit-k3s-v6-replacement
