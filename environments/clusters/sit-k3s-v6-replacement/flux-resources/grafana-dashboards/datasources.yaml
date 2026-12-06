@@ -13,8 +13,23 @@ data:
         access: proxy
         url: http://observability-observability-stack-victoria-metrics:8428
         isDefault: true
+      - name: VictoriaMetrics legacy victoriametrics
+        uid: victoriametrics
+        type: prometheus
+        access: proxy
+        url: http://observability-observability-stack-victoria-metrics:8428
+      - name: VictoriaMetrics legacy WAYOn0FGz
+        uid: WAYOn0FGz
+        type: prometheus
+        access: proxy
+        url: http://observability-observability-stack-victoria-metrics:8428
       - name: VictoriaLogs
         uid: PD775F2863313E6C7
+        type: victoriametrics-logs-datasource
+        access: proxy
+        url: http://observability-observability-stack-victoria-logs:9428
+      - name: VictoriaLogs legacy victorialogs
+        uid: victorialogs
         type: victoriametrics-logs-datasource
         access: proxy
         url: http://observability-observability-stack-victoria-logs:9428
