@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - namespaces.yaml
   - workload-identities.yaml
-  - cluster-identities-kustomization.yaml
   - grafana-dashboards
   - foundation-kustomization.yaml
   - secrets-kustomization.yaml

@@ -1,7 +1,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: sit-k3s-v6-replacement
+  name: sit-homelab-root
   namespace: flux-system
 spec:
   suspend: false
@@ -11,5 +11,5 @@ spec:
   timeout: 15m
   sourceRef:
     kind: GitRepository
-    name: sit-k3s-v6-replacement-config
-  path: ./environments/clusters/sit-k3s-v6-replacement/flux-resources
+    name: sit-homelab-candidate
+  path: ./environments/clusters/sit-k3s-v6-replacement
