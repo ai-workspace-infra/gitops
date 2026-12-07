@@ -1,0 +1,50 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sit-replacement-observability-ingest-prefix
+  namespace: ingress-sit
+  labels:
+    platform.svc.plus/cluster: sit-k3s-v6-replacement
+spec:
+  stripPrefix:
+    prefixes:
+      - /ingest/metrics
+      - /ingest/logs
+      - /ingest/otlp
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: sit-replacement-observability
+  namespace: ingress-sit
+  labels:
+    platform.svc.plus/cluster: sit-k3s-v6-replacement
+spec:
+  entryPoints: [websecure]
+  routes:
+    # Only authenticated ingest paths are sent to vmauth; its writer identity has no query map.
+    - kind: Rule
+      match: >-
+        Host(`observability.svc.plus`) &&
+        (Path(`/ingest/metrics/api/v1/write`) ||
+        PathPrefix(`/ingest/logs/insert/jsonline`) ||
+        PathPrefix(`/ingest/otlp/v1/traces`) ||
+        PathPrefix(`/ingest/otlp/insert/opentelemetry/v1/traces`))
+      priority: 1000
+      middlewares:
+        - name: sit-replacement-observability-ingest-prefix
+      services:
+        - name: observability-ingest-auth
+          namespace: observability-sit
+          port: 8427
+          nativeLB: true
+    - kind: Rule
+      match: Host(`observability.svc.plus`)
+      priority: 1
+      services:
+        - name: observability-grafana
+          namespace: observability-sit
+          port: 3000
+          nativeLB: true
+  tls:
+    secretName: svc-plus-tls
