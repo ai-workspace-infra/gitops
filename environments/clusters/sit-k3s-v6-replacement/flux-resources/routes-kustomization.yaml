@@ -11,10 +11,10 @@ spec:
   timeout: 20m
   dependsOn:
     - name: sit-homelab-foundation
+    - name: sit-homelab-secrets
     - name: sit-homelab-observability
     - name: sit-homelab-platform-mcp
-    - name: sit-homelab-web-saas
   sourceRef:
     kind: GitRepository
     name: sit-homelab-candidate
-  path: ./services/sit-k3s-v6-replacement/routes
+  path: ./services/sit-k3s-v6-replacement/routes/core

@@ -1,0 +1,33 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: sit-replacement-web-saas-onwalk
+  namespace: ingress-sit
+  labels:
+    platform.svc.plus/cluster: sit-k3s-v6-replacement
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: Host(`console-sit.onwalk.net`)
+      services:
+        - name: web-saas-console
+          namespace: web-saas-sit
+          port: 80
+          nativeLB: true
+    - kind: Rule
+      match: Host(`accounts-sit.onwalk.net`)
+      services:
+        - name: web-saas-accounts
+          namespace: web-saas-sit
+          port: 80
+          nativeLB: true
+    - kind: Rule
+      match: Host(`billing-sit.onwalk.net`)
+      services:
+        - name: web-saas-billing
+          namespace: web-saas-sit
+          port: 80
+          nativeLB: true
+  tls:
+    secretName: onwalk-tls
