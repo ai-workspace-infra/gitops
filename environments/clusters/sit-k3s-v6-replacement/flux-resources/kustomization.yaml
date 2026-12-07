@@ -12,3 +12,4 @@ resources:
   - web-saas-kustomization.yaml
   - vpa-kustomization.yaml
   - routes-kustomization.yaml
+  - web-saas-routes-kustomization.yaml
