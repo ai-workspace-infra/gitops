@@ -18,6 +18,7 @@ resources:
   - ../../web-saas-kustomization.yaml
   - web-saas-canary-kustomization.yaml
   - external-secrets-kustomization.yaml
+  - victoria-archive-coredns.yaml
   # Cluster-scoped RBAC for the root/operator/auditor Kubernetes identities;
   # k3s_identity waits for this Kustomization before issuing credentials.
   - ../../cluster-identities-kustomization.yaml

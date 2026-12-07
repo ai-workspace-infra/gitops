@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  victoria-archive.override: |
+    rewrite stop name exact victoria-archive-hk.svc.plus hk-xconnect-01.svc.plus
