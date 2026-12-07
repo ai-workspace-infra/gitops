@@ -10,6 +10,7 @@ metadata:
   namespace: web-saas-prod
 data:
   DD_TRACE_ENABLED: "true"
+  DD_REMOTE_CONFIGURATION_ENABLED: "false"
   OTEL_SDK_DISABLED: "false"
   TRACING_PROVIDER: "ddtrace"
   DD_AGENT_HOST: "datakit-service.observability-prod.svc"
