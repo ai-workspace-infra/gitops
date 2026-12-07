@@ -1,0 +1,89 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: observability-sit
+  namespace: flux-system
+spec:
+  patches:
+    - target:
+        group: helm.toolkit.fluxcd.io
+        version: v2
+        kind: HelmRelease
+        name: observability
+        namespace: observability-sit
+      patch: |-
+        - op: add
+          path: /spec/postRenderers
+          value:
+            - kustomize:
+                patches:
+                  - target:
+                      group: apps
+                      version: v1
+                      kind: Deployment
+                      name: observability-observability-stack-otel-collector
+                    patch: |-
+                      apiVersion: apps/v1
+                      kind: Deployment
+                      metadata:
+                        name: observability-observability-stack-otel-collector
+                      spec:
+                        strategy:
+                          type: RollingUpdate
+                          rollingUpdate:
+                            maxSurge: 0
+                            maxUnavailable: 1
+                        template:
+                          spec:
+                            securityContext:
+                              runAsNonRoot: true
+                              runAsUser: 10001
+                              runAsGroup: 10001
+                              fsGroup: 10001
+                              seccompProfile:
+                                type: RuntimeDefault
+                            containers:
+                              - name: otel-collector
+                                command:
+                                  - /otelcol-contrib
+                                  - --config=/etc/otelcol-contrib/config.yaml
+                                  - --config=/etc/otelcol-contrib/archive/archive.yaml
+                                readinessProbe:
+                                  tcpSocket:
+                                    port: otlp-http
+                                resources:
+                                  requests: {cpu: 20m, memory: 96Mi}
+                                  limits: {cpu: 80m, memory: 192Mi}
+                                securityContext:
+                                  allowPrivilegeEscalation: false
+                                  capabilities:
+                                    drop: [ALL]
+                                env:
+                                  - name: VICTORIA_ARCHIVE_USERNAME
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: victoria-archive-ingest
+                                        key: username
+                                  - name: VICTORIA_ARCHIVE_PASSWORD
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: victoria-archive-ingest
+                                        key: password
+                                volumeMounts:
+                                  - name: victoria-archive-config
+                                    mountPath: /etc/otelcol-contrib/archive
+                                    readOnly: true
+                                  - name: victoria-archive-logs
+                                    mountPath: /var/lib/otelcol/archive-logs
+                                  - name: victoria-archive-traces
+                                    mountPath: /var/lib/otelcol/archive-traces
+                            volumes:
+                              - name: victoria-archive-config
+                                configMap:
+                                  name: victoria-archive-otel-config-v1
+                              - name: victoria-archive-logs
+                                persistentVolumeClaim:
+                                  claimName: victoria-archive-logs-queue
+                              - name: victoria-archive-traces
+                                persistentVolumeClaim:
+                                  claimName: victoria-archive-traces-queue

@@ -20,6 +20,7 @@ resources:
   - external-secrets-kustomization.yaml
   - victoria-archive-coredns.yaml
   - victoria-archive-prerequisites.yaml
+  - victoria-archive-collector-config.yaml
   # Cluster-scoped RBAC for the root/operator/auditor Kubernetes identities;
   # k3s_identity waits for this Kustomization before issuing credentials.
   - ../../cluster-identities-kustomization.yaml
@@ -47,6 +48,13 @@ patches:
       - op: replace
         path: /spec/suspend
         value: false
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: observability-sit
+      namespace: flux-system
+    path: victoria-archive-collector-patch.yaml
   - target:
       group: kustomize.toolkit.fluxcd.io
       version: v1

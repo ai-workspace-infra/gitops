@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: victoria-archive-otel-config-v1
+  namespace: observability-sit
+  annotations:
+    platform.svc.plus/source-chart-digest: sha256:ee1cd0733465cf9c41032bf75dd1aa42bb27c673a1db482884ee194978bba270
+immutable: true
+data:
+  archive.yaml: |
+    extensions:
+      basicauth/archive:
+        client_auth:
+          username: "${env:VICTORIA_ARCHIVE_USERNAME}"
+          password: "${env:VICTORIA_ARCHIVE_PASSWORD}"
+      file_storage/archive_logs:
+        directory: "/var/lib/otelcol/archive-logs"
+        fsync: true
+      file_storage/archive_traces:
+        directory: "/var/lib/otelcol/archive-traces"
+        fsync: true
+    exporters:
+      otlphttp/archive_logs:
+        logs_endpoint: https://victoria-archive-hk.svc.plus/v1/logs
+        compression: gzip
+        auth:
+          authenticator: basicauth/archive
+        sending_queue:
+          enabled: true
+          num_consumers: 1
+          queue_size: 128
+          storage: file_storage/archive_logs
+        retry_on_failure:
+          enabled: true
+          max_elapsed_time: 0s
+      otlphttp/archive_traces:
+        traces_endpoint: https://victoria-archive-hk.svc.plus/v1/traces
+        compression: gzip
+        auth:
+          authenticator: basicauth/archive
+        sending_queue:
+          enabled: true
+          num_consumers: 1
+          queue_size: 128
+          storage: file_storage/archive_traces
+        retry_on_failure:
+          enabled: true
+          max_elapsed_time: 0s
+    service:
+      extensions:
+      - basicauth/archive
+      - file_storage/archive_logs
+      - file_storage/archive_traces
+      pipelines:
+        logs/archive:
+          receivers:
+          - otlp
+          processors:
+          - resource/cluster
+          exporters:
+          - otlphttp/archive_logs
+        traces/archive:
+          receivers:
+          - otlp
+          processors:
+          - resource/cluster
+          exporters:
+          - otlphttp/archive_traces
