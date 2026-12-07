@@ -89,6 +89,18 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: victoria-archive-metrics-queue
+  namespace: observability-sit
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: victoria-archive-traces-queue
   namespace: observability-sit
 spec:
