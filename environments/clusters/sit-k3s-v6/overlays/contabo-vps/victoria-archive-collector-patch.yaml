@@ -87,3 +87,76 @@ spec:
                               - name: victoria-archive-traces
                                 persistentVolumeClaim:
                                   claimName: victoria-archive-traces-queue
+    - target:
+        group: apps
+        version: v1
+        kind: Deployment
+        name: observability-vmagent
+        namespace: observability-sit
+      patch: |-
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: observability-vmagent
+          namespace: observability-sit
+        spec:
+          strategy:
+            type: RollingUpdate
+            rollingUpdate:
+              maxSurge: 0
+              maxUnavailable: 1
+          template:
+            spec:
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+                - name: vmagent
+                  args:
+                    - -promscrape.config=/config/scrape.yml
+                    - -remoteWrite.url=https://traefik-ingress.ingress-sit.svc.cluster.local/api/v1/write
+                    - -remoteWrite.url=https://victoria-archive-hk.svc.plus/api/v1/write
+                    - -remoteWrite.basicAuth.username=$(REMOTE_WRITE_USERNAME)
+                    - -remoteWrite.basicAuth.username=$(VICTORIA_ARCHIVE_USERNAME)
+                    - -remoteWrite.basicAuth.passwordFile=/etc/vmagent-secret/password
+                    - -remoteWrite.basicAuth.passwordFile=/etc/victoria-archive-secret/password
+                    - -remoteWrite.tlsServerName=observability.svc.plus
+                    - -remoteWrite.tlsServerName=victoria-archive-hk.svc.plus
+                    - -remoteWrite.urlRelabelConfig=/config/url-relabel-sit.yml
+                    - -remoteWrite.urlRelabelConfig=/config/url-relabel-sit.yml
+                    - -remoteWrite.tmpDataPath=/buffer
+                    - -remoteWrite.maxDiskUsagePerURL=1GB
+                    - -remoteWrite.maxDiskUsagePerURL=512MiB
+                    - -remoteWrite.forcePromProto=false
+                    - -remoteWrite.forcePromProto=true
+                    - -remoteWrite.maxBlockSize=1MiB
+                  readinessProbe:
+                    tcpSocket:
+                      port: http
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop: [ALL]
+                  env:
+                    - name: VICTORIA_ARCHIVE_USERNAME
+                      valueFrom:
+                        secretKeyRef:
+                          name: victoria-archive-ingest
+                          key: username
+                  volumeMounts:
+                    - name: victoria-archive-credentials
+                      mountPath: /etc/victoria-archive-secret
+                      readOnly: true
+              volumes:
+                - name: buffer
+                  emptyDir: null
+                  persistentVolumeClaim:
+                    claimName: victoria-archive-metrics-queue
+                - name: victoria-archive-credentials
+                  secret:
+                    secretName: victoria-archive-ingest
+                    defaultMode: 288
