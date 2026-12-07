@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: victoria-archive-ingest-reader
+  namespace: observability-sit
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: victoria-archive-ingest-reader
+  namespace: observability-sit
+rules:
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    resourceNames: [victoria-archive-ingest-reader]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: victoria-archive-ingest-reader
+  namespace: observability-sit
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: victoria-archive-ingest-reader
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: victoria-archive-ingest-reader
+  namespace: observability-sit
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        jwt:
+          path: jwt-sit-k3s-v6-contabo-vps
+          role: sit-k3s-v6-contabo-vps-victoria-archive-ingest-reader
+          kubernetesServiceAccountToken:
+            serviceAccountRef:
+              name: victoria-archive-ingest-reader
+            audiences: [vault-sit-k3s-v6-contabo-vps-victoria-archive-ingest-reader]
+            expirationSeconds: 600
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: victoria-archive-ingest
+  namespace: observability-sit
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: victoria-archive-ingest-reader
+  target:
+    name: victoria-archive-ingest
+    creationPolicy: Owner
+  data:
+    - secretKey: username
+      remoteRef:
+        key: sit/platform/observability/victoria-archive-ingest
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: sit/platform/observability/victoria-archive-ingest
+        property: password
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: victoria-archive-logs-queue
+  namespace: observability-sit
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: victoria-archive-traces-queue
+  namespace: observability-sit
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
