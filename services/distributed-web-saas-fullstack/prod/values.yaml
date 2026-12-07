@@ -116,7 +116,9 @@ accounts:
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_ENVIRONMENT: prod
       OTEL_SERVICE_NAME: accounts
-      OTEL_TRACES_SAMPLER_ARG: '1'
+      OTEL_SDK_DISABLED: 'true'
+      DD_TRACE_ENABLED: 'false'
+      OTEL_TRACES_SAMPLER_ARG: '0'
     secretRefs:
     - web-saas-secrets
     - accounts-smtp
@@ -151,6 +153,8 @@ billing:
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_ENVIRONMENT: prod
       OTEL_SERVICE_NAME: billing
+      OTEL_SDK_DISABLED: 'true'
+      DD_TRACE_ENABLED: 'false'
 content:
   enabled: true
   workload:
