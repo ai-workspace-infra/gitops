@@ -38,3 +38,8 @@ data:
         type: jaeger
         access: proxy
         url: http://observability-observability-stack-victoria-traces:10428/select/jaeger
+      - name: VictoriaTraces legacy victoriatraces
+        uid: victoriatraces
+        type: jaeger
+        access: proxy
+        url: http://observability-observability-stack-victoria-traces:10428/select/jaeger
