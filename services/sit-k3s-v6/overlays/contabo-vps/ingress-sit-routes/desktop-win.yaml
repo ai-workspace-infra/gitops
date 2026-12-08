@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: desktop-win-remote-desktop
+  namespace: ingress-sit
+  labels:
+    app.kubernetes.io/name: desktop-win-remote-desktop
+    platform.svc.plus/cluster: sit-k3s-v6
+    platform.svc.plus/environment: sit
+spec:
+  ports:
+    - name: http
+      port: 8090
+      targetPort: 8090
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: desktop-win-remote-desktop-1
+  namespace: ingress-sit
+  labels:
+    kubernetes.io/service-name: desktop-win-remote-desktop
+    endpointslice.kubernetes.io/managed-by: gitops.svc.plus
+    app.kubernetes.io/name: desktop-win-remote-desktop
+addressType: IPv4
+ports:
+  - name: http
+    port: 8090
+    protocol: TCP
+endpoints:
+  - addresses: ["10.67.0.7"]
+    conditions:
+      ready: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: desktop-win-route
+  namespace: ingress-sit
+  labels:
+    app.kubernetes.io/name: desktop-win-remote-desktop
+    platform.svc.plus/cluster: sit-k3s-v6
+    platform.svc.plus/environment: sit
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`desktop-win.svc.plus`)
+      kind: Rule
+      priority: 100
+      services:
+        - name: desktop-win-remote-desktop
+          port: 8090
+          passHostHeader: true
+          responseForwarding:
+            flushInterval: -1ms
+  tls:
+    secretName: shared-observability-tls

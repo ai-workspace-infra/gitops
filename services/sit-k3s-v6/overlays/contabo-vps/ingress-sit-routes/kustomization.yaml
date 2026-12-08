@@ -6,6 +6,7 @@ resources:
   - internal-observability-write.yaml
   - qmd-hub.yaml
   - xconnect-gateway.yaml
+  - desktop-win.yaml
 # Both host-native backends use the same node bridge and Traefik LB.
 replacements:
   - source:
