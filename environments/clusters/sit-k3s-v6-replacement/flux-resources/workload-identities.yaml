@@ -129,6 +129,38 @@ roleRef:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
+  name: observability-query-reader
+  namespace: observability-sit
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: observability-query-reader
+  namespace: observability-sit
+rules:
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    resourceNames: [observability-query-reader]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: observability-query-reader
+  namespace: observability-sit
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: observability-query-reader
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
   name: grafana-admin-reader
   namespace: observability-sit
 automountServiceAccountToken: false

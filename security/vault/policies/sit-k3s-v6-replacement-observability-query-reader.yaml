@@ -1,0 +1,11 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: sit-k3s-v6-replacement-observability-query-reader
+  description: SIT candidate observability read-only query credential reader.
+spec:
+  paths:
+    - path: kv/data/CICD/observability
+      capabilities: [read]
+    - path: auth/token/lookup-self
+      capabilities: [read]

@@ -38,6 +38,17 @@ spec:
           namespace: observability-sit
           port: 8427
           nativeLB: true
+    # Read-only query paths use a separate vmauth credential/service; ingest writer has no query map.
+    - kind: Rule
+      match: >-
+        Host(`observability.svc.plus`) &&
+        (Path(`/api/v1/query`) || Path(`/api/v1/query_range`))
+      priority: 1100
+      services:
+        - name: observability-query-auth
+          namespace: observability-sit
+          port: 8427
+          nativeLB: true
     - kind: Rule
       match: Host(`observability.svc.plus`)
       priority: 1
