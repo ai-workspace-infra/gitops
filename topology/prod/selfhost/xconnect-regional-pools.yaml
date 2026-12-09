@@ -90,6 +90,17 @@ spec:
       type: A
       ttl: 1
       proxied: false
+  edge_proxy_scheduling:
+    - node_domain: jp-xconnect-01.svc.plus
+      node_id: jp-01
+      engine: haproxy
+      local_weight: 70
+      peers:
+        - name: jp02
+          address: jp-xconnect-02.svc.plus:443
+          sni: jp-xconnect-02.svc.plus
+          ca_file: /etc/ssl/certs/ca-certificates.crt
+          weight: 30
   scheduler:
     implementation:
       repository: git@github.com:ai-workspace-xstream/xconnect-edge-agent.git
@@ -117,6 +128,11 @@ spec:
       nodes:
         - id: jp-01
           node_id: ap-prod-tky
+          service_identities:
+            xray_xhttp:
+              user: xray
+              group: xray
+              account_managed: true
           connection_source: terraform_cmdb
           enabled: true
           role: standalone
