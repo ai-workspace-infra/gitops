@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - observability.yaml
   - observability-ingest-auth.yaml
+  - observability-query-auth.yaml
   - datakit.yaml
