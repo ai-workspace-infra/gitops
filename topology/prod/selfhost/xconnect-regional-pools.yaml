@@ -94,13 +94,13 @@ spec:
     - node_domain: jp-xconnect-01.svc.plus
       node_id: jp-01
       engine: haproxy
-      local_weight: 70
+      local_weight: 100
       peers:
         - name: jp02
           address: jp-xconnect-02.svc.plus:443
           sni: jp-xconnect-02.svc.plus
           ca_file: /etc/ssl/certs/ca-certificates.crt
-          weight: 30
+          weight: 0
   scheduler:
     implementation:
       repository: git@github.com:ai-workspace-xstream/xconnect-edge-agent.git
