@@ -92,6 +92,7 @@ spec:
       proxied: false
   edge_proxy_scheduling:
     - node_domain: jp-xconnect-01.svc.plus
+      node_id: jp-01
       engine: haproxy
       local_weight: 70
       peers:
@@ -127,6 +128,11 @@ spec:
       nodes:
         - id: jp-01
           node_id: ap-prod-tky
+          service_identities:
+            xray_xhttp:
+              user: xray
+              group: xray
+              account_managed: true
           connection_source: terraform_cmdb
           enabled: true
           role: standalone
