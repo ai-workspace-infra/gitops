@@ -204,7 +204,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-ce99fb2eaae2fab32a8cb8b1316407da7843d457@sha256:c576061aa3102fd3407a653ea365b30aa625160c1545cb0deb1372562f2f8ac4
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-247736c8692306b469d9529408e46d6cbe55f068@sha256:6020236d8506cfbaf5e5553733ebf3b0fd938eb3d56b11fea44d6e13c8be26c8
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -226,7 +226,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-ce99fb2eaae2fab32a8cb8b1316407da7843d457@sha256:c576061aa3102fd3407a653ea365b30aa625160c1545cb0deb1372562f2f8ac4
+        image: ghcr.io/ai-workspace-services/accounts:sha-247736c8692306b469d9529408e46d6cbe55f068@sha256:6020236d8506cfbaf5e5553733ebf3b0fd938eb3d56b11fea44d6e13c8be26c8
         probes:
           startupProbe:
             httpGet:
@@ -267,13 +267,13 @@ spec:
           BILLING_INGEST_MODE: push
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
-          IMAGE: ghcr.io/ai-workspace-services/billing-service:sha-3f78d10f1d475976b8af047757307a62800dc13d@sha256:6bea9270368f46a15df1478725a659b3f2c46c1d307816ddaa6fddedee494334
+          IMAGE: ghcr.io/ai-workspace-services/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/ai-workspace-services/billing-service:sha-582c9f4662e93f35dfbd667e10a9ee4ef0d1f63b@sha256:0e704b1fdc16e0f19e497fc5008ad368f57ca212a3b84fb17da712861be7991d
+        image: ghcr.io/ai-workspace-services/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
         probes:
           startupProbe:
             httpGet:
