@@ -1,0 +1,13 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: obs-ingest-writer-reader
+  description: Least-privilege read-only policy for open-source probes reading obs-ingest-writer Basic Auth credentials.
+spec:
+  paths:
+    - path: kv/data/prod/services/observability/obs-ingest-writer
+      capabilities: [read]
+    - path: auth/token/lookup-self
+      capabilities: [read]
+    - path: auth/token/renew-self
+      capabilities: [update]

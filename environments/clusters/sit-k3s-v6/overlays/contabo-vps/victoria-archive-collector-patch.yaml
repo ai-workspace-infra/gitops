@@ -59,6 +59,10 @@ spec:
                                   capabilities:
                                     drop: [ALL]
                                 env:
+                                  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+                                    value: https://obs-ingest.svc.plus/ingest/otlp
+                                  - name: OTEL_EXPORTER_OTLP_PROTOCOL
+                                    value: http/protobuf
                                   - name: VICTORIA_ARCHIVE_USERNAME
                                     valueFrom:
                                       secretKeyRef:
@@ -73,6 +77,8 @@ spec:
                                   - name: victoria-archive-config
                                     mountPath: /etc/otelcol-contrib/archive
                                     readOnly: true
+                                  - name: victoria-archive-metrics
+                                    mountPath: /var/lib/otelcol/archive-metrics
                                   - name: victoria-archive-logs
                                     mountPath: /var/lib/otelcol/archive-logs
                                   - name: victoria-archive-traces
@@ -80,7 +86,10 @@ spec:
                             volumes:
                               - name: victoria-archive-config
                                 configMap:
-                                  name: victoria-archive-otel-config-v1
+                                  name: victoria-archive-otel-config-v2
+                              - name: victoria-archive-metrics
+                                persistentVolumeClaim:
+                                  claimName: victoria-archive-otel-metrics-queue
                               - name: victoria-archive-logs
                                 persistentVolumeClaim:
                                   claimName: victoria-archive-logs-queue
