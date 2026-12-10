@@ -1,0 +1,16 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultKubernetesJWTAuthRole
+metadata:
+  name: prod-k3s-v6-obs-ingest-writer-reader
+  description: PROD K3s ESO identity for reading obs-ingest-writer OTLP ingest credentials (read-only).
+spec:
+  role_type: jwt
+  user_claim: sub
+  bound_subject: system:serviceaccount:observability-prod:obs-ingest-writer-reader
+  bound_audiences: [vault-prod-k3s-v6-obs-ingest-writer-reader]
+  token_no_default_policy: true
+  token_type: batch
+  token_ttl: 10m
+  token_max_ttl: 10m
+  token_explicit_max_ttl: 10m
+  token_policies: [obs-ingest-writer-reader]

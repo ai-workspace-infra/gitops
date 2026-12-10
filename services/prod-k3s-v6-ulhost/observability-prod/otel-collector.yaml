@@ -1,0 +1,215 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: otel-collector-queue
+  namespace: observability-prod
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: observability-otel-collector-config
+  namespace: observability-prod
+data:
+  config.yaml: |
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+      basicauth/obs_ingest:
+        client_auth:
+          username: "${env:OBS_INGEST_USERNAME}"
+          password: "${env:OBS_INGEST_PASSWORD}"
+      file_storage/obs_ingest_queue:
+        directory: /var/lib/otelcol/queue
+        create_directory: true
+        fsync: true
+        compaction:
+          on_start: true
+          on_rebound: true
+          directory: /var/lib/otelcol/queue
+
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_mib: 160
+        spike_limit_mib: 32
+      resource/cluster:
+        attributes:
+          - key: deployment.environment
+            value: prod
+            action: upsert
+          - key: k8s.cluster.name
+            value: prod-k3s-v6-ulhost
+            action: upsert
+      batch:
+        send_batch_size: 512
+        timeout: 2s
+
+    exporters:
+      otlphttp/obs_ingest:
+        endpoint: "${env:OTEL_EXPORTER_OTLP_ENDPOINT}"
+        encoding: proto
+        compression: gzip
+        timeout: 15s
+        auth:
+          authenticator: basicauth/obs_ingest
+        sending_queue:
+          enabled: true
+          num_consumers: 2
+          queue_size: 256
+          storage: file_storage/obs_ingest_queue
+        retry_on_failure:
+          enabled: true
+          initial_interval: 2s
+          max_interval: 30s
+          max_elapsed_time: 0s
+
+    service:
+      extensions:
+        - health_check
+        - basicauth/obs_ingest
+        - file_storage/obs_ingest_queue
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          processors: [memory_limiter, resource/cluster, batch]
+          exporters: [otlphttp/obs_ingest]
+        logs:
+          receivers: [otlp]
+          processors: [memory_limiter, resource/cluster, batch]
+          exporters: [otlphttp/obs_ingest]
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, resource/cluster, batch]
+          exporters: [otlphttp/obs_ingest]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: observability-otel-collector
+  namespace: observability-prod
+  labels:
+    app.kubernetes.io/name: observability-otel-collector
+    app.kubernetes.io/part-of: observability-agent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: observability-otel-collector
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: observability-otel-collector
+        app.kubernetes.io/part-of: observability-agent
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.114.0@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197
+          args:
+            - --config=/etc/otelcol-contrib/config.yaml
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: https://obs-ingest.svc.plus/ingest/otlp
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+            - name: OBS_INGEST_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: obs-ingest-writer
+                  key: username
+            - name: OBS_INGEST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: obs-ingest-writer
+                  key: password
+          ports:
+            - name: otlp-grpc
+              containerPort: 4317
+              protocol: TCP
+            - name: otlp-http
+              containerPort: 4318
+              protocol: TCP
+            - name: health
+              containerPort: 13133
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otelcol-contrib
+              readOnly: true
+            - name: queue
+              mountPath: /var/lib/otelcol/queue
+      volumes:
+        - name: config
+          configMap:
+            name: observability-otel-collector-config
+        - name: queue
+          persistentVolumeClaim:
+            claimName: otel-collector-queue
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: observability-otel-collector
+  namespace: observability-prod
+  labels:
+    app.kubernetes.io/name: observability-otel-collector
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: observability-otel-collector
+  ports:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: otlp-grpc
+      protocol: TCP
+    - name: otlp-http
+      port: 4318
+      targetPort: otlp-http
+      protocol: TCP

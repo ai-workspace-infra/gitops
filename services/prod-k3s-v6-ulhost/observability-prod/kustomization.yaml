@@ -6,6 +6,8 @@ resources:
 - datakit-vault-secret.yaml
 - agent-release.yaml
 - observability-remote-write-secret.yaml
+- obs-ingest-writer-secret.yaml
+- otel-collector.yaml
 - datakit-helmrepository.yaml
 - datakit-helmrelease.yaml
 - business-networkpolicy.yaml

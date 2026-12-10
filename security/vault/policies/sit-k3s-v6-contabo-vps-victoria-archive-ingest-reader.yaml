@@ -5,6 +5,8 @@ metadata:
   description: SIT Contabo ESO reader for the Victoria archive ingress credential.
 spec:
   paths:
+    - path: kv/data/prod/services/observability/obs-ingest-writer
+      capabilities: [read]
     - path: kv/data/sit/platform/observability/victoria-archive-ingest
       capabilities: [read]
     - path: auth/token/lookup-self
