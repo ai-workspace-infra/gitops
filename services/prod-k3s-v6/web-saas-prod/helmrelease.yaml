@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.01-fix-console-oom"
+                      delivery.svc.plus/rollout-revision: "v2026.12.10-xconnect-ms-store"
                   spec:
                     containers:
                       - name: console
