@@ -12,9 +12,9 @@ resources:
 - database-vault-secrets.yaml
 - business-networkpolicy.yaml
 - flagger-metrics-service.yaml
+- flagger-loadtester.yaml
 - canary-accounts.yaml
 - canary-billing.yaml
 - canary-console.yaml
-- observability-query-auth.yaml
 - noncore-standby-workloads.yaml
 - cloudflared-pg-tunnel.yaml

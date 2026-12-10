@@ -23,11 +23,18 @@ spec:
     threshold: 5
     maxWeight: 50
     stepWeight: 10
-    metrics:
-      - name: traefik-error-rate
-        templateRef:
-          name: traefik-error-rate
-          namespace: web-saas-prod
-        thresholdRange:
-          max: 1
-        interval: 2m
+    webhooks:
+      - name: billing-pre-rollout-probe
+        type: pre-rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 15s
+        metadata:
+          type: bash
+          cmd: "curl -fsS --max-time 5 http://web-saas-billing-canary.web-saas-prod/readyz && curl -fsS --max-time 5 http://web-saas-billing-canary.web-saas-prod/api/ping | grep -q '\"commit\"'"
+      - name: billing-rollout-probe
+        type: rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 15s
+        metadata:
+          type: bash
+          cmd: "curl -fsS --max-time 5 http://web-saas-billing-canary.web-saas-prod/readyz && curl -fsS --max-time 5 http://web-saas-billing-canary.web-saas-prod/api/ping | grep -q '\"commit\"'"
