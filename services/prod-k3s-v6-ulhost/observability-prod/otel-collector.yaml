@@ -40,12 +40,46 @@ data:
             endpoint: 0.0.0.0:4317
           http:
             endpoint: 0.0.0.0:4318
+      prometheus:
+        config:
+          scrape_configs:
+            - job_name: traefik
+              scrape_interval: 15s
+              static_configs:
+                - targets: ["traefik-metrics.ingress-prod.svc:9100"]
+                  labels:
+                    service: traefik-ingress
+                    instance: traefik-ingress
+            - job_name: node-exporter
+              scrape_interval: 15s
+              static_configs:
+                - targets: ["observability-agent.observability-prod.svc:9100"]
+                  labels:
+                    nodename: prod-k3s-v6
+                    instance: prod-k3s-v6
+            - job_name: process-exporter
+              scrape_interval: 15s
+              static_configs:
+                - targets: ["observability-agent-process.observability-prod.svc:9256"]
+                  labels:
+                    instance: prod-k3s-v6
+            - job_name: kube-state-metrics
+              scrape_interval: 15s
+              static_configs:
+                - targets: ["observability-agent-state.observability-prod.svc:8080"]
+            - job_name: postgres-exporter
+              scrape_interval: 15s
+              static_configs:
+                - targets: ["postgresql-postgresql-exporter.postgresql-prod.svc:9187"]
+                  labels:
+                    service: postgresql
+                    instance: prod-postgresql-0
 
     processors:
       memory_limiter:
         check_interval: 1s
-        limit_mib: 160
-        spike_limit_mib: 32
+        limit_mib: 200
+        spike_limit_mib: 48
       resource/cluster:
         attributes:
           - key: deployment.environment
@@ -84,7 +118,7 @@ data:
         - file_storage/obs_ingest_queue
       pipelines:
         metrics:
-          receivers: [otlp]
+          receivers: [otlp, prometheus]
           processors: [memory_limiter, resource/cluster, batch]
           exporters: [otlphttp/obs_ingest]
         logs:
@@ -172,8 +206,8 @@ spec:
               cpu: 20m
               memory: 64Mi
             limits:
-              cpu: 200m
-              memory: 256Mi
+              cpu: 250m
+              memory: 320Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
