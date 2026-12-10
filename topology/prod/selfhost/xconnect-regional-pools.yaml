@@ -93,6 +93,7 @@ spec:
   edge_proxy_scheduling:
     - node_domain: jp-xconnect-01.svc.plus
       node_id: jp-01
+      agent_id: jp-xconnect-01.svc.plus
       engine: haproxy
       local_weight: 100
       peers:
@@ -101,6 +102,19 @@ spec:
           sni: jp-xconnect-02.svc.plus
           ca_file: /etc/ssl/certs/ca-certificates.crt
           weight: 0
+    # The existing jp02 endpoint serves its own clients outside the regional DNS pool.
+    - node_domain: jp-xconnect-02.svc.plus
+      node_id: jp-02
+      agent_id: jp-xconnect-02.svc.plus
+      enabled: true
+      engine: haproxy
+      local_weight: 100
+      peers: []
+      service_identities:
+        xray_xhttp:
+          user: xray
+          group: xray
+          account_managed: true
   scheduler:
     implementation:
       repository: git@github.com:ai-workspace-xstream/xconnect-edge-agent.git
