@@ -105,7 +105,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-aea9cdc7c434cf7cb6f84fd73435be438f49cfc4@sha256:2f53e473cfad3fce8ce523fbe3d0dbc033003b53ee63e11228cd62dfca5cf5f2
+                            value: ghcr.io/ai-workspace-services/console:sha-890e61c63d8f91952f2f2664dc26584e1b9d3570@sha256:0625bc729a1ee93334f4be9bd73794761951facc44a0873c6e9849f641186cad
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -176,7 +176,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:sha-aea9cdc7c434cf7cb6f84fd73435be438f49cfc4@sha256:2f53e473cfad3fce8ce523fbe3d0dbc033003b53ee63e11228cd62dfca5cf5f2
+        image: ghcr.io/ai-workspace-services/console:sha-890e61c63d8f91952f2f2664dc26584e1b9d3570@sha256:0625bc729a1ee93334f4be9bd73794761951facc44a0873c6e9849f641186cad
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
