@@ -88,11 +88,9 @@ data:
                 "id": "microsoft-store",
                 "name": "Microsoft Store",
                 "nameZh": "Microsoft Store",
-                "status": "coming_soon",
-                "url": "",
-                "availableInCn": true,
-                "note": "Microsoft Store package in preparation; MSI/ZIP direct install is available.",
-                "noteZh": "Microsoft Store 暂未上架，当前提供 MSI 与 ZIP 直装包。"
+                "status": "live",
+                "url": "https://apps.microsoft.com/detail/9mx4zclgfk5h",
+                "availableInCn": true
               }
             ],
             "macos": [
