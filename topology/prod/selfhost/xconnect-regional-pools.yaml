@@ -115,6 +115,14 @@ spec:
           user: xray
           group: xray
           account_managed: true
+  # Virtual transport entrypoints consumed by pull_fluxgate_virtual_entrypoints.yml.
+  # Each virtual DNS name has one physical owner. DNS and Accounts publication
+  # are separate steps after the physical ingress is verified.
+  fluxgate_virtual_entrypoints:
+    jp-xconnect-virtual-01.svc.plus: jp-xconnect-03.svc.plus
+    jp-xconnect-virtual-02.svc.plus: jp-xconnect-04.svc.plus
+    jp-xconnect-virtual-03.svc.plus: jp-xconnect-05.svc.plus
+    jp-xconnect-virtual-04.svc.plus: jp-xconnect-05.svc.plus
   scheduler:
     implementation:
       repository: git@github.com:ai-workspace-xstream/xconnect-edge-agent.git
