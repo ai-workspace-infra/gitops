@@ -226,7 +226,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-247736c8692306b469d9529408e46d6cbe55f068@sha256:6020236d8506cfbaf5e5553733ebf3b0fd938eb3d56b11fea44d6e13c8be26c8
+        image: ghcr.io/ai-workspace-services/accounts:sha-fa5d2047a5c0fca7831d5be2d049ddb8e6ec7122@sha256:729bcc8710d2ca1fb598ac469c78a4c58a7902cad9ab38d687d9bb06a372c4ee
         probes:
           startupProbe:
             httpGet:
