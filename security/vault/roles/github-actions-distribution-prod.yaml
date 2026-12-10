@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultJWTAuthRole
 metadata:
   name: github-actions-distribution-prod
-  description: Protected prod GitHub Actions OIDC JWT role for ai-workspace-lab/distribution sync-distribution workflow.
+  description: Protected prod GitHub Actions OIDC JWT role for ai-workspace-infra/distribution sync-distribution workflow.
 spec:
   role_type: jwt
   user_claim: sub
@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-lab/distribution
-    workflow_ref: ai-workspace-lab/distribution/.github/workflows/sync-distribution.yml@*
+    repository: ai-workspace-infra/distribution
+    workflow_ref: ai-workspace-infra/distribution/.github/workflows/sync-distribution.yml@*
     environment: prod
     ref:
     - refs/heads/main

@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultACLPolicy
 metadata:
   name: github-actions-distribution-prod
-  description: Read-only Vault policy for ai-workspace-lab/distribution prod package repository sync and GPG signing.
+  description: Read-only Vault policy for ai-workspace-infra/distribution prod package repository sync and GPG signing.
 spec:
   paths:
   - path: kv/data/prod/platform/storage/cloudflare-r2-repo
