@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flagger-loadtester
+  namespace: web-saas-prod
+  labels:
+    app: flagger-loadtester
+    app.kubernetes.io/name: flagger-loadtester
+    app.kubernetes.io/instance: web-saas
+    app.kubernetes.io/part-of: distributed-web-saas-fullstack
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flagger-loadtester
+      app.kubernetes.io/name: flagger-loadtester
+      app.kubernetes.io/instance: web-saas
+  template:
+    metadata:
+      labels:
+        app: flagger-loadtester
+        app.kubernetes.io/name: flagger-loadtester
+        app.kubernetes.io/instance: web-saas
+        app.kubernetes.io/part-of: distributed-web-saas-fullstack
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: loadtester
+          image: ghcr.io/fluxcd/flagger-loadtester:0.39.0@sha256:6a8546993cb574cdd9d42a84430eca2b74c30bf91349e36aa60969b46655f059
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          command:
+            - ./loadtester
+            - -port=8080
+            - -log-level=info
+            - -timeout=1h
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flagger-loadtester
+  namespace: web-saas-prod
+  labels:
+    app: flagger-loadtester
+    app.kubernetes.io/name: flagger-loadtester
+    app.kubernetes.io/instance: web-saas
+    app.kubernetes.io/part-of: distributed-web-saas-fullstack
+spec:
+  type: ClusterIP
+  selector:
+    app: flagger-loadtester
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
