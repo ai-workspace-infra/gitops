@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.10-xconnect-ms-store"
+                      delivery.svc.plus/rollout-revision: "v2026.12.01-fix-console-oom"
                   spec:
                     containers:
                       - name: console
@@ -105,7 +105,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-97666da238c42786633b17bcb9160accea4d9de9@sha256:8819200fdd3441b8a6ca13e59585a785f8bd2ee9a711f63a6ca9547c5b2afe9c
+                            value: ghcr.io/ai-workspace-services/console:sha-0d5f6d498f1f7c5191cc2e0e0833bbb0e8a32aa1@sha256:0cfc7033c76aa8abac8004ceeda41c0445f0b3a1d2fbf5032fc95f4168883aeb
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -176,7 +176,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:sha-97666da238c42786633b17bcb9160accea4d9de9@sha256:8819200fdd3441b8a6ca13e59585a785f8bd2ee9a711f63a6ca9547c5b2afe9c
+        image: ghcr.io/ai-workspace-services/console:sha-0d5f6d498f1f7c5191cc2e0e0833bbb0e8a32aa1@sha256:0cfc7033c76aa8abac8004ceeda41c0445f0b3a1d2fbf5032fc95f4168883aeb
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
