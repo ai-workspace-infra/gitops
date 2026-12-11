@@ -29,7 +29,7 @@ data:
         "http://observability-observability-stack-victoria-traces.observability-homelab.svc.cluster.local:10428",
     ).rstrip("/")
     STATE_FILE = Path(os.environ.get("SYNC_STATE_FILE", "/state/cursor.json"))
-    MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "100"))
+    MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "2000"))
 
     ROUTES = {
         "/v1/metrics": (VM_BASE, "/opentelemetry/v1/metrics"),
@@ -168,7 +168,7 @@ metadata:
   name: obs-archive-sync
   namespace: observability-homelab
 spec:
-  schedule: "*/5 * * * *"
+  schedule: "*/2 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
