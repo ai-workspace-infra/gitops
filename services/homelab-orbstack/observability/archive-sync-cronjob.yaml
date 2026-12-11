@@ -1,0 +1,218 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: obs-archive-sync-script
+  namespace: observability-homelab
+data:
+  sync.py: |
+    #!/usr/bin/env python3
+    """Incremental archive importer: obs-archive.svc.plus -> local Victoria services."""
+    import base64
+    import hashlib
+    import http.client
+    import json
+    import os
+    import urllib.parse
+    from pathlib import Path
+
+    ARCHIVE_BASE = os.environ.get("OBS_ARCHIVE_URL", "https://obs-archive.svc.plus").rstrip("/")
+    VM_BASE = os.environ.get(
+        "VM_INGEST_URL",
+        "http://observability-observability-stack-victoria-metrics.observability-homelab.svc.cluster.local:8428",
+    ).rstrip("/")
+    VL_BASE = os.environ.get(
+        "VL_INGEST_URL",
+        "http://observability-observability-stack-victoria-logs.observability-homelab.svc.cluster.local:9428",
+    ).rstrip("/")
+    VT_BASE = os.environ.get(
+        "VT_INGEST_URL",
+        "http://observability-observability-stack-victoria-traces.observability-homelab.svc.cluster.local:10428",
+    ).rstrip("/")
+    STATE_FILE = Path(os.environ.get("SYNC_STATE_FILE", "/state/cursor.json"))
+    MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "100"))
+
+    ROUTES = {
+        "/v1/metrics": (VM_BASE, "/opentelemetry/v1/metrics"),
+        "/insert/opentelemetry/v1/metrics": (VM_BASE, "/opentelemetry/v1/metrics"),
+        "/api/v1/write": (VM_BASE, "/api/v1/write"),
+        "/insert/jsonline": (VL_BASE, "/insert/jsonline"),
+        "/v1/logs": (VL_BASE, "/insert/opentelemetry/v1/logs"),
+        "/insert/opentelemetry/v1/logs": (VL_BASE, "/insert/opentelemetry/v1/logs"),
+        "/v1/traces": (VT_BASE, "/insert/opentelemetry/v1/traces"),
+        "/insert/opentelemetry/v1/traces": (VT_BASE, "/insert/opentelemetry/v1/traces"),
+    }
+    ALLOWED_HEADERS = {
+        "content-type", "content-encoding", "x-prometheus-remote-write-version",
+        "vl-stream-fields", "vl-time-field", "vl-msg-field", "accountid", "projectid",
+    }
+
+    class KeepAliveClient:
+        def __init__(self, base_url):
+            u = urllib.parse.urlsplit(base_url)
+            self.scheme = u.scheme
+            self.host = u.hostname
+            self.port = u.port or (443 if u.scheme == "https" else 80)
+            self.conn = None
+
+        def _connect(self):
+            if self.scheme == "https":
+                self.conn = http.client.HTTPSConnection(self.host, self.port, timeout=30)
+            else:
+                self.conn = http.client.HTTPConnection(self.host, self.port, timeout=30)
+
+        def request(self, method, path, body=None, headers=None):
+            for attempt in range(2):
+                if self.conn is None:
+                    self._connect()
+                try:
+                    self.conn.request(method, path, body=body, headers=headers or {})
+                    resp = self.conn.getresponse()
+                    data = resp.read()
+                    if resp.status >= 400:
+                        raise RuntimeError(f"HTTP {resp.status} for {method} {path}: {data[:200]!r}")
+                    return resp.status, data
+                except (http.client.HTTPException, OSError):
+                    try:
+                        self.conn.close()
+                    except Exception:
+                        pass
+                    self.conn = None
+                    if attempt == 1:
+                        raise
+
+    def auth_header():
+        user = os.environ.get("OBS_ARCHIVE_USER", "").strip()
+        pw = os.environ.get("OBS_ARCHIVE_PASSWORD", "").strip()
+        if not user or not pw:
+            raise RuntimeError("OBS_ARCHIVE_USER / OBS_ARCHIVE_PASSWORD not configured")
+        token = base64.b64encode(f"{user}:{pw}".encode()).decode()
+        return f"Basic {token}"
+
+    def load_state():
+        if STATE_FILE.exists():
+            return json.loads(STATE_FILE.read_text())
+        return {}
+
+    def save_state(state):
+        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = STATE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, indent=2, sort_keys=True))
+        tmp.replace(STATE_FILE)
+
+    def replay_batch(raw_bytes, targets):
+        nl = raw_bytes.find(b"\n")
+        if nl <= 0:
+            raise ValueError("missing batch metadata header")
+        meta = json.loads(raw_bytes[:nl])
+        payload = raw_bytes[nl + 1:]
+        if meta.get("version") != 1 or meta.get("path") not in ROUTES:
+            raise ValueError(f"unsupported path: {meta.get('path')}")
+        if len(payload) != meta.get("size"):
+            raise ValueError("payload length mismatch")
+        if hashlib.sha256(payload).hexdigest() != meta.get("sha256"):
+            raise ValueError("payload sha256 mismatch")
+
+        base_url, target_path = ROUTES[meta["path"]]
+        headers = {}
+        for k, vals in (meta.get("headers") or {}).items():
+            if k.lower() in ALLOWED_HEADERS and vals:
+                headers[k] = vals[0]
+        status, _ = targets[base_url].request("POST", target_path, body=payload, headers=headers)
+        if status not in (200, 204):
+            raise RuntimeError(f"unexpected ingest status {status}")
+
+    def sync_signal(sig, state, auth, archive_client, targets):
+        after = state.get(sig, "")
+        imported = 0
+        while imported < MAX_BATCHES_PER_SIGNAL:
+            qs = urllib.parse.urlencode({"signal": sig, "after": after, "limit": 50})
+            _, body = archive_client.request("GET", f"/archive/v1/batches?{qs}", headers={"Authorization": auth})
+            data = json.loads(body.decode())
+            batches = data.get("batches") or []
+            if not batches:
+                break
+            for item in batches:
+                key = item["key"]
+                dl_qs = urllib.parse.urlencode({"key": key})
+                _, raw = archive_client.request("GET", f"/archive/v1/batches/download?{dl_qs}", headers={"Authorization": auth})
+                replay_batch(raw, targets)
+                after = key
+                state[sig] = after
+                imported += 1
+                if imported % 10 == 0:
+                    save_state(state)
+                if imported >= MAX_BATCHES_PER_SIGNAL:
+                    break
+            save_state(state)
+            if not data.get("has_more"):
+                break
+        return imported, after
+
+    def main():
+        auth = auth_header()
+        state = load_state()
+        archive_client = KeepAliveClient(ARCHIVE_BASE)
+        targets = {u: KeepAliveClient(u) for u in (VM_BASE, VL_BASE, VT_BASE)}
+        summary = {}
+        for sig in ("metrics", "logs", "traces"):
+            count, cursor = sync_signal(sig, state, auth, archive_client, targets)
+            summary[sig] = {"imported": count, "cursor": cursor}
+        print(json.dumps(summary))
+
+    if __name__ == "__main__":
+        main()
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: obs-archive-sync
+  namespace: observability-homelab
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: archive-sync
+              image: python:3.14.0-alpine3.22@sha256:8373231e1e906ddfb457748bfc032c4c06ada8c759b7b62d9c73ec2a3c56e710
+              command: ["python3", "/scripts/sync.py"]
+              env:
+                - name: OBS_ARCHIVE_URL
+                  value: "https://obs-archive.svc.plus"
+                - name: OBS_ARCHIVE_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: obs-archive-sync-auth
+                      key: username
+                - name: OBS_ARCHIVE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: obs-archive-sync-auth
+                      key: password
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: state
+                  mountPath: /state
+                  subPath: archive-sync
+          volumes:
+            - name: scripts
+              configMap:
+                name: obs-archive-sync-script
+            - name: state
+              persistentVolumeClaim:
+                claimName: observability-observability-stack-data

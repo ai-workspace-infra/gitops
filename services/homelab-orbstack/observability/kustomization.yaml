@@ -3,5 +3,8 @@ kind: Kustomization
 namespace: observability-homelab
 resources:
   - oci-repository.yaml
+  - datasources-configmap.yaml
   - helmrelease.yaml
   - grafana-helmrelease.yaml
+  - ingress.yaml
+  - archive-sync-cronjob.yaml

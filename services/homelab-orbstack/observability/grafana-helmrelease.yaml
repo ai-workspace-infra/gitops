@@ -26,6 +26,7 @@ spec:
     rootUrl: https://observability.svc.plus/
     existingSecret: grafana-admin
     adminPasswordKey: password
+    datasourcesConfigMap: homelab-grafana-datasources
     plugins:
       - victoriametrics-logs-datasource@0.33.1
       - marcusolsson-treemap-panel@2.1.1
