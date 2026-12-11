@@ -8,10 +8,12 @@ data:
     #!/usr/bin/env python3
     """Incremental archive importer: obs-archive.svc.plus -> local Victoria services."""
     import base64
+    import concurrent.futures
     import hashlib
     import http.client
     import json
     import os
+    import threading
     import urllib.parse
     from pathlib import Path
 
@@ -29,7 +31,8 @@ data:
         "http://observability-observability-stack-victoria-traces.observability-homelab.svc.cluster.local:10428",
     ).rstrip("/")
     STATE_FILE = Path(os.environ.get("SYNC_STATE_FILE", "/state/cursor.json"))
-    MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "2000"))
+    MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "5000"))
+    SYNC_WORKERS = int(os.environ.get("SYNC_WORKERS", "8"))
 
     ROUTES = {
         "/v1/metrics": (VM_BASE, "/opentelemetry/v1/metrics"),
@@ -80,6 +83,17 @@ data:
                     if attempt == 1:
                         raise
 
+    _tls = threading.local()
+
+    def thread_clients():
+        c = getattr(_tls, "clients", None)
+        if c is None:
+            archive_c = KeepAliveClient(ARCHIVE_BASE)
+            target_c = {u: KeepAliveClient(u) for u in (VM_BASE, VL_BASE, VT_BASE)}
+            c = (archive_c, target_c)
+            _tls.clients = c
+        return c
+
     def auth_header():
         user = os.environ.get("OBS_ARCHIVE_USER", "").strip()
         pw = os.environ.get("OBS_ARCHIVE_PASSWORD", "").strip()
@@ -121,29 +135,31 @@ data:
         if status not in (200, 204):
             raise RuntimeError(f"unexpected ingest status {status}")
 
-    def sync_signal(sig, state, auth, archive_client, targets):
+    def fetch_and_replay(key, auth):
+        archive_client, targets = thread_clients()
+        dl_qs = urllib.parse.urlencode({"key": key})
+        _, raw = archive_client.request("GET", f"/archive/v1/batches/download?{dl_qs}", headers={"Authorization": auth})
+        replay_batch(raw, targets)
+        return key
+
+    def sync_signal(sig, state, auth, list_client, pool):
         after = state.get(sig, "")
         imported = 0
         while imported < MAX_BATCHES_PER_SIGNAL:
-            qs = urllib.parse.urlencode({"signal": sig, "after": after, "limit": 50})
-            _, body = archive_client.request("GET", f"/archive/v1/batches?{qs}", headers={"Authorization": auth})
+            page_limit = min(500, MAX_BATCHES_PER_SIGNAL - imported)
+            qs = urllib.parse.urlencode({"signal": sig, "after": after, "limit": page_limit})
+            _, body = list_client.request("GET", f"/archive/v1/batches?{qs}", headers={"Authorization": auth})
             data = json.loads(body.decode())
             batches = data.get("batches") or []
             if not batches:
                 break
-            for item in batches:
-                key = item["key"]
-                dl_qs = urllib.parse.urlencode({"key": key})
-                _, raw = archive_client.request("GET", f"/archive/v1/batches/download?{dl_qs}", headers={"Authorization": auth})
-                replay_batch(raw, targets)
-                after = key
-                state[sig] = after
-                imported += 1
-                if imported % 10 == 0:
-                    save_state(state)
-                if imported >= MAX_BATCHES_PER_SIGNAL:
-                    break
+            futures = [pool.submit(fetch_and_replay, item["key"], auth) for item in batches]
+            for fut in futures:
+                fut.result()
+            after = batches[-1]["key"]
+            state[sig] = after
             save_state(state)
+            imported += len(batches)
             if not data.get("has_more"):
                 break
         return imported, after
@@ -151,12 +167,12 @@ data:
     def main():
         auth = auth_header()
         state = load_state()
-        archive_client = KeepAliveClient(ARCHIVE_BASE)
-        targets = {u: KeepAliveClient(u) for u in (VM_BASE, VL_BASE, VT_BASE)}
+        list_client = KeepAliveClient(ARCHIVE_BASE)
         summary = {}
-        for sig in ("metrics", "logs", "traces"):
-            count, cursor = sync_signal(sig, state, auth, archive_client, targets)
-            summary[sig] = {"imported": count, "cursor": cursor}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=SYNC_WORKERS) as pool:
+            for sig in ("metrics", "logs", "traces"):
+                count, cursor = sync_signal(sig, state, auth, list_client, pool)
+                summary[sig] = {"imported": count, "cursor": cursor}
         print(json.dumps(summary))
 
     if __name__ == "__main__":
@@ -197,11 +213,11 @@ spec:
                       key: password
               resources:
                 requests:
-                  cpu: 25m
+                  cpu: 50m
                   memory: 64Mi
                 limits:
-                  cpu: 200m
-                  memory: 128Mi
+                  cpu: 400m
+                  memory: 256Mi
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts

@@ -64,3 +64,29 @@ spec:
       enabled: true
       size: 10Gi
       storageClass: local-path
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: observability-observability-stack-victoria-metrics
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: observability-observability-stack-victoria-metrics
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: victoria-metrics
+                        args:
+                          - -relabelConfig=/etc/vm-relabel/relabel.yml
+                        volumeMounts:
+                          - name: vm-relabel
+                            mountPath: /etc/vm-relabel
+                            readOnly: true
+                    volumes:
+                      - name: vm-relabel
+                        configMap:
+                          name: vm-otel-relabel-config
