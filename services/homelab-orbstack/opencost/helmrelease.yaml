@@ -1,0 +1,53 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: opencost
+  namespace: opencost
+spec:
+  suspend: false
+  interval: 5m
+  timeout: 10m
+  releaseName: opencost
+  targetNamespace: opencost
+  chart:
+    spec:
+      chart: opencost
+      version: "2.5.36"
+      sourceRef:
+        kind: HelmRepository
+        name: opencost
+        namespace: opencost
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    opencost:
+      exporter:
+        defaultClusterId: homelab-orbstack
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
+      prometheus:
+        internal:
+          enabled: false
+        external:
+          enabled: true
+          url: "http://observability-observability-stack-victoria-metrics.observability-homelab.svc.cluster.local:8428"
+      ui:
+        enabled: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+      cloudCost:
+        enabled: false
