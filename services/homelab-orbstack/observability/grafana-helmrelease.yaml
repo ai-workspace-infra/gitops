@@ -27,6 +27,29 @@ spec:
     existingSecret: grafana-admin
     adminPasswordKey: password
     datasourcesConfigMap: homelab-grafana-datasources
+    dashboardProviders:
+      - name: import-general
+        folder: ''
+        folderUid: ''
+        path: general
+        configMaps:
+          - source-grafana-general-0
+          - starsl-k8s-dashboard
+          - caddy-dashboard
+          - postgres-unified-dashboard
+          - grafana-restored-postgres
+      - name: import-alerts
+        folder: Observability Alerts
+        folderUid: dfzrqnab9cpa8e
+        path: alerts
+        configMaps:
+          - grafana-empty-folder
+      - name: import-platform
+        folder: Platform
+        folderUid: bg27c6c3dih34a
+        path: platform
+        configMaps:
+          - grafana-restored-platform
     plugins:
       - victoriametrics-logs-datasource@0.33.1
       - marcusolsson-treemap-panel@2.1.1

@@ -4,6 +4,7 @@ namespace: observability-homelab
 resources:
   - oci-repository.yaml
   - datasources-configmap.yaml
+  - dashboards
   - helmrelease.yaml
   - grafana-helmrelease.yaml
   - ingress.yaml
