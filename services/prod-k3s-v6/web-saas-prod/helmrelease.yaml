@@ -44,6 +44,18 @@ spec:
                     containers:
                       - name: accounts
                         env:
+                          - name: GOOGLE_CLIENT_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-google-oauth
+                                key: GOOGLE_CLIENT_ID
+                          - name: GOOGLE_CLIENT_SECRET
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-google-oauth
+                                key: GOOGLE_CLIENT_SECRET
+                          - name: OAUTH_GOOGLE_REDIRECT_URL
+                            value: https://accounts.svc.plus/api/auth/oauth/callback/google
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
                           - name: CONFIG_PATH
