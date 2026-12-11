@@ -216,7 +216,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-fa5d2047a5c0fca7831d5be2d049ddb8e6ec7122@sha256:729bcc8710d2ca1fb598ac469c78a4c58a7902cad9ab38d687d9bb06a372c4ee
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-120d9c53203b3f45f256758ee3dd9a4f9ddc32c1@sha256:4c6f9a536a00563f1f3ae5930c3031fd4d66c694a6d3e8d93d3c6dab6504842b
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -238,7 +238,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-fa5d2047a5c0fca7831d5be2d049ddb8e6ec7122@sha256:729bcc8710d2ca1fb598ac469c78a4c58a7902cad9ab38d687d9bb06a372c4ee
+        image: ghcr.io/ai-workspace-services/accounts:sha-120d9c53203b3f45f256758ee3dd9a4f9ddc32c1@sha256:4c6f9a536a00563f1f3ae5930c3031fd4d66c694a6d3e8d93d3c6dab6504842b
         probes:
           startupProbe:
             httpGet:
