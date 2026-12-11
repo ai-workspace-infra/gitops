@@ -56,6 +56,18 @@ spec:
                                 key: GOOGLE_CLIENT_SECRET
                           - name: OAUTH_GOOGLE_REDIRECT_URL
                             value: https://accounts.svc.plus/api/auth/oauth/callback/google
+                          - name: GITHUB_CLIENT_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-github-oauth
+                                key: GITHUB_CLIENT_ID
+                          - name: GITHUB_CLIENT_SECRET
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-github-oauth
+                                key: GITHUB_CLIENT_SECRET
+                          - name: OAUTH_GITHUB_REDIRECT_URL
+                            value: https://accounts.svc.plus/api/auth/oauth/callback/github
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
                           - name: CONFIG_PATH
