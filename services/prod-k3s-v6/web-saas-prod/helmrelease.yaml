@@ -44,6 +44,18 @@ spec:
                     containers:
                       - name: accounts
                         env:
+                          - name: GOOGLE_CLIENT_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-google-oauth
+                                key: GOOGLE_CLIENT_ID
+                          - name: GOOGLE_CLIENT_SECRET
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-google-oauth
+                                key: GOOGLE_CLIENT_SECRET
+                          - name: OAUTH_GOOGLE_REDIRECT_URL
+                            value: https://accounts.svc.plus/api/auth/oauth/callback/google
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
                           - name: CONFIG_PATH
@@ -105,7 +117,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-a612cfa75074d86094ee332e69d536c48a2e6f5d@sha256:355210b5062d7a87f6c1f74e8ee48670df60c3c0869b2da11c246c0935c6a0c0
+                            value: ghcr.io/ai-workspace-services/console:sha-9381b8312c7bc49a66d3370fe6d01289fe894dee@sha256:aeddceb33aaec4a7820126148a0374ca170d4fada057ee9af5978a7186188af1
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -176,7 +188,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:sha-a612cfa75074d86094ee332e69d536c48a2e6f5d@sha256:355210b5062d7a87f6c1f74e8ee48670df60c3c0869b2da11c246c0935c6a0c0
+        image: ghcr.io/ai-workspace-services/console:sha-9381b8312c7bc49a66d3370fe6d01289fe894dee@sha256:aeddceb33aaec4a7820126148a0374ca170d4fada057ee9af5978a7186188af1
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -204,7 +216,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-fa5d2047a5c0fca7831d5be2d049ddb8e6ec7122@sha256:729bcc8710d2ca1fb598ac469c78a4c58a7902cad9ab38d687d9bb06a372c4ee
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-120d9c53203b3f45f256758ee3dd9a4f9ddc32c1@sha256:4c6f9a536a00563f1f3ae5930c3031fd4d66c694a6d3e8d93d3c6dab6504842b
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -226,7 +238,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-fa5d2047a5c0fca7831d5be2d049ddb8e6ec7122@sha256:729bcc8710d2ca1fb598ac469c78a4c58a7902cad9ab38d687d9bb06a372c4ee
+        image: ghcr.io/ai-workspace-services/accounts:sha-120d9c53203b3f45f256758ee3dd9a4f9ddc32c1@sha256:4c6f9a536a00563f1f3ae5930c3031fd4d66c694a6d3e8d93d3c6dab6504842b
         probes:
           startupProbe:
             httpGet:
