@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability-homelab
+resources:
+  - oci-repository.yaml
+  - datasources-configmap.yaml
+  - vm-relabel-configmap.yaml
+  - dashboards
+  - helmrelease.yaml
+  - grafana-helmrelease.yaml
+  - ingress.yaml
+  - archive-sync-cronjob.yaml

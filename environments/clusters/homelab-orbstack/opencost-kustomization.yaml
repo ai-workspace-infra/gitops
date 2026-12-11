@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: opencost
+  namespace: flux-system
+spec:
+  suspend: false
+  interval: 5m
+  prune: true
+  wait: true
+  timeout: 15m
+  dependsOn:
+    - name: observability-homelab
+  sourceRef:
+    kind: GitRepository
+    name: homelab-orbstack-config
+  path: ./services/homelab-orbstack/opencost

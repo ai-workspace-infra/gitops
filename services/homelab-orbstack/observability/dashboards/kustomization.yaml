@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability-homelab
+resources:
+  - source-grafana-general-0.yaml
+  - starsl-k8s-dashboard.yaml
+  - caddy-dashboard.yaml
+  - postgres-unified-dashboard.yaml
+  - grafana-restored-postgres.yaml
+  - grafana-restored-platform.yaml
+  - grafana-empty-folder.yaml

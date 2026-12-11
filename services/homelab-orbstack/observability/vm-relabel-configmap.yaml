@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vm-otel-relabel-config
+  namespace: observability-homelab
+data:
+  relabel.yml: |
+    # Map OTel semantic attributes to canonical Prometheus labels expected by
+    # baseline Grafana dashboards while keeping original OTel labels intact.
+    - source_labels: [cluster, k8s.cluster.name]
+      separator: ';'
+      regex: ';(prod-k3s-v6|sit-k3s-v6)(?:-[^;]+)?'
+      target_label: cluster
+      replacement: '$1'
+    - source_labels: [cluster, k8s.cluster.name]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: cluster
+      replacement: '$1'
+    - source_labels: [environment, deployment.environment]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: environment
+      replacement: '$1'
+    - source_labels: [env, environment]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: env
+      replacement: '$1'
+    - source_labels: [job, service.name]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: job
+      replacement: '$1'
+    - source_labels: [instance, service.instance.id]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: instance
+      replacement: '$1'
+    - source_labels: [instance, host]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: instance
+      replacement: '$1'
+    - source_labels: [nodename, host]
+      separator: ';'
+      regex: ';(.+)'
+      target_label: nodename
+      replacement: '$1'
