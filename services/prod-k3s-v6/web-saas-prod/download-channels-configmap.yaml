@@ -97,6 +97,14 @@ data:
                 "status": "live",
                 "url": "https://apps.microsoft.com/detail/9mx4zclgfk5h",
                 "availableInCn": true
+              },
+              {
+                "id": "microsoft-store-testing",
+                "name": "Microsoft Store testing",
+                "nameZh": "Microsoft Store 测试",
+                "status": "live",
+                "url": "https://apps.microsoft.com/detail/9mx4zclgfk5h",
+                "availableInCn": true
               }
             ],
             "macos": [
