@@ -67,7 +67,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.01-fix-console-oom"
+                      delivery.svc.plus/rollout-revision: "v2026.12.11-google-sheets-oidc-push"
                   spec:
                     containers:
                       - name: console
@@ -105,7 +105,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-0d5f6d498f1f7c5191cc2e0e0833bbb0e8a32aa1@sha256:0cfc7033c76aa8abac8004ceeda41c0445f0b3a1d2fbf5032fc95f4168883aeb
+                            value: ghcr.io/ai-workspace-services/console:sha-a612cfa75074d86094ee332e69d536c48a2e6f5d@sha256:355210b5062d7a87f6c1f74e8ee48670df60c3c0869b2da11c246c0935c6a0c0
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -176,7 +176,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:sha-0d5f6d498f1f7c5191cc2e0e0833bbb0e8a32aa1@sha256:0cfc7033c76aa8abac8004ceeda41c0445f0b3a1d2fbf5032fc95f4168883aeb
+        image: ghcr.io/ai-workspace-services/console:sha-a612cfa75074d86094ee332e69d536c48a2e6f5d@sha256:355210b5062d7a87f6c1f74e8ee48670df60c3c0869b2da11c246c0935c6a0c0
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
