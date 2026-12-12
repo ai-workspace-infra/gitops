@@ -115,6 +115,9 @@ spec:
           user: xray
           group: xray
           account_managed: true
+  # Exact host version overrides consumed by the Fluxgate Ansible Pull entrypoint.
+  fluxgate_node_versions:
+    jp-xconnect-05.svc.plus: "0.2.2"
   # Virtual transport entrypoints consumed by pull_fluxgate_virtual_entrypoints.yml.
   # Each virtual DNS name has one physical owner. DNS and Accounts publication
   # are separate steps after the physical ingress is verified.
