@@ -19,10 +19,10 @@ spec:
         namespace: external-secrets
   install:
     remediation:
-      retries: 0
+      retries: 3
   upgrade:
     remediation:
-      retries: 0
+      retries: 3
   values:
     installCRDs: true
     image:
@@ -33,30 +33,30 @@ spec:
         cpu: 20m
         memory: 64Mi
       limits:
-        cpu: 50m
-        memory: 96Mi
+        cpu: 250m
+        memory: 256Mi
     webhook:
       image:
         repository: ghcr.io/external-secrets/external-secrets
         tag: "v2.14.0@sha256:10608eb53e636e744903d5f3657a4d9c44e28d9d9c181b73e07bc7dd2e6884dc"
       resources:
         requests:
-          cpu: 15m
-          memory: 48Mi
-        limits:
-          cpu: 30m
+          cpu: 20m
           memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 192Mi
     certController:
       image:
         repository: ghcr.io/external-secrets/external-secrets
         tag: "v2.14.0@sha256:10608eb53e636e744903d5f3657a4d9c44e28d9d9c181b73e07bc7dd2e6884dc"
       resources:
         requests:
-          cpu: 10m
-          memory: 32Mi
-        limits:
           cpu: 20m
-          memory: 128Mi
+          memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 192Mi
     serviceAccount:
       create: true
       name: external-secrets
