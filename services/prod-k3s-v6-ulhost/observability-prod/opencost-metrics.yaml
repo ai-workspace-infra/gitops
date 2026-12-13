@@ -1,0 +1,166 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opencost
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: opencost-metrics
+  namespace: opencost
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: opencost-metrics
+rules:
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: opencost-metrics
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: opencost-metrics
+subjects:
+  - kind: ServiceAccount
+    name: opencost-metrics
+    namespace: opencost
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencost-metrics
+  namespace: opencost
+data:
+  scrape.yaml: |
+    global:
+      scrape_interval: 30s
+      external_labels:
+        cluster_id: prod-k3s-v6
+    scrape_configs:
+      - job_name: node-exporter
+        static_configs:
+          - targets: [observability-agent.observability-prod.svc:9100]
+            labels:
+              instance: prod-k3s-v6
+      - job_name: kube-state-metrics
+        static_configs:
+          - targets: [observability-agent-state.observability-prod.svc:8080]
+      - job_name: kubelet-cadvisor
+        scheme: https
+        metrics_path: /metrics/cadvisor
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        static_configs:
+          - targets: ["10.7.11.78:10250"]
+            labels:
+              node: prod-k3s-v6
+              instance: prod-k3s-v6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencost-metrics
+  namespace: opencost
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: opencost-metrics
+  template:
+    metadata:
+      labels:
+        app: opencost-metrics
+    spec:
+      serviceAccountName: opencost-metrics
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: victoriametrics
+          image: victoriametrics/victoria-metrics:v1.156.0
+          args:
+            - -storageDataPath=/storage
+            - -retentionPeriod=2d
+            - -promscrape.config=/etc/vm/scrape.yaml
+            - -memory.allowedBytes=96MiB
+          ports:
+            - name: http
+              containerPort: 8428
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 128Mi
+            limits:
+              memory: 512Mi
+              ephemeral-storage: 3Gi
+          volumeMounts:
+            - name: storage
+              mountPath: /storage
+            - name: scrape
+              mountPath: /etc/vm
+              readOnly: true
+      volumes:
+        - name: storage
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: scrape
+          configMap:
+            name: opencost-metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opencost-metrics
+  namespace: opencost
+spec:
+  selector:
+    app: opencost-metrics
+  ports:
+    - port: 8428
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-opencost-exporter-scrape
+  namespace: observability-prod
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [observability-agent, kube-state-metrics]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: opencost
+          podSelector:
+            matchLabels:
+              app: opencost-metrics
+      ports:
+        - port: 9100
+        - port: 8080
