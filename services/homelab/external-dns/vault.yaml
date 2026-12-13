@@ -1,0 +1,38 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: external-dns-vault
+  namespace: external-dns
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        appRole:
+          path: approle
+          roleId: f26f2f67-ed62-f912-7d93-5583cf0bf5bc
+          secretRef:
+            name: external-dns-vault-approle
+            key: secret-id
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: external-dns-cloudflare
+  namespace: external-dns
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: external-dns-vault
+  target:
+    name: external-dns-cloudflare
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: CF_API_TOKEN
+      remoteRef:
+        key: prod/serverless/cloudflare
+        property: CLOUDFLARE_API_TOKEN

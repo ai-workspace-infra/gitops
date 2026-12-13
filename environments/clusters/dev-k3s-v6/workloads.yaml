@@ -38,3 +38,18 @@ spec:
   prune: false
   sourceRef: {kind: GitRepository, name: dev-k3s-v6}
   path: ./services/homelab/flagger
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: dev-k3s-v6-external-dns
+  namespace: flux-system
+spec:
+  interval: 5m
+  timeout: 10m
+  wait: true
+  prune: false
+  dependsOn:
+    - name: dev-k3s-v6-external-secrets
+  sourceRef: {kind: GitRepository, name: dev-k3s-v6}
+  path: ./services/homelab/external-dns
