@@ -158,7 +158,7 @@ spec:
       services:
         - name: opencost
           port: 8081
-    - match: Host(`opencost.svc.plus`) && (PathPrefix(`/allocation`) || PathPrefix(`/assets`) || Path(`/healthz`))
+    - match: Host(`opencost.svc.plus`) && (PathPrefix(`/allocation/compute`) || Path(`/healthz`))
       kind: Rule
       priority: 90
       middlewares:
