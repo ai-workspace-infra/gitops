@@ -22,6 +22,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      activeDeadlineSeconds: 600
       backoffLimit: 1
       template:
         spec:
@@ -39,8 +40,10 @@ spec:
                 - {name: VM_INGEST_URL, value: 'http://victoria-metrics.opencost-homelab.svc:8428'}
                 - {name: OBS_ARCHIVE_USER, valueFrom: {secretKeyRef: {name: obs-archive-sync-auth, key: username}}}
                 - {name: OBS_ARCHIVE_PASSWORD, valueFrom: {secretKeyRef: {name: obs-archive-sync-auth, key: password}}}
-                - {name: SYNC_MAX_BATCHES, value: '500'}
-                - {name: SYNC_WORKERS, value: '4'}
+                - {name: SYNC_MAX_BATCHES, value: '2000'}
+                - {name: SYNC_PAGE_SIZE, value: '50'}
+                - {name: SYNC_WORKERS, value: '3'}
+                - {name: SYNC_TIMEOUT, value: '60'}
               resources:
                 requests: {cpu: 20m, memory: 64Mi}
                 limits: {memory: 256Mi}

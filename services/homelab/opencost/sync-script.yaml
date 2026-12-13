@@ -14,6 +14,7 @@ data:
     import json
     import os
     import threading
+    import time
     import urllib.parse
     from pathlib import Path
 
@@ -32,7 +33,10 @@ data:
     ).rstrip("/")
     STATE_FILE = Path(os.environ.get("SYNC_STATE_FILE", "/state/cursor.json"))
     MAX_BATCHES_PER_SIGNAL = int(os.environ.get("SYNC_MAX_BATCHES", "5000"))
+    SYNC_PAGE_SIZE = int(os.environ.get("SYNC_PAGE_SIZE", "50"))
     SYNC_WORKERS = int(os.environ.get("SYNC_WORKERS", "8"))
+    SYNC_TIMEOUT = int(os.environ.get("SYNC_TIMEOUT", "60"))
+    SYNC_RETRIES = int(os.environ.get("SYNC_RETRIES", "5"))
 
     ROUTES = {
         "/v1/metrics": (VM_BASE, "/opentelemetry/v1/metrics"),
@@ -59,29 +63,34 @@ data:
 
         def _connect(self):
             if self.scheme == "https":
-                self.conn = http.client.HTTPSConnection(self.host, self.port, timeout=30)
+                self.conn = http.client.HTTPSConnection(self.host, self.port, timeout=SYNC_TIMEOUT)
             else:
-                self.conn = http.client.HTTPConnection(self.host, self.port, timeout=30)
+                self.conn = http.client.HTTPConnection(self.host, self.port, timeout=SYNC_TIMEOUT)
 
         def request(self, method, path, body=None, headers=None):
-            for attempt in range(2):
+            for attempt in range(SYNC_RETRIES):
                 if self.conn is None:
                     self._connect()
                 try:
                     self.conn.request(method, path, body=body, headers=headers or {})
                     resp = self.conn.getresponse()
                     data = resp.read()
+                    if resp.status in (408, 429, 500, 502, 503, 504):
+                        raise http.client.HTTPException(
+                            f"Transient HTTP {resp.status} for {method} {path}: {data[:200]!r}"
+                        )
                     if resp.status >= 400:
                         raise RuntimeError(f"HTTP {resp.status} for {method} {path}: {data[:200]!r}")
                     return resp.status, data
-                except (http.client.HTTPException, OSError):
+                except (http.client.HTTPException, OSError, TimeoutError):
                     try:
                         self.conn.close()
                     except Exception:
                         pass
                     self.conn = None
-                    if attempt == 1:
+                    if attempt == SYNC_RETRIES - 1:
                         raise
+                    time.sleep(min(15, 2 ** attempt))
 
     _tls = threading.local()
 
@@ -148,7 +157,7 @@ data:
         after = state.get(sig, "")
         imported = 0
         while imported < MAX_BATCHES_PER_SIGNAL:
-            page_limit = min(500, MAX_BATCHES_PER_SIGNAL - imported)
+            page_limit = min(SYNC_PAGE_SIZE, MAX_BATCHES_PER_SIGNAL - imported)
             qs = urllib.parse.urlencode({"signal": sig, "after": after, "limit": page_limit})
             _, body = list_client.request("GET", f"/archive/v1/batches?{qs}", headers={"Authorization": auth})
             data = json.loads(body.decode())
