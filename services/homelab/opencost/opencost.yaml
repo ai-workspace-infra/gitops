@@ -36,5 +36,5 @@ spec:
         internal: {enabled: false}
         external: {enabled: true, url: 'http://victoria-metrics.opencost-homelab.svc:8428'}
       mcp: {enabled: true}
-      ui: {enabled: true}
+      ui: {enabled: true, modelFqdn: "127.0.0.1:9003"}
       cloudCost: {enabled: false}
