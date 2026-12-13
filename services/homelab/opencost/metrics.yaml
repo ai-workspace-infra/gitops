@@ -19,10 +19,7 @@ data:
   scrape.yaml: |
     global:
       scrape_interval: 60s
-    scrape_configs:
-      - job_name: opencost
-        static_configs:
-          - targets: ["opencost:9003"]
+    scrape_configs: []
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -24,6 +24,10 @@ spec:
     opencost:
       exporter:
         defaultClusterId: prod-k3s-v6-ulhost
+        extraEnv:
+          PROM_CLUSTER_ID_LABEL: k8s_cluster_name
+          CURRENT_CLUSTER_ID_FILTER_ENABLED: "true"
+          EMIT_KSM_V1_METRICS: "false"
         securityContext:
           runAsNonRoot: true
           runAsUser: 1001
