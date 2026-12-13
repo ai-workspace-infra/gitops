@@ -8,3 +8,4 @@ resources:
   - opencost.yaml
   - vault.yaml
   - canary.yaml
+  - ingress.yaml
