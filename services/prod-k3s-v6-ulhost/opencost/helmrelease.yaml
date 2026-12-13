@@ -14,17 +14,30 @@ spec:
         kind: HelmRepository
         name: opencost
   values:
+    service:
+      enabled: false
     opencost:
       exporter:
         defaultClusterId: prod-k3s-v6
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          capabilities:
+            drop: [ALL]
       ui:
         enabled: false
       mcp:
         enabled: true
         port: 8081
       cloudCost:
-        enabled: true
-      cloudIntegrationSecret: opencost-cloud
+        enabled: false
       prometheus:
         internal:
           enabled: false

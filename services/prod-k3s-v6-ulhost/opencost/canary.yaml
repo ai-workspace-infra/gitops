@@ -1,0 +1,20 @@
+apiVersion: flagger.app/v1beta1
+kind: Canary
+metadata:
+  name: opencost
+  namespace: opencost
+spec:
+  provider: kubernetes
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: opencost
+  progressDeadlineSeconds: 300
+  service:
+    port: 9003
+    targetPort: 9003
+    portDiscovery: true
+  analysis:
+    interval: 30s
+    iterations: 3
+    threshold: 2
