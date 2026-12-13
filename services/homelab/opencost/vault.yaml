@@ -31,3 +31,71 @@ spec:
       remoteRef: {key: prod/services/observability/obs-archive-reader, property: username}
     - secretKey: password
       remoteRef: {key: prod/services/observability/obs-archive-reader, property: password}
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: opencost-cloudcost-vault
+  namespace: opencost-homelab
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        appRole:
+          path: approle
+          roleId: 0b07ebcc-1a1b-50cf-b0cb-0d958a6ef6e7
+          secretRef:
+            name: opencost-cloudcost-vault-approle
+            key: secret-id
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opencost-cloud-integration
+  namespace: opencost-homelab
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: opencost-cloudcost-vault
+  target:
+    name: opencost-cloud-integration
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        cloud-integration.json: |
+          {
+            "aws": [
+              {
+                "athenaBucketName": {{ .athena_bucket | toJson }},
+                "athenaRegion": {{ .region | toJson }},
+                "athenaDatabase": {{ .athena_database | toJson }},
+                "athenaTable": {{ .athena_table | toJson }},
+                "athenaWorkgroup": {{ .athena_workgroup | toJson }},
+                "projectID": {{ .account_id | toJson }},
+                "serviceKeyName": {{ .aws_access_key_id | toJson }},
+                "serviceKeySecret": {{ .aws_secret_access_key | toJson }}
+              }
+            ]
+          }
+  data:
+    - secretKey: account_id
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: account_id}
+    - secretKey: region
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: region}
+    - secretKey: athena_bucket
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: athena_bucket}
+    - secretKey: athena_database
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: athena_database}
+    - secretKey: athena_table
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: athena_table}
+    - secretKey: athena_workgroup
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: athena_workgroup}
+    - secretKey: aws_access_key_id
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: aws_access_key_id}
+    - secretKey: aws_secret_access_key
+      remoteRef: {key: prod/platform/finops/cloud/aws/950604983695/opencost-cloudcost-readonly, property: aws_secret_access_key}
