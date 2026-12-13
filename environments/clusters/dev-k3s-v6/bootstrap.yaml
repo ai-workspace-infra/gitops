@@ -1,0 +1,37 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: dev-k3s-v6
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/ai-workspace-infra/gitops.git
+  ref: {branch: main}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: dev-k3s-v6-external-secrets
+  namespace: flux-system
+spec:
+  interval: 5m
+  timeout: 10m
+  wait: true
+  prune: false
+  sourceRef: {kind: GitRepository, name: dev-k3s-v6}
+  path: ./services/homelab/external-secrets
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: dev-k3s-v6
+  namespace: flux-system
+spec:
+  interval: 5m
+  timeout: 10m
+  wait: false
+  prune: false
+  dependsOn:
+    - name: dev-k3s-v6-external-secrets
+  sourceRef: {kind: GitRepository, name: dev-k3s-v6}
+  path: ./services/homelab/opencost
