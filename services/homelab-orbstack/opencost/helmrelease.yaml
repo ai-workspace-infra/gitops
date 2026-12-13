@@ -4,7 +4,8 @@ metadata:
   name: opencost
   namespace: opencost
 spec:
-  suspend: false
+  # Keep the legacy combined release paused pending the production API and UI-only release.
+  suspend: true
   interval: 5m
   timeout: 10m
   releaseName: opencost
