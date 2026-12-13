@@ -76,6 +76,21 @@ The YAML declaration and Markdown documentation standard is documented in
 
 For a directory-level overview, see [docs/repo-structure.md](docs/repo-structure.md).
 
+### Flux cluster entry points
+
+The primary operational environments are `dev-k3s-v6` for testing and `prod-k3s-v6` for production. `dev` is the shared name for non-production testing uses, including SIT and UAT. Existing `sit` and `uat` paths and resources may remain where they are referenced. Home-Lab describes the client-side compute role. The current Home-Lab host is the Mac OrbStack test cluster.
+
+| Environment | Flux entry point | Declaration path | Purpose |
+|---|---|---|---|
+| `dev-k3s-v6` | `dev-k3s-v6` in `flux-system` | [`environments/clusters/dev-k3s-v6`](environments/clusters/dev-k3s-v6) | Mac OrbStack test root. Its children manage Home-Lab External Secrets, Flagger and OpenCost. |
+| `prod-k3s-v6` | `prod-k3s` in `flux-system` | [`environments/clusters/prod-k3s-v6-ulhost`](environments/clusters/prod-k3s-v6-ulhost) | Production root for the live ULightHost cluster. The `cluster-identities` child uses [`services/prod-k3s-v6/cluster-identities`](services/prod-k3s-v6/cluster-identities) and `config-prod`. |
+
+The older `sit-k3s-v6`, `sit-k3s-v6-replacement` and `homelab-orbstack` directories remain in the repository. Their presence does not establish that they are active roots. On the Mac, the former `sit-k3s` root was removed with its resources retained. The `ingress-sit` Kustomization and `ingress-sit-config` source remain active for the existing Traefik ingress. The suspended `addon-reloader` still references `config-sit`. Review live Flux references and deletion policies before removing any remaining object or directory.
+
+The production `cluster-identities` Kustomization is independent of the removed Mac `cluster-identities-sit-config` source. Keep its operator and auditor RBAC managed through the production root.
+
+Home-Lab OpenCost uses a separate namespace and reads Hong Kong archive batches into local VictoriaMetrics. Its Vault ExternalSecret obtains the archive reader credentials at runtime. The initial importer cursor starts one hour before its first run and later resumes from persistent state. OpenCost, archive catch-up and CloudCost require runtime verification before declaring the migration complete. The production OpenCost Kustomization currently retains the namespace while its dedicated API and metrics workloads are stopped. The Hong Kong ingest and production observability pipelines remain separate.
+
 ### `resources/` path convention
 
 ```
