@@ -23,7 +23,6 @@ spec:
   prune: false
   dependsOn:
     - name: dev-k3s-v6-external-secrets
-    - name: dev-k3s-v6-flagger
   sourceRef: {kind: GitRepository, name: dev-k3s-v6}
   path: ./services/homelab/opencost
 ---
