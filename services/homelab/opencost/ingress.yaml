@@ -1,0 +1,171 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: opencost-ingress-vault
+  namespace: opencost-homelab
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        appRole:
+          path: approle
+          roleId: 157be79a-9d10-add0-0dae-5a2f0c060a14
+          secretRef:
+            name: opencost-ingress-vault-approle
+            key: secret-id
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opencost-svc-plus-tls
+  namespace: opencost-homelab
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: opencost-ingress-vault
+  target:
+    name: opencost-svc-plus-tls
+    creationPolicy: Owner
+    deletionPolicy: Retain
+    template:
+      engineVersion: v2
+      type: kubernetes.io/tls
+      data:
+        tls.crt: "{{ .tls_fullchain }}"
+        tls.key: "{{ .tls_key }}"
+  data:
+    - secretKey: tls_fullchain
+      remoteRef:
+        key: CICD/domains/svc.plus
+        property: tls_fullchain_pem_b64
+        decodingStrategy: Base64
+    - secretKey: tls_key
+      remoteRef:
+        key: CICD/domains/svc.plus
+        property: tls_key_pem_b64
+        decodingStrategy: Base64
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opencost-ui-basic-auth
+  namespace: opencost-homelab
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: opencost-ingress-vault
+  target:
+    name: opencost-ui-basic-auth
+    creationPolicy: Owner
+  data:
+    - secretKey: users
+      remoteRef:
+        key: prod/services/opencost/homelab-auth
+        property: ui_users
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opencost-mcp-basic-auth
+  namespace: opencost-homelab
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: opencost-ingress-vault
+  target:
+    name: opencost-mcp-basic-auth
+    creationPolicy: Owner
+  data:
+    - secretKey: users
+      remoteRef:
+        key: prod/services/opencost/homelab-auth
+        property: mcp_users
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: opencost-https-redirect
+  namespace: opencost-homelab
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: opencost-ui-auth
+  namespace: opencost-homelab
+spec:
+  basicAuth:
+    secret: opencost-ui-basic-auth
+    removeHeader: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: opencost-mcp-auth
+  namespace: opencost-homelab
+spec:
+  basicAuth:
+    secret: opencost-mcp-basic-auth
+    removeHeader: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: opencost-http-redirect
+  namespace: opencost-homelab
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`opencost.svc.plus`)
+      kind: Rule
+      middlewares:
+        - name: opencost-https-redirect
+      services:
+        - name: opencost
+          port: 9090
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: opencost-https
+  namespace: opencost-homelab
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`opencost.svc.plus`) && PathPrefix(`/mcp`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: opencost-mcp-auth
+      services:
+        - name: opencost
+          port: 8081
+    - match: Host(`opencost.svc.plus`) && (PathPrefix(`/allocation`) || PathPrefix(`/assets`) || Path(`/healthz`))
+      kind: Rule
+      priority: 90
+      middlewares:
+        - name: opencost-ui-auth
+      services:
+        - name: opencost
+          port: 9003
+    - match: Host(`opencost.svc.plus`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: opencost-ui-auth
+      services:
+        - name: opencost
+          port: 9090
+  tls:
+    secretName: opencost-svc-plus-tls
