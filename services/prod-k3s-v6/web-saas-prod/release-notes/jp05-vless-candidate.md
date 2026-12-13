@@ -1,10 +1,26 @@
 # JP05 advanced VLESS production release candidate
 
-This draft records the Accounts and Portal candidate before production promotion.
+Status: HOLD pending revised code review, immutable build provenance, and production delivery checks.
 
-- Accounts source 5368080794728c8ab14a9d26685c76cdbe04bd54, PR ai-workspace-services/accounts#375.
-- Portal source cd4db6fd79e8ce87fbf18a5418720ffa277f26e8, PR ai-workspace-services/portal#608.
-- Production image pins remain unchanged until candidate build provenance and immutable digests are verified.
-- Default remains XHTTP TLS /split. Advanced profiles require JP05 and matching provisioned account UUID.
-- Before promotion verify the live GitOps/Flux delivery chain, approved credential file delivery and allowlist, old-client compatibility and canary business probes.
-- Verify both CI results and candidate images, then add digest pins, rollout evidence and rollback references to this PR. APP sync remains unchanged.
+## Request ownership
+
+Console's BFF forwards the node discovery request to the cluster-local XConnect Controller through `RUNTIME_AGENT_SERVER_URL`. Accounts has its legacy agent routes disabled. Accounts #375 and Console #608 describe the superseded release candidate. No Accounts image upgrade is required for this change.
+
+Production ingress can send public APP discovery to the Cloudflare Worker, with the Go controller available as a fallback. Worker caches contain only standard nodes. Console obtains advanced profiles from the Go controller. APP discovery keeps its original request and standard XHTTP response. The supported opt-in is `connection_profiles=1`, with no other client synchronization change.
+
+## Declared rollback versions
+
+At GitOps revision `58c06216`, the declared Controller version is `sha-c43ef49ae620ab71f0e37bac6c3aeb0845590e6b@sha256:be5889830a6332674b9917f2f221de1a7aa4d2769a44e901db9e3e2280980c3e`. Console is `sha-9381b8312c7bc49a66d3370fe6d01289fe894dee@sha256:aeddceb33aaec4a7820126148a0374ca170d4fada057ee9af5978a7186188af1`. Verify independently which images actually run before rollout.
+
+## Rollout gates
+
+1. Independently review both code candidates and verify their exact revisions and CI. Controller main merges run the production Worker deploy job, so schedule the merge under the same production change window or review a separate workflow change that decouples it. Verify both the GHCR image digest and the resulting Worker version when applicable.
+2. Verify production Flux source, HelmRelease, deployment identities, and route ownership using an approved read-only identity. The current GitOps tree declares a Console Flagger Canary and an ordinary Controller deployment. It contains no Controller Canary. Establish and validate the Controller traffic and analysis path before claiming a Controller Flagger rollout.
+3. Promote Controller first with advanced profiles disabled. Leave the profile path unset. Validate direct Go and public Worker standard-node behavior using a restricted test identity. Compare eligible node IDs, order, transport, port, path, and credential binding against the baseline, and ensure the advanced field is absent.
+4. Promote Console through its existing Flagger route. Before increasing traffic, check that the candidate returns the same standard QR and clipboard text on historical nodes, selects XHTTP port 443 when the node only advertises a TCP port, and isolates node data on account switch. The existing ping checks only test liveness. Bind the authenticated business checks to a verified pre-promotion gate, or require the recorded results before promotion. [Flagger webhooks](https://docs.flagger.app/usage/webhooks)
+5. After standard behavior is verified, deliver the allowlist with a Controller-specific ESO Secret and a read-only file mount referenced by `XRAY_CONNECTION_PROFILES_FILE`. Verify chart support, credential consumer permissions, and files updated by ESO without stale subPath mounts. Provision both advanced variants for one test account's existing UUID. Record only status, field presence, kinds, and successful connection outcomes. Keep URIs, keys, and session tokens out of manifests, probe payloads, and logs.
+6. With the approved account, verify only JP05 has two advanced choices and the default stays standard XHTTP. Confirm a second account and a legacy request never receive the advanced field. Verify standard XHTTP, REALITY and encrypted XHTTP end to end, with fresh requests after withdrawal. Run old APP 1.1.3+17 and 1.1.4+21 standard sync and import at the public boundary.
+
+## Rollback
+
+Withdraw the profile file first when only advanced discovery fails. Recheck the next authenticated request and the Console selection. Edge-side credential revocation is separate from withdrawing discoverability. If standard behavior regresses, check candidate traffic and restore the last verified Console or Controller image through GitOps, in reverse dependency order if both were changed. Independently verify the public Worker version, Flux reconciliation, candidate traffic, and standard sync after rollback.
