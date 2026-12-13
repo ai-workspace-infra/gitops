@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jp05-profiles-reader
+  namespace: web-saas-prod
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jp05-profiles-reader
+  namespace: web-saas-prod
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - serviceaccounts/token
+  resourceNames:
+  - jp05-profiles-reader
+  verbs:
+  - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jp05-profiles-reader
+  namespace: web-saas-prod
+subjects:
+- kind: ServiceAccount
+  name: external-secrets
+  namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jp05-profiles-reader
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: jp05-profiles-reader
+  namespace: web-saas-prod
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        jwt:
+          path: jwt-prod-k3s-prod-k3s-v6
+          role: prod-k3s-v6-jp05-profiles-reader
+          kubernetesServiceAccountToken:
+            serviceAccountRef:
+              name: jp05-profiles-reader
+            audiences:
+            - vault-prod-k3s-v6-jp05-profiles-reader
+            expirationSeconds: 600
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: jp05-profiles
+  namespace: web-saas-prod
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    name: jp05-profiles-reader
+    kind: SecretStore
+  target:
+    name: jp05-profiles
+    creationPolicy: Owner
+  data:
+    - secretKey: profiles.json
+      remoteRef:
+        key: prod/services/xconnect/jp05-profiles
+        property: profiles
