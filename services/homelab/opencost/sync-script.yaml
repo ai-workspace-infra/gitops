@@ -9,6 +9,7 @@ data:
     """Incremental archive importer: obs-archive.svc.plus -> local Victoria services."""
     import base64
     import concurrent.futures
+    import fcntl
     import hashlib
     import http.client
     import json
@@ -120,7 +121,7 @@ data:
 
     def save_state(state):
         STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = STATE_FILE.with_suffix(".tmp")
+        tmp = STATE_FILE.with_name(f".{STATE_FILE.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(state, indent=2, sort_keys=True))
         tmp.replace(STATE_FILE)
 
@@ -176,15 +177,23 @@ data:
         return imported, after
 
     def main():
-        auth = auth_header()
-        state = load_state()
-        list_client = KeepAliveClient(ARCHIVE_BASE)
-        summary = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=SYNC_WORKERS) as pool:
-            for sig in ("metrics",):
-                count, cursor = sync_signal(sig, state, auth, list_client, pool)
-                summary[sig] = {"imported": count, "cursor": cursor}
-        print(json.dumps(summary))
+        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = STATE_FILE.parent / ".sync.lock"
+        with open(lock_path, "w") as lock_file:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                print(json.dumps({"skipped": "lock_held"}))
+                return
+            auth = auth_header()
+            state = load_state()
+            list_client = KeepAliveClient(ARCHIVE_BASE)
+            summary = {}
+            with concurrent.futures.ThreadPoolExecutor(max_workers=SYNC_WORKERS) as pool:
+                for sig in ("metrics",):
+                    count, cursor = sync_signal(sig, state, auth, list_client, pool)
+                    summary[sig] = {"imported": count, "cursor": cursor}
+            print(json.dumps(summary))
 
     if __name__ == "__main__":
         main()
