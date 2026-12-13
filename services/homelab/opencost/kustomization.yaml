@@ -7,3 +7,4 @@ resources:
   - sync.yaml
   - opencost.yaml
   - vault.yaml
+  - canary.yaml
