@@ -347,7 +347,15 @@ spec:
       workload:
         image: ghcr.io/ai-workspace-services/xconnect-controller:sha-512bd4e4d65ec733552026616360e3cd865a743a@sha256:ea1881bded289a32093239f83bb09c4eb80ae7a228d8f642e4209091a3d60dd4
         port: 8080
-        replicas: 1
+        replicas: 0
+        volumes:
+          - name: jp05-profiles
+            secret:
+              secretName: jp05-profiles
+        volumeMounts:
+          - name: jp05-profiles
+            mountPath: /var/run/xconnect-profiles
+            readOnly: true
         env:
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: "5432"
@@ -363,6 +371,7 @@ spec:
           PUBLIC_URL: "https://accounts.svc.plus"
           XCONNECT_AGENT_USERS_CACHE_TTL: "15s"
           XCONNECT_NODES_CACHE_TTL: "1h"
+          XRAY_CONNECTION_PROFILES_FILE: /var/run/xconnect-profiles/profiles.json
           OTEL_SERVICE_NAME: web-saas-xconnect-controller
           OTEL_ENVIRONMENT: prod
           OTEL_EXPORTER_OTLP_PROTOCOL: grpc
