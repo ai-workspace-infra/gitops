@@ -78,7 +78,7 @@ For a directory-level overview, see [docs/repo-structure.md](docs/repo-structure
 
 ### Flux cluster entry points
 
-The operational environments are `dev-k3s-v6` for testing and `prod-k3s-v6` for production. Home-Lab describes the client-side compute role. The current Home-Lab host is the Mac OrbStack cluster used for testing.
+The primary operational environments are `dev-k3s-v6` for testing and `prod-k3s-v6` for production. `dev` is the shared name for non-production testing uses, including SIT and UAT. Existing `sit` and `uat` paths and resources may remain where they are referenced. Home-Lab describes the client-side compute role. The current Home-Lab host is the Mac OrbStack test cluster.
 
 | Environment | Flux entry point | Declaration path | Purpose |
 |---|---|---|---|
