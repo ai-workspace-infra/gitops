@@ -14,6 +14,13 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
+  timeout: 10m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   chart:
     spec:
       chart: flagger
@@ -31,6 +38,13 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
+  timeout: 10m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   chart:
     spec:
       chart: loadtester
