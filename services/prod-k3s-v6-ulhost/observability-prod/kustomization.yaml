@@ -11,4 +11,3 @@ resources:
 - datakit-helmrepository.yaml
 - datakit-helmrelease.yaml
 - business-networkpolicy.yaml
-- opencost-metrics.yaml

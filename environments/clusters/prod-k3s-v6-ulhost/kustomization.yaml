@@ -15,3 +15,4 @@ resources:
   - reloader-kustomization.yaml
   - web-saas-kustomization.yaml
   - cluster-identities-kustomization.yaml
+  - opencost-kustomization.yaml
