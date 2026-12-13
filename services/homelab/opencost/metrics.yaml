@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: metrics-data
+  namespace: opencost-homelab
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: metrics-scrape
+  namespace: opencost-homelab
+data:
+  scrape.yaml: |
+    global:
+      scrape_interval: 60s
+    scrape_configs:
+      - job_name: opencost
+        static_configs:
+          - targets: ["opencost:9003"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: victoria-metrics
+  namespace: opencost-homelab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: victoria-metrics}
+  template:
+    metadata:
+      labels: {app: victoria-metrics}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: victoria-metrics
+          image: victoriametrics/victoria-metrics:v1.156.0
+          args: ["-storageDataPath=/data", "-retentionPeriod=14d", "-opentelemetry.usePrometheusNaming", "-promscrape.config=/etc/vm/scrape.yaml"]
+          ports:
+            - {name: http, containerPort: 8428}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: config, mountPath: /etc/vm, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: metrics-data}
+        - name: config
+          configMap: {name: metrics-scrape}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: victoria-metrics
+  namespace: opencost-homelab
+spec:
+  selector: {app: victoria-metrics}
+  ports:
+    - {port: 8428, targetPort: http}

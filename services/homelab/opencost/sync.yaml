@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: archive-cursor
+  namespace: opencost-homelab
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: archive-sync
+  namespace: opencost-homelab
+spec:
+  schedule: '*/2 * * * *'
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: importer
+              image: python:3.14.0-alpine3.22@sha256:8373231e1e906ddfb457748bfc032c4c06ada8c759b7b62d9c73ec2a3c56e710
+              command: [python3, /scripts/sync.py]
+              env:
+                - {name: VM_INGEST_URL, value: 'http://victoria-metrics.opencost-homelab.svc:8428'}
+                - {name: OBS_ARCHIVE_USER, valueFrom: {secretKeyRef: {name: obs-archive-sync-auth, key: username}}}
+                - {name: OBS_ARCHIVE_PASSWORD, valueFrom: {secretKeyRef: {name: obs-archive-sync-auth, key: password}}}
+                - {name: SYNC_MAX_BATCHES, value: '500'}
+                - {name: SYNC_WORKERS, value: '4'}
+              resources:
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: state, mountPath: /state}
+          volumes:
+            - name: scripts
+              configMap: {name: obs-archive-sync-script}
+            - name: state
+              persistentVolumeClaim: {claimName: archive-cursor}

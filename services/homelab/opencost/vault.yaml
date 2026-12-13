@@ -1,0 +1,33 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: archive-vault
+  namespace: opencost-homelab
+spec:
+  provider:
+    vault:
+      server: https://vault.svc.plus
+      path: kv
+      version: v2
+      auth:
+        appRole:
+          path: approle
+          roleId: e8024cae-221e-062d-b585-d1ad7dc4289e
+          secretRef:
+            name: archive-vault-approle
+            key: secret-id
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: obs-archive-sync-auth
+  namespace: opencost-homelab
+spec:
+  refreshInterval: 5m
+  secretStoreRef: {kind: SecretStore, name: archive-vault}
+  target: {name: obs-archive-sync-auth, creationPolicy: Owner}
+  data:
+    - secretKey: username
+      remoteRef: {key: prod/services/observability/obs-archive-reader, property: username}
+    - secretKey: password
+      remoteRef: {key: prod/services/observability/obs-archive-reader, property: password}
