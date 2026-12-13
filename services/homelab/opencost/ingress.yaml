@@ -139,6 +139,13 @@ kind: IngressRoute
 metadata:
   name: opencost-https
   namespace: opencost-homelab
+  labels:
+    external-dns: homelab-opencost
+  annotations:
+    platform.svc.plus/external-dns-scope: homelab-opencost
+    external-dns.alpha.kubernetes.io/target: 192.168.139.2
+    external-dns.alpha.kubernetes.io/ttl: "300"
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
 spec:
   entryPoints:
     - websecure
