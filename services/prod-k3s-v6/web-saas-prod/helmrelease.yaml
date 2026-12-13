@@ -129,7 +129,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:sha-9381b8312c7bc49a66d3370fe6d01289fe894dee@sha256:aeddceb33aaec4a7820126148a0374ca170d4fada057ee9af5978a7186188af1
+                            value: ghcr.io/ai-workspace-services/console:sha-e888f1d4c88a92161ab7d3f228438a9510c4dd94@sha256:d4d068db8bb15544e548dffadd1c2aec11cf36b7e6ab31fcce10ed00ddb60c05
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -200,7 +200,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:sha-9381b8312c7bc49a66d3370fe6d01289fe894dee@sha256:aeddceb33aaec4a7820126148a0374ca170d4fada057ee9af5978a7186188af1
+        image: ghcr.io/ai-workspace-services/console:sha-e888f1d4c88a92161ab7d3f228438a9510c4dd94@sha256:d4d068db8bb15544e548dffadd1c2aec11cf36b7e6ab31fcce10ed00ddb60c05
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -345,7 +345,7 @@ spec:
       vpa:
         enabled: false
       workload:
-        image: ghcr.io/ai-workspace-services/xconnect-controller:sha-c43ef49ae620ab71f0e37bac6c3aeb0845590e6b@sha256:be5889830a6332674b9917f2f221de1a7aa4d2769a44e901db9e3e2280980c3e
+        image: ghcr.io/ai-workspace-services/xconnect-controller:sha-512bd4e4d65ec733552026616360e3cd865a743a@sha256:ea1881bded289a32093239f83bb09c4eb80ae7a228d8f642e4209091a3d60dd4
         port: 8080
         replicas: 1
         env:
