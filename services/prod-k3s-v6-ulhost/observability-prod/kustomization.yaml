@@ -11,3 +11,4 @@ resources:
 - datakit-helmrepository.yaml
 - datakit-helmrelease.yaml
 - business-networkpolicy.yaml
+- allow-opencost-scrape.yaml

@@ -1,15 +1,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: opencost-prod
+  name: opencost
   namespace: flux-system
 spec:
   interval: 5m
   prune: false
   wait: true
   timeout: 5m
-  dependsOn:
-    - name: observability-prod
   sourceRef:
     kind: GitRepository
     name: config-prod
