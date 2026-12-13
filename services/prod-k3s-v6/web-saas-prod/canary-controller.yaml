@@ -20,7 +20,7 @@ spec:
       - accounts.svc.plus
   analysis:
     interval: 15s
-    threshold: 5
+    threshold: 2
     maxWeight: 50
     stepWeight: 10
     webhooks:
@@ -38,3 +38,11 @@ spec:
         metadata:
           type: bash
           cmd: "curl -fsS --max-time 5 http://web-saas-xconnect-controller-canary.web-saas-prod/readyz >/dev/null && test $(curl -sS --max-time 4 -o /dev/null -w %{http_code} http://web-saas-xconnect-controller-canary.web-saas-prod/api/agent-server/v1/nodes) = 401"
+      # One successful step, then exercise automated rollback on the stable image.
+      - name: jp05-stable-rollback-drill
+        type: rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 10s
+        metadata:
+          type: bash
+          cmd: "mkdir /tmp/jp05-stable-drill-1143"
