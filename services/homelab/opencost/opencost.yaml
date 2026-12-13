@@ -23,6 +23,11 @@ spec:
     opencost:
       exporter:
         defaultClusterId: prod-k3s-v6-ulhost
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
         resources:
           requests: {cpu: 25m, memory: 64Mi}
           limits: {memory: 384Mi}
