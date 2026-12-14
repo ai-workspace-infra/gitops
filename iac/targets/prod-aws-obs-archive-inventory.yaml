@@ -1,0 +1,42 @@
+apiVersion: gitops.svc.plus/v1alpha1
+kind: IaCPipelineTargets
+targets:
+- id: prod-aws-obs-archive-inventory
+  environment: prod
+  project: svc.plus
+  provider: aws-cloud
+  account: '950604983695'
+  workspace: obs-archive-inventory
+  namespace: obs-archive-inventory
+  lifecycle:
+    status: active
+    persistent: true
+  auth:
+    expected_identity: '950604983695'
+    vault_role: github-actions-platform-ops-toolkit-prod
+    role_arn: arn:aws:iam::950604983695:role/GithubAction_IAC_Deploy_Role
+    region: ap-northeast-1
+    audience: sts.amazonaws.com
+  stages:
+    bootstrap:
+      mode: verify
+    account:
+      mode: verify
+      checks:
+      - kind: aws-account
+        id: '950604983695'
+    resources:
+      mode: terraform
+      manifest: resources/svc.plus/prod/aws/obs-archive-inventory.yaml
+      state:
+        key: terraform/prod/svc.plus/aws-cloud/950604983695/obs-archive-inventory/terraform.tfstate
+        cli_workspace: default
+      owners:
+      - aws_iam_role.s3_inventory_prod_obs_archive_inventory_readonly
+      - aws_iam_role_policy.s3_inventory_prod_obs_archive_inventory_readonly
+      - aws_iam_user_policy.s3_inventory_assume_prod_obs_archive_inventory_readonly
+      protected: []
+      ownership_reviewed: true
+      requires_existing_state: false
+      create_only: true
+      destroy_allowed: false

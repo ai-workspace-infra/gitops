@@ -1,6 +1,7 @@
 apiVersion: gitops.svc.plus/v1alpha1
 kind: IaCTargetCatalog
 target_manifests:
+- iac/targets/prod-aws-obs-archive-inventory.yaml
 - iac/targets/prod-akamai-k3s-v6.yaml
 - iac/targets/prod-gcp-identity.yaml
 - iac/targets/prod-gcp-web-saas.yaml
