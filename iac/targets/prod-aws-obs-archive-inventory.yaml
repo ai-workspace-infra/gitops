@@ -13,7 +13,7 @@ targets:
     persistent: true
   auth:
     expected_identity: '950604983695'
-    vault_role: github-actions-platform-ops-toolkit-prod
+    vault_role: github-actions-platform-ops-toolkit-prod-obs-archive-iac
     role_arn: arn:aws:iam::950604983695:role/GithubAction_IAC_Deploy_Role
     region: ap-northeast-1
     audience: sts.amazonaws.com

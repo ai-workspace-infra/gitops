@@ -1,0 +1,24 @@
+apiVersion: security.gitops/v1alpha1
+kind: VaultJWTAuthRole
+metadata:
+  name: github-actions-platform-ops-toolkit-prod-obs-archive-iac
+  description: Protected production IaC stage with read-only access to backend credentials.
+spec:
+  role_type: jwt
+  user_claim: sub
+  bound_audiences: [vault]
+  bound_claims_type: glob
+  token_no_default_policy: true
+  token_type: batch
+  token_ttl: 20m
+  token_max_ttl: 20m
+  token_explicit_max_ttl: 20m
+  bound_claims:
+    repository: ai-workspace-infra/orchestrator
+    environment: production
+    ref: [refs/heads/main]
+    ref_protected: 'true'
+    workflow_ref: ai-workspace-infra/orchestrator/.github/workflows/iac-orchestrator.yml@refs/heads/main
+    job_workflow_ref: ai-workspace-infra/orchestrator/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
+  token_policies:
+  - github-actions-platform-ops-toolkit-prod-obs-archive-iac
