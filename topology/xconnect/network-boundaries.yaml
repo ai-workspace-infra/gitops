@@ -49,3 +49,25 @@ spec:
         Planned dedicated PROD Gateway. The endpoint, public key, and Vault
         record must be finalized before apply; do not reuse vault-prod-0 or the
         UAT TW Gateway.
+    - id: net-hk-xconnect
+      environment: shared
+      cidr: 10.87.0.0/28
+      gateway:
+        node: hk-xconnect-01
+        provider: existing-protected
+        endpoint_ref: hk-xconnect-gateway-01.svc.plus
+      lifecycle: permanent
+      management_mode: existing
+      notes: >-
+        Proposed allocation for Hong Kong Gateway to Home-Lab OpenCost.
+        Reserve 10.87.0.1 for the Gateway and 10.87.0.2 for the Mac.
+        Default-deny policy allows only Gateway to Mac TCP 443.
+        Keep the OpenCost hostname and TLS identity when resolving to the Mac
+        overlay address on the Gateway. On Mac, forward TCP 443 from the
+        One address to the OrbStack Traefik HTTPS listener with TLS passthrough.
+        Scope the listener to the One address and the Gateway source. Resolve
+        the OrbStack target from the live ingress Service and verify the
+        backend with the OpenCost hostname before enabling forwarding.
+        Reuse the dedicated /xconnect ingress
+        and private Unix socket. Require a signed policy and verified device
+        identities before activation.
