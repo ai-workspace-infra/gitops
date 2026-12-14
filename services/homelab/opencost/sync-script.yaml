@@ -14,6 +14,7 @@ data:
     import http.client
     import json
     import os
+    import sqlite3
     import threading
     import time
     import urllib.parse
@@ -143,16 +144,36 @@ data:
         for k, vals in (meta.get("headers") or {}).items():
             if k.lower() in ALLOWED_HEADERS and vals:
                 headers[k] = vals[0]
-        status, _ = targets[base_url].request("POST", target_path, body=payload, headers=headers)
+        status, response = targets[base_url].request("POST", target_path, body=payload, headers=headers)
         if status not in (200, 204):
             raise RuntimeError(f"unexpected ingest status {status}")
+
+        # Only unambiguous VM acknowledgements qualify for retention.
+        if base_url == VM_BASE and not response:
+            return hashlib.sha256(raw_bytes).digest()
+
+    def record_receipts(results):
+        # Match immutable key AND complete archived bytes (including header).
+        rows = [(key, digest, int(time.time())) for key, digest in results
+                if digest and key.startswith("metrics/") and key.endswith(".batch")]
+        if not rows:
+            return
+        db = sqlite3.connect(STATE_FILE.parent / "metrics-receipts.db")
+        try:
+            with db:
+                db.execute("CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, digest BLOB NOT NULL, accepted INTEGER NOT NULL)")
+                db.execute("CREATE INDEX IF NOT EXISTS receipts_age ON receipts(accepted)")
+                db.execute("DELETE FROM receipts WHERE accepted < ?", (int(time.time()) - 72 * 3600,))
+                db.executemany("INSERT OR IGNORE INTO receipts VALUES (?, ?, ?)", rows)
+            print(json.dumps({"metrics_receipt_candidates": len(rows)}))
+        finally:
+            db.close()
 
     def fetch_and_replay(key, auth):
         archive_client, targets = thread_clients()
         dl_qs = urllib.parse.urlencode({"key": key})
         _, raw = archive_client.request("GET", f"/archive/v1/batches/download?{dl_qs}", headers={"Authorization": auth})
-        replay_batch(raw, targets)
-        return key
+        return key, replay_batch(raw, targets)
 
     def sync_signal(sig, state, auth, list_client, pool):
         after = state.get(sig, "")
@@ -166,8 +187,13 @@ data:
             if not batches:
                 break
             futures = [pool.submit(fetch_and_replay, item["key"], auth) for item in batches]
-            for fut in futures:
-                fut.result()
+            results = [fut.result() for fut in futures]
+            if sig == "metrics":
+                try:
+                    record_receipts(results)
+                except (sqlite3.Error, OSError) as exc:
+                    # Preserve import availability. Missing evidence prevents expiry.
+                    print(json.dumps({"receipt_failure": type(exc).__name__}))
             after = batches[-1]["key"]
             state[sig] = after
             save_state(state)
