@@ -1,0 +1,26 @@
+apiVersion: gitops.svc.plus/v1alpha1
+kind: XConnectNetwork
+metadata:
+  name: hk-opencost
+  environment: custom
+spec:
+  zero:
+    accounts_api_url: https://accounts.svc.plus
+    owner_email: admin@svc.plus
+  network:
+    id: net_hk_xconnect
+    display_name: HK OpenCost
+    cidr: 10.87.0.0/28
+  gateway:
+    id: gw-hk-xconnect-gateway-01
+    device_id: gw-hk-xconnect-gateway-01
+    wireguard_address: 10.87.0.1/32
+    wireguard_public_key: Og61S8A8J/W7FipgJvSGe8ud4VYRSa5vmZA2HieTvT8=
+    endpoint_host: hk-xconnect-gateway-01.svc.plus
+    endpoint_port: 51820
+    transport:
+      server_name: hk-xconnect-gateway-01.svc.plus
+      kind: vless-xhttp
+      path: /xconnect
+      mode: auto
+      port: 443

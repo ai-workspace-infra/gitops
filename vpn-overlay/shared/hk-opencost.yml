@@ -4,9 +4,9 @@ xconnect_gateway_hosts: hk-xconnect-01.svc.plus
 xconnect_gateway_enabled: true
 xconnect_gateway_environment: shared
 xconnect_gateway_controller: https://accounts.svc.plus
-xconnect_gateway_id: hk-xconnect-gateway-01
+xconnect_gateway_id: gw-hk-xconnect-gateway-01
 xconnect_gateway_domain: hk-xconnect-gateway-01.svc.plus
-xconnect_gateway_network_id: net-hk-xconnect
+xconnect_gateway_network_id: net_hk_xconnect
 xconnect_gateway_frontend: caddy-unix-h2c
 xconnect_gateway_listen_socket: /run/xconnect-gateway/xray.sock
 xconnect_gateway_socket_group: root
@@ -17,3 +17,4 @@ xconnect_gateway_loopback_only_firewall: true
 xconnect_gateway_dns_enabled: false
 xconnect_gateway_release: v0.1.14
 xconnect_gateway_sha256: adcf983b5962857a65a53b084e0f893b8ee1429ebc59cc1895c88cd171306acf
+xconnect_gateway_state_dir: /var/lib/xconnect-gateway/hk-opencost
