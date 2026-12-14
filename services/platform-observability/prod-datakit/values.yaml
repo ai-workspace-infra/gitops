@@ -1,6 +1,6 @@
 workload:
   kind: Deployment
-  replicas: 0
+  replicas: 1
 datakit:
   dataway_secret_create: false
   dataway_secret_enabled: true
