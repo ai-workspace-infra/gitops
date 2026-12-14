@@ -9,10 +9,10 @@ metadata:
   name: web-saas-tracing-config
   namespace: web-saas-prod
 data:
-  DD_TRACE_ENABLED: "true"
+  DD_TRACE_ENABLED: "false"
   DD_REMOTE_CONFIGURATION_ENABLED: "false"
-  OTEL_SDK_DISABLED: "false"
-  TRACING_PROVIDER: "otel"
+  OTEL_SDK_DISABLED: "true"
+  TRACING_PROVIDER: "none"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://observability-otel-collector.observability-prod.svc:4318"
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://observability-otel-collector.observability-prod.svc:4318/v1/traces"
   DD_AGENT_HOST: "datakit-service.observability-prod.svc"
