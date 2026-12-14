@@ -1,0 +1,9 @@
+global:
+  account_id: '950604983695'
+  aws_region: ap-northeast-1
+  name_prefix: obs-archive-inventory
+s3_inventory_roles:
+  - name: prod-obs-archive-inventory-readonly
+    account_id: '950604983695'
+    principal_user: finops-inventory
+    bucket: sit-victoria-archive
