@@ -18,3 +18,12 @@ xconnect_gateway_dns_enabled: false
 xconnect_gateway_release: v0.1.14
 xconnect_gateway_sha256: adcf983b5962857a65a53b084e0f893b8ee1429ebc59cc1895c88cd171306acf
 xconnect_gateway_state_dir: /var/lib/xconnect-gateway/hk-opencost
+# Use the Go origin for the signed policy contract, including empty port arrays.
+xconnect_gateway_sync_origin: https://accounts-selfhost-prod-v6.svc.plus
+xconnect_gateway_host_guard:
+  interface: xconzero0
+  source: 10.87.0.1
+  destination: 10.87.0.2
+  device: xconnect-darwin-hk-c9dd22a7dd3ea7c7
+  tcp: [22, 443]
+  icmp: echo-request
