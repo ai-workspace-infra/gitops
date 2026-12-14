@@ -49,7 +49,7 @@ spec:
         Planned dedicated PROD Gateway. The endpoint, public key, and Vault
         record must be finalized before apply; do not reuse vault-prod-0 or the
         UAT TW Gateway.
-    - id: net-hk-xconnect
+    - id: net_hk_xconnect
       environment: shared
       cidr: 10.87.0.0/28
       gateway:
