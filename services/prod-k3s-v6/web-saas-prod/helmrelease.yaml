@@ -228,7 +228,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-3b076abc55fd78d29fcad71bcda62af3c912d271@sha256:499a8ea0341e3d4620db6fba0646a3b9acca5a15367a8cff1503e2bd726d8f1b
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-8160d297b589b7f5136cfd91c9818c0c7ed9ba9a@sha256:ed7cbdd1ed9432a702270c563cbf32e7b2da9a62ba617f5563f4486d814a8df0
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -238,6 +238,7 @@ spec:
           ACCOUNTS_ENABLE_LEGACY_AGENT_SERVER_ROUTES: "false"
           ACCOUNTS_ENABLE_LEGACY_MARKETING_EMAIL_ROUTES: "true"
           ACCOUNTS_ENABLE_MARKETING_EMAIL_WORKER: "true"
+          XCONNECT_REVIEW_ACCOUNT_UUID_SHA256: "31b043ba3e6e31d8bda159a246ce9d92f4c9697955ba994700281bdb35c22271"
           ACCOUNTS_AGENT_USERS_CACHE_TTL: "15s"
           ACCOUNTS_MARKETING_EMAIL_POLL_INTERVAL: "60s"
           GOMEMLIMIT: "400MiB"
@@ -250,7 +251,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-3b076abc55fd78d29fcad71bcda62af3c912d271@sha256:499a8ea0341e3d4620db6fba0646a3b9acca5a15367a8cff1503e2bd726d8f1b
+        image: ghcr.io/ai-workspace-services/accounts:sha-8160d297b589b7f5136cfd91c9818c0c7ed9ba9a@sha256:ed7cbdd1ed9432a702270c563cbf32e7b2da9a62ba617f5563f4486d814a8df0
         probes:
           startupProbe:
             httpGet:
