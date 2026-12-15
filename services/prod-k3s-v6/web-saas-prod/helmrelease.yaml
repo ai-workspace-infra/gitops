@@ -129,7 +129,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/ai-workspace-services/console:prod-release-portal-review-access-2026.12.15@sha256:64b44be6df767be7a178246d71ca39cb53a3cac365f2dac2048d0a51640313ad
+                            value: ghcr.io/ai-workspace-services/console:sha-c65a86ff2cc38b743bf8e31f0012372c72e2b4e0@sha256:464a28950ec1fc1949bd60d814dc76c4932a478691d510cb252a0a12a31b6365
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -200,7 +200,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/ai-workspace-services/console:prod-release-portal-review-access-2026.12.15@sha256:64b44be6df767be7a178246d71ca39cb53a3cac365f2dac2048d0a51640313ad
+        image: ghcr.io/ai-workspace-services/console:sha-c65a86ff2cc38b743bf8e31f0012372c72e2b4e0@sha256:464a28950ec1fc1949bd60d814dc76c4932a478691d510cb252a0a12a31b6365
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -228,7 +228,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-964550d398d7568139503021b29a1b0fd1e84470@sha256:91aa921777c8ff2ae3c44c84ca1567ceb26cbc6e027ac77c5cb398b1493279de
+          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-772b73caf1bd34d3117c3b6ac1c9653e3d572ced@sha256:dcb8b13f0bc61af6d182b5084a7cc6741b7bae9e25e991e4c7f0d7a074258c5c
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -251,7 +251,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-964550d398d7568139503021b29a1b0fd1e84470@sha256:91aa921777c8ff2ae3c44c84ca1567ceb26cbc6e027ac77c5cb398b1493279de
+        image: ghcr.io/ai-workspace-services/accounts:sha-772b73caf1bd34d3117c3b6ac1c9653e3d572ced@sha256:dcb8b13f0bc61af6d182b5084a7cc6741b7bae9e25e991e4c7f0d7a074258c5c
         probes:
           startupProbe:
             httpGet:
