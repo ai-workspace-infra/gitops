@@ -37,7 +37,7 @@ spec:
     - websecure
   routes:
     - match: >-
-        Host(`xworktech.com`) && HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`) && !PathPrefix(`/livez`) && !PathPrefix(`/healthz`) && !PathPrefix(`/api/ping`) && !HeaderRegexp(`User-Agent`, `(?i)(Blackbox Exporter|kube-probe|Prometheus)`)
+        Host(`xworktech.com`) && HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`) && !Path(`/sitemap.xml`) && !Path(`/robots.txt`) && !Path(`/llms.txt`) && !PathPrefix(`/livez`) && !PathPrefix(`/healthz`) && !PathPrefix(`/api/ping`) && !HeaderRegexp(`User-Agent`, `(?i)(Blackbox Exporter|kube-probe|Prometheus)`)
       kind: Rule
       priority: 270
       middlewares:
