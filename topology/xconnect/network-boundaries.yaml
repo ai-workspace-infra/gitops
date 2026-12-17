@@ -59,9 +59,11 @@ spec:
       lifecycle: permanent
       management_mode: existing
       notes: >-
-        Proposed allocation for Hong Kong Gateway to Home-Lab OpenCost.
+        Allocation for Hong Kong Gateway to Home-Lab OpenCost.
         Reserve 10.87.0.1 for the Gateway and 10.87.0.2 for the Mac.
-        Default-deny policy allows only Gateway to Mac TCP 443.
+        Default-deny policy permits only Gateway to Mac TCP 22, TCP 443
+        and ICMP echo requests with corresponding replies. Enroll the Gateway
+        once. One initiates subsequent joins against https://accounts.svc.plus.
         Keep the OpenCost hostname and TLS identity when resolving to the Mac
         overlay address on the Gateway. On Mac, forward TCP 443 from the
         One address to the OrbStack Traefik HTTPS listener with TLS passthrough.
