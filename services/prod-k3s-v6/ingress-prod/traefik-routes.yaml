@@ -9,7 +9,7 @@ spec:
     - websecure
   routes:
     # Console (Frontend)
-    - match: Host(`console-selfhost-prod-v6.svc.plus`) || Host(`console.svc.plus`)
+    - match: Host(`console-selfhost-prod-v6.svc.plus`) || Host(`console.svc.plus`) || Host(`www.svc.plus`) || Host(`svc.plus`)
       kind: Rule
       services:
         - kind: TraefikService

@@ -45,6 +45,11 @@ data:
       '' close;
     }
 
+    map $http_accept $prefers_markdown {
+      default 0;
+      ~*text/markdown 1;
+    }
+
     upstream frontend_server {
       server 127.0.0.1:3000;
       keepalive 32;
@@ -103,7 +108,21 @@ data:
         proxy_set_header Connection $connection_upgrade;
       }
 
+      location = / {
+        error_page 418 = @frontend_server;
+        return 418;
+      }
+
+      location = /products/xconnect {
+        error_page 418 = @frontend_server;
+        return 418;
+      }
+
       location / {
+        error_page 418 = @frontend_server;
+        if ($prefers_markdown) {
+          return 418;
+        }
         try_files $uri $uri/index.html @frontend_server;
       }
 
