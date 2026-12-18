@@ -23,6 +23,17 @@ spec:
         - "502-504"
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: console-agent-discovery-headers
+  namespace: ingress-prod
+spec:
+  headers:
+    customResponseHeaders:
+      Link: '</.well-known/api-catalog>; rel="api-catalog", </llms.txt>; rel="describedby"; type="text/plain", </auth.md>; rel="authenticate"; type="text/markdown", </.well-known/agent.json>; rel="service-meta", </.well-known/mcp/server-card.json>; rel="mcp-server"'
+      Vary: Accept
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: prod-console-static-hybrid
@@ -43,9 +54,12 @@ spec:
         Path(`/support`) || Path(`/support/`) ||
         Path(`/xworkmate-suite`) || Path(`/xworkmate-suite/`) ||
         Path(`/favicon.ico`)
-        )
+        ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`)
       kind: Rule
       priority: 250
+      middlewares:
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
       services:
         - name: fluxgate-console-failover
           kind: TraefikService
