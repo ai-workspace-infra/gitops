@@ -123,6 +123,9 @@ spec:
     billing_aliases:
       - billing-serverless-prod.svc.plus
     frontend_router:
+      website:
+        hosts: [xworktech.com]
+        platform_origin: https://svc.plus
       worker_name: frontend-router-prod
       worker_url: https://frontend-router-prod.manbuzhe2008.workers.dev
       host: console-serverless-prod.svc.plus
