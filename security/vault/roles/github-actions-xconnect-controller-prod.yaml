@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultJWTAuthRole
 metadata:
   name: github-actions-xconnect-controller-prod
-  description: Protected prod GitHub Actions OIDC role for ai-workspace-services/xconnect-controller Cloudflare Worker deploy on main.
+  description: Protected prod GitHub Actions OIDC role for shipyard-products/xconnect-controller Cloudflare Worker deploy on main.
 spec:
   role_type: jwt
   user_claim: sub
@@ -16,10 +16,10 @@ spec:
   token_max_ttl: 20m
   token_explicit_max_ttl: 20m
   bound_claims:
-    repository: ai-workspace-services/xconnect-controller
+    repository: shipyard-products/xconnect-controller
     ref:
     - refs/heads/main
     job_workflow_ref:
-    - ai-workspace-services/xconnect-controller/.github/workflows/ci.yml@refs/heads/main
+    - shipyard-products/xconnect-controller/.github/workflows/ci.yml@refs/heads/main
   token_policies:
   - github-actions-xconnect-controller-prod
