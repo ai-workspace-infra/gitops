@@ -29,11 +29,11 @@ spec:
       is_formal_config_source: false
   artifacts:
     gateway:
-      repository: ai-workspace-xstream/XConnect-Gateway
+      repository: shipyard-products/xconnect-gateway
       release_tag: v0.1.8
       asset: xconnect-gateway-linux-arm64
     one:
-      repository: ai-workspace-xstream/XConnect-One
+      repository: shipyard-products/xconnect-one
       release_tag: v0.1.14
       asset: xconnect-linux-arm64
     xray:

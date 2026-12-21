@@ -3,7 +3,7 @@
 状态：正式支持已合入；独立云节点、100 GB 数据盘与 firewall 已创建并验证。
 IaC 后自动 common、独立盘挂载和 K3s/Flux 暂停式集群引导均已通过；业务发布和数据验收尚未执行。
 新建执行状态与证据见下文阶段表；不将暂停式引导计为业务部署或数据验收。
-升级分类遵循已合并的[技能 PR #63](https://github.com/ai-workspace-lab/xworkspace-core-skills/pull/63)。
+升级分类遵循已合并的[技能 PR #63](https://github.com/shipyard-products/xworkspace-core-skills/pull/63)。
 V6 是全新节点、全新 K3s 集群、全新数据卷；V5 保持当前服务、SQL schema 和写入权。
 
 V6 GitOps 结构以[专属层级规划](prod-k3s-v6-gitops-hierarchy.md)为准：一个引导源和根

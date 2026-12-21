@@ -2,7 +2,7 @@
 
 本三件套的 xworkmate-remote-desktop **独立公开入口**：`https://ai-desktop.svc.plus`。
 
-- 官方仓：https://github.com/ai-desktop-lab/xworkmate-remote-desktop（不以 playbooks `webrtc_desktop_bridge` 默认值里的旧仓 `ai-workspace-lab/xworkmate-remote-desktop` 为准）。
+- 官方仓：https://github.com/shipyard-products/xworkmate-remote-desktop（不以 playbooks `webrtc_desktop_bridge` 默认值里的旧仓 `ai-workspace-lab/xworkmate-remote-desktop` 为准）。
 - **不要**占用、改写或拆掉已在线的 `desktop.svc.plus`（WebRTC）和 `rdm.svc.plus`（管理端）。那两个入口保持原样。
 - 这不是 `mausbot.svc.plus` 的别名，Ingress 不反代到 OpenMausBot。
 - 本单元只声明 Traefik IngressRoute、ClusterIP Service（无 selector）和 EndpointSlice。后端合同与已有 `qmd.svc.plus` 相同：节点 CNI 桥 `10.42.0.1`，端口 **8091**（刻意避开现有桌面使用的 8090）。`10.42.0.1` 不是公网地址，已在本仓库 `qmd-hub` 清单中声明为 sit-k3s-v6 的 cni0。

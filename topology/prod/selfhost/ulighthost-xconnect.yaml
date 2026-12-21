@@ -17,7 +17,7 @@ spec:
     price_cny_per_month: 34
   scheduler:
     implementation:
-      repository: git@github.com:ai-workspace-xstream/xconnect-edge-agent.git
+      repository: git@github.com:shipyard-products/xconnect-edge-agent.git
       deploy_when: multi-node
     strategy: health-aware-weighted
     failover_scope: region

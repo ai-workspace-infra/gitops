@@ -86,12 +86,12 @@ spec:
       disk: 100Gi
   artifacts:
     new_api:
-      repository: ai-workspace-lab/new-api
+      repository: shipyard-products/new-api
       revision: ''
       sha256: ''
       arch: amd64
     cliproxyapi:
-      repository: ai-workspace-lab/CLIProxyAPI
+      repository: shipyard-products/CLIProxyAPI
       revision: ''
       sha256: ''
       arch: amd64
