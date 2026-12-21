@@ -1,9 +1,9 @@
 # 2C4G observability-agent v1.3.0 convergence for prod-k3s-v6-ulhost (live host 152.32.131.48).
 # Note: services/prod-k3s-v6/observability-prod/ is the legacy/source overlay and is intentionally untouched.
 # PR references (cloud-neutral-infra/artifacts):
-#   - otelcol-lite OCB image: PR #311 (ghcr.io/cloud-neutral-infra/otelcol-lite:0.114.0)
+#   - otelcol-lite OCB image: PR #311 (merged @ b85630c2459ff092f94efaea6154b6a5f154e91a)
 #   - observability-agent v1.3.0 chart: PR #312 (merged @ 93a216c871da362156192008d5642a36a6cbd18f)
-# Image digest pinning: update otelCollector.image.digest once PR #311 publishes otelcol-lite:0.114.0.
+# Both immutable GHCR digests are pinned below.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -188,9 +188,9 @@ spec:
       image:
         repository: ghcr.io/cloud-neutral-infra/otelcol-lite
         tag: "0.114.0"
-        # Pin sha256 digest once cloud-neutral-infra/artifacts PR #311 publishes otelcol-lite:0.114.0.
+        # Pinned from cloud-neutral-infra/artifacts PR #311 publish run 50793381200.
         # Rollback: otel/opentelemetry-collector-contrib:0.114.0@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197
-        digest: ""
+        digest: "sha256:24103d8839fadc27aadaa86c3e0160b47a4af9ef122672553194fa269704e9b7"
       service:
         name: observability-otel-collector
         type: ClusterIP
