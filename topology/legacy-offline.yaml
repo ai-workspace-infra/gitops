@@ -139,7 +139,6 @@ deprecated_references:
   - security/vault/policies/github-actions-billing-service.yaml
   - security/vault/policies/github-actions-console.yaml
   - security/vault/policies/github-actions-content-service.yaml
-  - security/vault/policies/github-actions-docs.yaml
   - security/vault/policies/github-actions-gitops.yaml
   - security/vault/policies/github-actions-platform-ops-toolkit-dev.yaml
   - security/vault/policies/github-actions-platform-ops-toolkit-prod-aws-bootstrap.yaml
