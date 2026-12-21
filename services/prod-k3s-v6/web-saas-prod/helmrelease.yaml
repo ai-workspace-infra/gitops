@@ -91,7 +91,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.11-google-sheets-oidc-push"
+                      delivery.svc.plus/rollout-revision: "nginx-default-conf-d4e6dde589ec"
                   spec:
                     containers:
                       - name: console
