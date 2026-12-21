@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultACLPolicy
 metadata:
   name: github-actions-xconnect-app
-  description: Read-only storage mirror and Android release signing credentials for ai-workspace-xstream/xconnect-app CI release matrix sync.
+  description: Read-only storage mirror and Android release signing credentials for shipyard-products/xconnect-app CI release matrix sync.
 spec:
   paths:
   - path: kv/data/prod/platform/storage/aliyun-oss
