@@ -141,12 +141,12 @@ class ClientMirrorsIacGitOpsContract(unittest.TestCase):
             self.assertEqual(dist_paths[f"kv/metadata/prod/platform/{suffix}"], {"list", "read"})
         for path in dist_paths:
             self.assertRegex(path, r"^kv/(data|metadata)/prod/")
-        self.assertEqual(dist_role["spec"]["bound_claims"]["repository"], "ai-workspace-services/distribution")
+        self.assertEqual(dist_role["spec"]["bound_claims"]["repository"], "shipyard-kit/distribution")
         self.assertEqual(dist_role["spec"]["bound_claims"]["environment"], "prod")
         self.assertEqual(dist_role["spec"]["bound_claims"]["ref"], ["refs/heads/main"])
         self.assertEqual(
             dist_role["spec"]["bound_claims"]["workflow_ref"],
-            "ai-workspace-services/distribution/.github/workflows/sync-distribution.yml@*",
+            "shipyard-kit/distribution/.github/workflows/sync-distribution.yml@*",
         )
         self.assertEqual(dist_role["spec"]["token_policies"], ["github-actions-distribution-prod"])
         self.assertTrue(dist_role["spec"]["token_no_default_policy"])

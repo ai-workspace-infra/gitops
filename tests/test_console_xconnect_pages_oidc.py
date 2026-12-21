@@ -30,14 +30,14 @@ class ConsoleXconnectPagesOidcContract(unittest.TestCase):
         self.assertEqual(role["kind"], "VaultJWTAuthRole")
         self.assertEqual(role["metadata"]["name"], NAME)
         self.assertEqual(spec["bound_audiences"], ["vault"])
-        self.assertEqual(spec["bound_claims"]["repository"], "ai-workspace-services/portal")
+        self.assertEqual(spec["bound_claims"]["repository"], "shipyard-kit/portal")
         self.assertEqual(spec["bound_claims"]["environment"], "prod")
         self.assertEqual(spec["bound_claims"]["ref"], ["refs/tags/v*"])
         self.assertEqual(spec["bound_claims"]["ref_protected"], "true")
         self.assertEqual(
             spec["bound_claims"]["workflow_ref"],
             [
-                "ai-workspace-services/portal/.github/workflows/"
+                "shipyard-kit/portal/.github/workflows/"
                 "xconnect-pages-pipeline.yml@refs/tags/v*"
             ],
         )

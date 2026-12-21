@@ -11,9 +11,9 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/postgresql
+    repository: shipyard-kit/postgresql
     job_workflow_ref:
-    - ai-workspace-services/postgresql/.github/workflows/ci-pipeline.yml@*
+    - shipyard-kit/postgresql/.github/workflows/ci-pipeline.yml@*
     ref:
     - refs/tags/v*
     - refs/heads/release/v*

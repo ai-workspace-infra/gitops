@@ -10,13 +10,13 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/portal
+    repository: shipyard-kit/portal
     environment: prod
     ref:
     - refs/tags/v*
     ref_protected: 'true'
     workflow_ref:
-    - ai-workspace-services/portal/.github/workflows/xconnect-pages-pipeline.yml@refs/tags/v*
+    - shipyard-kit/portal/.github/workflows/xconnect-pages-pipeline.yml@refs/tags/v*
   token_policies:
   - github-actions-console-xconnect-pages-prod
   token_no_default_policy: true
