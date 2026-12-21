@@ -96,6 +96,8 @@ spec:
                             value: https://accounts.svc.plus/api/auth/oauth/callback/apple
                           - name: APPLE_OAUTH_IOS_BUNDLE_ID
                             value: plus.svc.xconnect
+                          - name: ALLOWED_ORIGINS
+                            value: https://appleid.apple.com
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
                           - name: CONFIG_PATH
