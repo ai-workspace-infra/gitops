@@ -50,7 +50,7 @@ services:
       - workspace_net
 
   qmd:
-    image: ${QMD_IMAGE:-ghcr.io/ai-workspace-lab/qmd:v2.8.3}
+    image: ${QMD_IMAGE:-ghcr.io/shipyard-products/qmd:v2.8.3}
     pull_policy: ${PULL_POLICY_QMD:-if_not_present}
     container_name: workspace-qmd
     restart: unless-stopped
@@ -143,7 +143,7 @@ services:
   # and the xworkmate-go-core adapter binary. Do not treat
   # ghcr.io/deepseek-ai/deepseek-harness:latest as a proven :3000 HTTP server.
   dsh-acp-agent:
-    image: ${DSH_ACP_AGENT_IMAGE:-${DSH_IMAGE:-ghcr.io/ai-workspace-lab/dsh-acp-agent:unverified}}
+    image: ${DSH_ACP_AGENT_IMAGE:-${DSH_IMAGE:-ghcr.io/shipyard-products/dsh-acp-agent:unverified}}
     pull_policy: ${PULL_POLICY_DSH:-if_not_present}
     container_name: workspace-dsh-acp-agent
     restart: unless-stopped
@@ -212,7 +212,7 @@ services:
   # 本文件是目标态，未授权不得把现网 xworkmate-bridge.svc.plus 的
   # BRIDGE_ROUTER_TYPE 切到 dsh。
   xworkmate-bridge:
-    image: ${BRIDGE_IMAGE:-ghcr.io/ai-workspace-lab/xworkmate-bridge:v1.0-beta2}
+    image: ${BRIDGE_IMAGE:-ghcr.io/shipyard-products/xworkmate-bridge:62e8ac879fa81aa305a3d86d64429c81617dfd09}
     pull_policy: ${PULL_POLICY_BRIDGE:-if_not_present}
     container_name: workspace-bridge
     restart: unless-stopped

@@ -13,6 +13,6 @@ labels:
       platform.svc.plus/environment: sit
       platform.svc.plus/cluster: sit-k3s-v6
 images:
-  - name: ghcr.io/ai-workspace-lab/xworkmate-bridge
-    newTag: d128940bd060817faf9aa0006fe1bf7c44fa97c7
-    digest: sha256:81670c9d83730ac5489523bcefbdcd2dd10b76399953244c9ec2e9170382f9ec
+  - name: ghcr.io/shipyard-products/xworkmate-bridge
+    newTag: 62e8ac879fa81aa305a3d86d64429c81617dfd09
+    digest: sha256:c169c56cc50414ccd47dd930605b3b122294f88e5456e6d86ced84d4c67ec4ed

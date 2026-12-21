@@ -29,7 +29,7 @@ spec:
         - name: xworkmate-bridge
           # Last published GHCR image as of 2026-12-01 (commit d128940 / daily-build-2026.10.24-r2).
           # runtime-0922129732f7 (#41) has binaries only; do not set BRIDGE_ROUTER_TYPE here.
-          image: ghcr.io/ai-workspace-lab/xworkmate-bridge:d128940bd060817faf9aa0006fe1bf7c44fa97c7@sha256:81670c9d83730ac5489523bcefbdcd2dd10b76399953244c9ec2e9170382f9ec
+          image: ghcr.io/shipyard-products/xworkmate-bridge:62e8ac879fa81aa305a3d86d64429c81617dfd09@sha256:c169c56cc50414ccd47dd930605b3b122294f88e5456e6d86ced84d4c67ec4ed
           imagePullPolicy: IfNotPresent
           env:
             - name: ACP_LISTEN_ADDR
