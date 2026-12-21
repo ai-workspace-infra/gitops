@@ -7,7 +7,9 @@ resources:
 - agent-release.yaml
 - observability-remote-write-secret.yaml
 - obs-ingest-writer-secret.yaml
-- otel-collector.yaml
+# otel-collector.yaml is now converged into HelmRelease/observability-agent (v1.3.0).
+# The existing otel-collector-queue PVC (1Gi ReadWriteOnce local-path) is preserved via
+# otelCollector.persistence.existingClaim and prune: false on the Flux Kustomization.
 - datakit-helmrepository.yaml
 - datakit-helmrelease.yaml
 - business-networkpolicy.yaml

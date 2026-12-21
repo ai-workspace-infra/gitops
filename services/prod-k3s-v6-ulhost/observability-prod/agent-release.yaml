@@ -1,3 +1,9 @@
+# 2C4G observability-agent v1.3.0 convergence for prod-k3s-v6-ulhost (live host 152.32.131.48).
+# Note: services/prod-k3s-v6/observability-prod/ is the legacy/source overlay and is intentionally untouched.
+# PR references (cloud-neutral-infra/artifacts):
+#   - otelcol-lite OCB image: PR #311 (ghcr.io/cloud-neutral-infra/otelcol-lite:0.114.0)
+#   - observability-agent v1.3.0 chart: PR #312 (merged @ 93a216c871da362156192008d5642a36a6cbd18f)
+# Image digest pinning: update otelCollector.image.digest once PR #311 publishes otelcol-lite:0.114.0.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -5,9 +11,9 @@ metadata:
   namespace: observability-prod
 spec:
   interval: 5m
-  url: oci://ghcr.io/ai-workspace-infra/observability-agent
+  url: oci://ghcr.io/cloud-neutral-infra/observability-agent
   ref:
-    digest: sha256:5c4fb411cffad6b3ef03f4d899687c271649144f3ff5d311ca027b9121157893
+    digest: sha256:019326347a6979454adb2e12c8a13d84d05e551138762ef5b9f031633423350c
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
@@ -35,34 +41,108 @@ spec:
       image:
         repository: quay.io/prometheus/node-exporter
         tag: v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
-    kubeStateMetrics:
-      enabled: true
+      collectors:
+        disableDefaults: true
+        enabled:
+          - cpu
+          - meminfo
+          - loadavg
+          - filesystem
+          - diskstats
+          - netdev
+          - netclass
+          - netstat
+          - sockstat
+          - stat
+          - filefd
+          - uname
+      env:
+        - name: GOMEMLIMIT
+          value: "24MiB"
+        - name: GOGC
+          value: "50"
       resources:
         requests:
-          cpu: 20m
-          memory: 48Mi
+          cpu: 15m
+          memory: 24Mi
         limits:
           cpu: 100m
-          memory: 96Mi
+          memory: 48Mi
     processExporter:
-      enabled: false
+      enabled: true
+      coLocateWithNodeExporter: true
+      hostProcPath: /proc
+      children: false
+      threads: false
+      recheck: false
+      gatherSmaps: false
+      env:
+        - name: GOMEMLIMIT
+          value: "20MiB"
+        - name: GOGC
+          value: "50"
       resources:
         requests:
-          cpu: 20m
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 80m
+          memory: 48Mi
+      # Explicit strict process-group whitelist matching live prod-k3s-v6 workloads (no ".+" wildcard).
+      processNames:
+        - name: k3s-server
+          cmdline: ['(^|/)k3s[- ]server(\s|$)']
+        - name: containerd
+          cmdline: ['(^|/)containerd(\s|$)']
+        - name: coredns
+          cmdline: ['(^|/)coredns(\s|$)']
+        - name: metrics-server
+          cmdline: ['(^|/)metrics-server(\s|$)']
+        - name: vault
+          cmdline: ['(^|/)vault(\s|$)']
+        - name: traefik
+          cmdline: ['(^|/)traefik(\s|$)']
+        - name: postgres
+          cmdline: ['(^|/)postgres(\s|$)']
+        - name: cloudflared
+          cmdline: ['(^|/)cloudflared(\s|$)']
+        - name: flux-controllers
+          cmdline: ['(^|/)(source-controller|kustomize-controller|helm-controller)(\s|$)']
+        - name: external-secrets
+          cmdline: ['(^|/)external-secrets(\s|$)']
+        - name: flagger
+          cmdline: ['(^|/)flagger(\s|$)']
+        - name: otelcol
+          cmdline: ['(^|/)(otelcol-lite|otelcol-contrib)(\s|$)']
+        - name: web-saas-apps
+          cmdline: ['(^|/)(next-server|docs-svc|xconnect-controller)(\s|$)']
+    kubeStateMetrics:
+      enabled: true
+      collectors:
+        - nodes
+        - namespaces
+        - pods
+        - deployments
+        - daemonsets
+        - statefulsets
+        - services
+      env:
+        - name: GOMEMLIMIT
+          value: "32MiB"
+        - name: GOGC
+          value: "50"
+      resources:
+        requests:
+          cpu: 15m
           memory: 32Mi
         limits:
-          cpu: 150m
+          cpu: 100m
           memory: 64Mi
     vector:
       enabled: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        cpu: 300m
-        memory: 256Mi
     blackboxExporter:
+      # Disabled by 2C4G node policy. Retain module config for rapid re-enable
+      # when probe_ssl_earliest_cert_expiry or HTTP status probes are required.
       enabled: false
       modules:
         release_http_ok:
@@ -71,7 +151,7 @@ spec:
           http:
             preferred_ip_protocol: ip4
             valid_status_codes:
-            - 200
+              - 200
             follow_redirects: false
         release_login_redirect:
           prober: http
@@ -79,169 +159,138 @@ spec:
           http:
             preferred_ip_protocol: ip4
             valid_status_codes:
-            - 302
-            - 307
-            - 308
+              - 302
+              - 307
+              - 308
             follow_redirects: false
             fail_if_header_not_matches:
-            - header: Location
-              regexp: ^(/login|https?://[^/]+/login)([?].*)?$
+              - header: Location
+                regexp: ^(/login|https?://[^/]+/login)([?].*)?$
+      env:
+        - name: GOMEMLIMIT
+          value: "24MiB"
+        - name: GOGC
+          value: "50"
       resources:
         requests:
           cpu: 10m
           memory: 32Mi
         limits:
           cpu: 100m
-          memory: 128Mi
+          memory: 64Mi
     vmagent:
-      # Cluster metrics are scraped and exported as standard OTLP/HTTP by
-      # observability-otel-collector to https://obs-ingest.svc.plus/ingest/otlp.
+      # Disabled: cluster metrics are scraped and exported via OTLP/HTTP by
+      # the isolated otelCollector Deployment inside this HelmRelease.
       enabled: false
-      externalLabels:
-        cluster: prod-k3s-v6-ulhost
+    otelCollector:
+      enabled: true
+      fullnameOverride: observability-otel-collector
+      image:
+        repository: ghcr.io/cloud-neutral-infra/otelcol-lite
+        tag: "0.114.0"
+        # Pin sha256 digest once cloud-neutral-infra/artifacts PR #311 publishes otelcol-lite:0.114.0.
+        # Rollback: otel/opentelemetry-collector-contrib:0.114.0@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197
+        digest: ""
+      service:
+        name: observability-otel-collector
+        type: ClusterIP
+        grpcPort: 4317
+        httpPort: 4318
+        healthPort: 13133
+        # Preserve the existing raw Deployment/Service selector for smooth adoption.
+        selectorLabels:
+          app.kubernetes.io/name: observability-otel-collector
+      rbac:
+        create: true
+        serviceAccountName: observability-cadvisor-reader
+        cadvisorNodesMetrics: true
+      persistence:
+        enabled: true
+        # Reuse the live 1Gi ReadWriteOnce local-path PVC without recreating or losing queue data.
+        existingClaim: otel-collector-queue
+        mountPath: /var/lib/otelcol/queue
+      fileStorage:
+        fsync: false
+        compaction:
+          onStart: true
+          onRebound: true
+          reboundNeededThresholdMib: 64
+          reboundTriggerThresholdMib: 128
+          maxTransactionSize: 65536
+      memoryLimiter:
+        checkInterval: 1s
+        limitMib: 88
+        spikeLimitMib: 24
+      batch:
+        sendBatchSize: 512
+        timeout: 15s
+      resource:
         environment: prod
-      scrapeInterval: 30s
-      scrapeTimeout: 10s
-      scrapeConfigs:
-      # Disabled on the candidate: these probes resolve *.svc.plus to the live
-# source node until DNS is switched, so scraping them would report the source
-# cluster under this cluster label. Re-enable at cutover.
-      - job_name: progressive-release-probes-disabled
-        metrics_path: /probe
-        scrape_interval: 30s
-        scrape_timeout: 10s
-        static_configs:
-        - targets:
-          - https://console.svc.plus/healthz
-          labels:
-            service: console
-            route: /healthz
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://console.svc.plus/login
-          labels:
-            service: console
-            route: /login
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://console.svc.plus/panel/agent
-          labels:
-            service: console
-            route: /panel/agent
-            probe_module: release_login_redirect
-            expected_status: '307'
-        - targets:
-          - https://accounts.svc.plus/healthz
-          labels:
-            service: accounts
-            route: /healthz
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://accounts.svc.plus/readyz
-          labels:
-            service: accounts
-            route: /readyz
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://accounts.svc.plus/api/ping
-          labels:
-            service: accounts
-            route: /api/ping
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://accounts.svc.plus/api/billing/plans
-          labels:
-            service: accounts
-            route: /api/billing/plans
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://billing.svc.plus/healthz
-          labels:
-            service: billing
-            route: /healthz
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://billing.svc.plus/readyz
-          labels:
-            service: billing
-            route: /readyz
-            probe_module: release_http_ok
-            expected_status: '200'
-        - targets:
-          - https://billing.svc.plus/api/ping
-          labels:
-            service: billing
-            route: /api/ping
-            probe_module: release_http_ok
-            expected_status: '200'
-        relabel_configs:
-        - source_labels:
-          - __address__
-          target_label: __param_target
-        - source_labels:
-          - probe_module
-          target_label: __param_module
-        - source_labels:
-          - __param_target
-          target_label: instance
-        - target_label: __address__
-          replacement: observability-agent-blackbox.observability-prod.svc:9115
-      - job_name: traefik
-        scrape_interval: 15s
-        static_configs:
-        - targets:
-          - traefik-metrics.ingress-prod.svc:9100
-          labels:
-            job: traefik
-            service: traefik-ingress
-            instance: traefik-ingress
-      - job_name: node-exporter
-        scrape_interval: 15s
-        static_configs:
-        - targets:
-          - observability-agent.observability-prod.svc:9100
-          labels:
-            job: node-exporter
-            nodename: prod-k3s-v6
-            instance: prod-k3s-v6
-      - job_name: process-exporter
-        scrape_interval: 15s
-        static_configs:
-        - targets:
-          - observability-agent-process.observability-prod.svc:9256
-          labels:
-            job: process-exporter
-            instance: prod-k3s-v6
-      - job_name: kube-state-metrics
-        scrape_interval: 15s
-        static_configs:
-        - targets:
-          - observability-agent-state.observability-prod.svc:8080
-          labels:
-            job: kube-state-metrics
-      - job_name: postgres-exporter
-        scrape_interval: 15s
-        static_configs:
-        - targets:
-          - postgresql-postgresql-exporter.postgresql-prod.svc:9187
-          labels:
-            service: postgresql
-            job: postgres-exporter
-            instance: prod-postgresql-0
-      remoteWrite:
-        url: https://obs-ingest.svc.plus/ingest/otlp/v1/metrics
-        secretName: obs-ingest-writer
-        usernameKey: username
-        passwordKey: password
-        maxDiskUsagePerURL: 256Mi
-      bufferSizeLimit: 256Mi
+        clusterName: prod-k3s-v6-ulhost
+      exporter:
+        endpoint: "https://obs-ingest.svc.plus/ingest/otlp"
+        protocol: "http/protobuf"
+        encoding: proto
+        compression: gzip
+        timeout: 15s
+        basicAuth:
+          enabled: true
+          existingSecret: obs-ingest-writer
+          usernameKey: username
+          passwordKey: password
+        queue:
+          enabled: true
+          numConsumers: 2
+          queueSize: 256
+        retry:
+          enabled: true
+          initialInterval: 2s
+          maxInterval: 30s
+          maxElapsedTime: 0s
+      scrape:
+        defaultInterval: 60s
+        nodeExporter:
+          enabled: true
+          target: "observability-agent.observability-prod.svc:9100"
+          nodeName: prod-k3s-v6
+          instance: prod-k3s-v6
+          interval: 60s
+        processExporter:
+          enabled: true
+          target: "observability-agent-process.observability-prod.svc:9256"
+          instance: prod-k3s-v6
+          interval: 60s
+        kubeStateMetrics:
+          enabled: true
+          target: "observability-agent-state.observability-prod.svc:8080"
+          interval: 60s
+        cadvisor:
+          enabled: true
+          interval: 120s
+          nodeIP: "10.7.11.78"
+          port: 10250
+          nodeName: prod-k3s-v6
+          instance: prod-k3s-v6
+        extraJobs:
+          - job_name: traefik
+            scrape_interval: 60s
+            static_configs:
+              - targets: ["traefik-metrics.ingress-prod.svc:9100"]
+                labels:
+                  service: traefik-ingress
+                  instance: traefik-ingress
+          - job_name: postgres-exporter
+            scrape_interval: 60s
+            static_configs:
+              - targets: ["postgresql-postgresql-exporter.postgresql-prod.svc:9187"]
+                labels:
+                  service: postgresql
+                  instance: prod-postgresql-0
+      env:
+        - name: GOMEMLIMIT
+          value: "80MiB"
+        - name: GOGC
+          value: "50"
       resources:
         requests:
           cpu: 20m
