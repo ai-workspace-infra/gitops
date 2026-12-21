@@ -1,0 +1,110 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-xworkmate-product-route
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`xworkmate.svc.plus`) && Path(`/`)
+      kind: Rule
+      middlewares:
+        - name: xworkmate-product-home
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+    - match: Host(`xworkmate.svc.plus`)
+      kind: Rule
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+  tls:
+    secretName: console-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: xworkmate-product-home
+  namespace: ingress-prod
+spec:
+  replacePath:
+    path: /products/xworkmate
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-xconnect-zero-product-route
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`xconnect-zero.svc.plus`) && Path(`/`)
+      kind: Rule
+      middlewares:
+        - name: xconnect-zero-product-home
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+    - match: Host(`xconnect-zero.svc.plus`)
+      kind: Rule
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+  tls:
+    secretName: console-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: xconnect-zero-product-home
+  namespace: ingress-prod
+spec:
+  replacePath:
+    path: /products/xconnect-zero
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prod-openplatform-product-route
+  namespace: ingress-prod
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`openplatform.svc.plus`) && Path(`/`)
+      kind: Rule
+      middlewares:
+        - name: openplatform-product-home
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+    - match: Host(`openplatform.svc.plus`)
+      kind: Rule
+      services:
+        - kind: TraefikService
+          name: web-saas-console
+          namespace: web-saas-prod
+          passHostHeader: true
+  tls:
+    secretName: console-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: openplatform-product-home
+  namespace: ingress-prod
+spec:
+  replacePath:
+    path: /products/open-platform
