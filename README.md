@@ -7,7 +7,7 @@ Consumers reference it by URL and ref rather than vendoring copies — for examp
 and `gitops_repo_ref` as inputs. Declarations live here; the pipelines that act on them
 live in their own repositories and pin the ref they consume.
 
-The [execution ownership migration standard](https://github.com/ai-workspace-lab/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/SKILL.md) governs cross-repository cutovers. GitOps remains declaration-only: do not migrate imperative execution scripts into this repository.
+The [execution ownership migration standard](https://github.com/shipyard-products/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/SKILL.md) governs cross-repository cutovers. GitOps remains declaration-only: do not migrate imperative execution scripts into this repository.
 
 ## Scope
 

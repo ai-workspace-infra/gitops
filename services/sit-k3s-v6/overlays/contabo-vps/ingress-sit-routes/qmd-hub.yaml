@@ -6,7 +6,7 @@
 # (host ufw allows 10.42.0.0/16 only). Traefik terminates TLS with the existing
 # *.svc.plus certificate. Every path of qmd.svc.plus passes the forwardAuth
 # middleware below first (no anonymous path, /health included). Accepted
-# credentials, same model as desktop.svc.plus (ai-desktop-lab/xworkmate-remote-desktop):
+# credentials, same model as desktop.svc.plus (shipyard-products/xworkmate-remote-desktop):
 #   - PROD accounts.svc.plus session: Bearer token or `xc_session` cookie
 #     (domain .svc.plus), introspected at https://accounts.svc.plus/api/auth/session
 #     and limited to allowed roles/emails (role vars qmd_hub_allowed_*);

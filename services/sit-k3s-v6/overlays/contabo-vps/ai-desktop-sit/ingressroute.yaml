@@ -2,7 +2,7 @@
 # or rdm.svc.plus, and it is not an alias of mausbot.svc.plus.
 # TLS reuses shared-observability-tls. No ExternalDNS until the host XRD
 # process on 10.42.0.1:8091 is healthy.
-# Official implementation: ai-desktop-lab/xworkmate-remote-desktop.
+# Official implementation: shipyard-products/xworkmate-remote-desktop.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:

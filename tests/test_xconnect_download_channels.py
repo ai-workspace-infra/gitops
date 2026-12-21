@@ -80,7 +80,7 @@ class XConnectDownloadChannelsContract(unittest.TestCase):
 
         self.assertEqual(role["kind"], "VaultJWTAuthRole")
         self.assertEqual(role["metadata"]["name"], "github-actions-xconnect-app")
-        self.assertEqual(role["spec"]["bound_claims"]["repository"], "ai-workspace-xstream/xconnect-app")
+        self.assertEqual(role["spec"]["bound_claims"]["repository"], "shipyard-products/xconnect-app")
         self.assertEqual(role["spec"]["token_policies"], ["github-actions-xconnect-app"])
         self.assertNotIn("refs/pull/*/merge", role["spec"]["bound_claims"]["ref"])
 

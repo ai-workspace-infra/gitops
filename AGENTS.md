@@ -9,7 +9,7 @@
 - PR 的格式检查必须拒绝任何受跟踪的 `.json` 文件；不得通过改名后继续使用 JSON 专用读取器绕过 YAML 消费契约。
 
 五仓职责完整判定见
-[`execution-ownership-migration`](https://github.com/ai-workspace-lab/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/SKILL.md)。
+[`execution-ownership-migration`](https://github.com/shipyard-products/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/SKILL.md)。
 
 ## 允许内容
 
@@ -37,4 +37,4 @@ Terraform 输出和执行回执必须由 IaC/控制面产生。
 - 声明更新同步对应 schema/消费者，缺失或不支持字段应明确报错；不得让 Playbooks 以代码常量或本地 YAML 副本补齐。运行时 API JSON/HCL 允许由 YAML 派生，不能回写第二份声明。
 - 资源配置、RBAC 与 Vault 策略的应用归 IaC/Playbooks/Flux 各自执行入口；GitOps 只做声明校验，不调用管理 API。迁移调用方后清理旧引用，旧持久资源及历史证据保留实际身份。
 
-详细交接与硬编码判定见：[declaration-and-handoff](https://github.com/ai-workspace-lab/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/references/declaration-and-handoff.md)。
+详细交接与硬编码判定见：[declaration-and-handoff](https://github.com/shipyard-products/xworkspace-core-skills/blob/main/skills/engineering-standards/execution-ownership-migration/references/declaration-and-handoff.md)。
