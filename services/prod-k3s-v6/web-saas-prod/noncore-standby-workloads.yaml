@@ -26,7 +26,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: portal-public-config
-          image: ghcr.io/ai-workspace-services/portal-public-config:sha-0a555cbc60390fa54fab9e7e8cdb8b6947ceb6da@sha256:47345ca89671fe09f4a2cb81753fdeb4c0a069251bec7c9f011c8f2cd0ed8aff
+          image: ghcr.io/shipyard-kit/portal-public-config:sha-0a555cbc60390fa54fab9e7e8cdb8b6947ceb6da@sha256:47345ca89671fe09f4a2cb81753fdeb4c0a069251bec7c9f011c8f2cd0ed8aff
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -100,7 +100,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: task-session-orchestrator
-          image: ghcr.io/ai-workspace-services/task-session-orchestrator:sha-b574bfdc6aadb542a020440acf1163124ee87eb7@sha256:555ded2da348031f1ec47b23fde48a7f76834a131476f4d401cc05ee5350e1f8
+          image: ghcr.io/shipyard-kit/task-session-orchestrator:sha-b574bfdc6aadb542a020440acf1163124ee87eb7@sha256:555ded2da348031f1ec47b23fde48a7f76834a131476f4d401cc05ee5350e1f8
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -186,7 +186,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: xworkmate-profile-bridge
-          image: ghcr.io/ai-workspace-services/xworkmate-profile-bridge:sha-d017edeb93413600c0008fc403fcd29dd16900c0@sha256:ef7217ca074bbd63514668503094c8263063588c475952676736455c49dfcade
+          image: ghcr.io/shipyard-kit/xworkmate-profile-bridge:sha-d017edeb93413600c0008fc403fcd29dd16900c0@sha256:ef7217ca074bbd63514668503094c8263063588c475952676736455c49dfcade
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

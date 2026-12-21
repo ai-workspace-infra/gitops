@@ -5,7 +5,7 @@ metadata:
   namespace: observability-prod
 spec:
   interval: 5m
-  url: oci://ghcr.io/ai-workspace-infra/observability-agent
+  url: oci://ghcr.io/cloud-neutral-infra/observability-agent
   ref:
     digest: sha256:5c4fb411cffad6b3ef03f4d899687c271649144f3ff5d311ca027b9121157893
   layerSelector:
