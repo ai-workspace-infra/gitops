@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultACLPolicy
 metadata:
   name: github-actions-xworkmate-app
-  description: Read-only storage mirror, release signing, and distribution dispatch credentials for ai-workspace-lab/xworkmate-app CI release sync.
+  description: Read-only storage mirror, release signing, and distribution dispatch credentials for shipyard-products/xworkmate-app CI release sync.
 spec:
   paths:
   - path: kv/data/prod/platform/storage/aliyun-oss
