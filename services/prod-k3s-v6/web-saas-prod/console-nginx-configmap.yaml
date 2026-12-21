@@ -57,7 +57,7 @@ data:
     }
     map $www_raw_path $www_legacy_prefix {
       default 0;
-      "~^/(about|company|contact|privacy|terms|support|products|prices|pricing|referral|download|docs|blogs|blog|ebooks|services|xworkmate-suite|xcloudflow|xscopehub|xconnect|global-mesh|cloud_iac|github)(/|$)" 1;
+      "~^/(about|company|contact|privacy|terms|support|products|prices|pricing|referral|download|docs|blogs|blog|ebooks|services|xworkmate-suite|xcloudflow|xscopehub|xconnect|global-mesh)(/|$)" 1;
     }
     map $www_raw_path $www_legacy_protected {
       default 0;
