@@ -160,10 +160,10 @@ class ClientMirrorsIacGitOpsContract(unittest.TestCase):
         self.assertEqual(xw_paths["kv/data/prod/platform/distribution/dispatch-token"], {"read"})
         for caps in xw_paths.values():
             self.assertTrue(caps.issubset({"read", "list"}))
-        self.assertEqual(xw_role["spec"]["bound_claims"]["repository"], "ai-workspace-lab/xworkmate-app")
+        self.assertEqual(xw_role["spec"]["bound_claims"]["repository"], "shipyard-products/xworkmate-app")
         self.assertEqual(
             xw_role["spec"]["bound_claims"]["workflow_ref"],
-            "ai-workspace-lab/xworkmate-app/.github/workflows/build-and-release.yml@*",
+            "shipyard-products/xworkmate-app/.github/workflows/build-and-release.yml@*",
         )
         self.assertEqual(
             xw_role["spec"]["bound_claims"]["ref"],
