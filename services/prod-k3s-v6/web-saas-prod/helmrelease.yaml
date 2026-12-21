@@ -362,7 +362,8 @@ spec:
           DB_PORT: "5432"
           POSTGRES_USER: postgres
           DB_NAME: account
-          GOMEMLIMIT: "200MiB"
+          GOMEMLIMIT: "160MiB"
+          GOGC: "50"
           XCONNECT_SCHEMA_MANAGED: "true"
           XCONNECT_OVERLAY_REQUIRE_SIGNING_KEY: "true"
           XCONNECT_OVERLAY_PREVIOUS_SIGNING_KEY_ID: "zero-signing-current"
@@ -370,7 +371,7 @@ spec:
           XCONNECT_OVERLAY_PREVIOUS_SIGNING_NOT_AFTER: "2026-12-03T00:00:00Z"
           ACCOUNTS_JWKS_URL: "http://web-saas-accounts.web-saas-prod.svc.cluster.local:80/.well-known/jwks.json"
           PUBLIC_URL: "https://accounts.svc.plus"
-          XCONNECT_AGENT_USERS_CACHE_TTL: "15s"
+          XCONNECT_AGENT_USERS_CACHE_TTL: "60s"
           XCONNECT_NODES_CACHE_TTL: "1h"
           XRAY_CONNECTION_PROFILES_FILE: /var/run/xconnect-profiles/profiles.json
           OTEL_SERVICE_NAME: web-saas-xconnect-controller
