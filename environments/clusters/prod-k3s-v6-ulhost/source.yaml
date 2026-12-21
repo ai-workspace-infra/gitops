@@ -10,7 +10,7 @@ metadata:
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   suspend: false
-  interval: 1m
+  interval: 5m
   url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
