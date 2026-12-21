@@ -30,7 +30,7 @@ services:
       - memory_net
 
   qmd:
-    image: ${QMD_IMAGE:-ghcr.io/ai-workspace-lab/qmd:v2.8.3}
+    image: ${QMD_IMAGE:-ghcr.io/shipyard-products/qmd:v2.8.3}
     pull_policy: ${PULL_POLICY_QMD:-if_not_present}
     container_name: memory-hub-qmd
     restart: unless-stopped
