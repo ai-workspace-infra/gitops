@@ -50,10 +50,27 @@ data:
       ~*text/markdown 1;
     }
 
-    # Static export must not bypass Portal's www marketing redirect policy.
-    map "$host:$request_method:$uri" $www_marketing_to_frontend {
+    # Keep the same path and exemption policy as Portal and frontend-router.
+    # Capture the raw path (without the query), as URL.pathname does at the edge.
+    map $request_uri $www_raw_path {
+      ~^(?<www_path>[^?]*) $www_path;
+    }
+    map $www_raw_path $www_legacy_prefix {
       default 0;
-      "~*^www\.svc\.plus:(GET|HEAD):/(?!.*(?:/|^)(?:api|auth|login|register|callback|webhook|return)(?:/|$))(?!.*\.[^/]+$)(about|company|contact|products|prices|pricing|download|blogs|ebooks|services|support|cloud_iac|xworkmate-suite|referral|github)(/|$)" 1;
+      "~^/(about|company|contact|privacy|terms|support|products|prices|pricing|referral|download|docs|blogs|blog|ebooks|services|xworkmate-suite|xcloudflow|xscopehub|xconnect|global-mesh|cloud_iac|github)(/|$)" 1;
+    }
+    map $www_raw_path $www_legacy_protected {
+      default 0;
+      "~*(^|/)(api|auth|login|register|oauth|callback|webhook|return|\.well-known|_edge|_next|assets|static)(/|$)" 1;
+    }
+    map $www_raw_path $www_legacy_asset {
+      default 0;
+      "~\.(zh|en)$" 0;
+      "~\.[^/]+$" 1;
+    }
+    map "$host:$request_method:$www_legacy_prefix:$www_legacy_protected:$www_legacy_asset" $www_marketing_to_frontend {
+      default 0;
+      "~^www\.svc\.plus:(GET|HEAD):1:0:0$" 1;
     }
 
     upstream frontend_server {
