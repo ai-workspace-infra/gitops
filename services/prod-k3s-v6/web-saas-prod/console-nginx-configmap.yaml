@@ -50,6 +50,12 @@ data:
       ~*text/markdown 1;
     }
 
+    # Static export must not bypass Portal's www marketing redirect policy.
+    map "$host:$request_method:$uri" $www_marketing_to_frontend {
+      default 0;
+      "~*^www\.svc\.plus:(GET|HEAD):/(?!.*(?:/|^)(?:api|auth|login|register|callback|webhook|return)(?:/|$))(?!.*\.[^/]+$)(about|company|contact|products|prices|pricing|download|blogs|ebooks|services|support|cloud_iac|xworkmate-suite|referral|github)(/|$)" 1;
+    }
+
     upstream frontend_server {
       server 127.0.0.1:3000;
       keepalive 32;
@@ -82,10 +88,14 @@ data:
       }
 
       location = /pricing {
+        error_page 418 = @frontend_server;
+        if ($www_marketing_to_frontend) { return 418; }
         return 301 /prices/;
       }
 
       location = /pricing/ {
+        error_page 418 = @frontend_server;
+        if ($www_marketing_to_frontend) { return 418; }
         return 301 /prices/;
       }
 
@@ -120,6 +130,7 @@ data:
 
       location / {
         error_page 418 = @frontend_server;
+        if ($www_marketing_to_frontend) { return 418; }
         if ($prefers_markdown) {
           return 418;
         }
