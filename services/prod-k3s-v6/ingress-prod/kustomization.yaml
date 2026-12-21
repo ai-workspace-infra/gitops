@@ -11,6 +11,7 @@ resources:
 - traefik-metrics-service.yaml
 - traefik-routes.yaml
 - xconnect-product-route.yaml
+- product-sites-routes.yaml
 - observability-ingest-route.yaml
 - fluxgate-vault.yaml
 - fluxgate-oci-repository.yaml
