@@ -39,15 +39,13 @@ spec:
       enabled: false
     extraEnv:
       - name: OTEL_SDK_DISABLED
-        value: "false"
-      - name: FLUXGATE_APM_ENABLED
         value: "true"
+      - name: FLUXGATE_APM_ENABLED
+        value: "false"
       - name: OTEL_SERVICE_NAME
         value: "fluxgate"
-      - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
-        value: "http://datakit-service.observability-prod.svc:9529/otel/v1/traces"
       - name: OTEL_TRACES_SAMPLER
-        value: "always_on"
+        value: "always_off"
     # Non-sensitive GitOps routing & proportional weights (ConfigMap directory mount -> 5s ArcSwap hot reload)
     config:
       fluxgatefile: |

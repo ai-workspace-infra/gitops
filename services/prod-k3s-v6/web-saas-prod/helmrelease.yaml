@@ -362,7 +362,7 @@ spec:
           DB_PORT: "5432"
           POSTGRES_USER: postgres
           DB_NAME: account
-          GOMEMLIMIT: "200MiB"
+          GOMEMLIMIT: "400MiB"
           XCONNECT_SCHEMA_MANAGED: "true"
           XCONNECT_OVERLAY_REQUIRE_SIGNING_KEY: "true"
           XCONNECT_OVERLAY_PREVIOUS_SIGNING_KEY_ID: "zero-signing-current"
@@ -376,14 +376,13 @@ spec:
           OTEL_SERVICE_NAME: web-saas-xconnect-controller
           OTEL_ENVIRONMENT: prod
           OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-          OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://datakit-service.observability-prod.svc:4317
-          OTEL_TRACES_SAMPLER_ARG: "1.0"
-          OTEL_SDK_DISABLED: "false"
-          TRACING_PROVIDER: "ddtrace"
-          DD_TRACE_ENABLED: "true"
+          OTEL_TRACES_SAMPLER_ARG: "0.0"
+          OTEL_SDK_DISABLED: "true"
+          TRACING_PROVIDER: "none"
+          DD_TRACE_ENABLED: "false"
           DD_REMOTE_CONFIGURATION_ENABLED: "false"
-          DD_AGENT_HOST: datakit-service.observability-prod.svc
-          DD_TRACE_AGENT_PORT: "9529"
+          DD_AGENT_HOST: ""
+          DD_TRACE_AGENT_PORT: ""
           DD_SERVICE: web-saas-xconnect-controller
           DD_ENV: prod
           DD_TRACE_PROPAGATION_STYLE: tracecontext,datadog
@@ -396,7 +395,7 @@ spec:
             memory: 128Mi
           limits:
             cpu: 500m
-            memory: 256Mi
+            memory: 512Mi
         probes:
           startupProbe:
             httpGet:
@@ -418,8 +417,8 @@ spec:
               port: primary
             initialDelaySeconds: 15
             periodSeconds: 15
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 5
     edgeGateway:
       enabled: false
     stunnelClient:
