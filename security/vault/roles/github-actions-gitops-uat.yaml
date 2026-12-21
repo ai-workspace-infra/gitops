@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/gitops
-    job_workflow_ref: ai-workspace-infra/gitops/.github/workflows/validate-release-pr.yml@*
+    repository: cloud-neutral-infra/gitops
+    job_workflow_ref: cloud-neutral-infra/gitops/.github/workflows/validate-release-pr.yml@*
     ref: refs/heads/main
   token_policies:
   - github-actions-gitops

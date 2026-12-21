@@ -11,41 +11,41 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/platform-ops-toolkit
+    repository: cloud-neutral-infra/platform-ops-toolkit
     job_workflow_ref:
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/daily-main-snapshot.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/resize-instance.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/deploy-action-runner-iac.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/configure-email-dns.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/k6-performance-test.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/uat-serverless-orchestrator.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-orchestrator.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/hybrid-orchestrator.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/external-inventory-state.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/ucloud-iac.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@*
-    - ai-workspace-infra/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@a7ac40fb0c3e620bdec89edd72b172afefc1f2ee
-    - ai-workspace-infra/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@bd098cba5acde525f2f1c4d3bc3a7bd6338c9077
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-cloudflare-serverless-domains.yaml@refs/pull/*/merge
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-cloudflare-serverless-domains.yaml@refs/heads/*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-stage-infra.yml@refs/pull/*/merge
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-stage-infra.yml@refs/heads/*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-stage-migrate.yml@refs/pull/*/merge
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-stage-migrate.yml@refs/heads/*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-backend.yml@refs/pull/*/merge
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-backend.yml@refs/heads/*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-frontend.yml@refs/pull/*/merge
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-frontend.yml@refs/heads/*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/daily-main-snapshot.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/resize-instance.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/deploy-action-runner-iac.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/configure-email-dns.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/k6-performance-test.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/uat-serverless-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/hybrid-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/external-inventory-state.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/ucloud-iac.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@*
+    - cloud-neutral-infra/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@a7ac40fb0c3e620bdec89edd72b172afefc1f2ee
+    - cloud-neutral-infra/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@bd098cba5acde525f2f1c4d3bc3a7bd6338c9077
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-cloudflare-serverless-domains.yaml@refs/pull/*/merge
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-cloudflare-serverless-domains.yaml@refs/heads/*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-stage-infra.yml@refs/pull/*/merge
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-stage-infra.yml@refs/heads/*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-stage-migrate.yml@refs/pull/*/merge
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-stage-migrate.yml@refs/heads/*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-backend.yml@refs/pull/*/merge
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-backend.yml@refs/heads/*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-frontend.yml@refs/pull/*/merge
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-deploy-frontend.yml@refs/heads/*
     ref:
     - refs/pull/*/merge
     - refs/heads/*

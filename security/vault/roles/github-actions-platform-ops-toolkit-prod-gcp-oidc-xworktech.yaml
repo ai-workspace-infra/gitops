@@ -11,20 +11,20 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/platform-ops-toolkit
+    repository: cloud-neutral-infra/platform-ops-toolkit
     job_workflow_ref:
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/gcp-iac-pipeline.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@*
-    - ai-workspace-infra/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/gcp-iac-pipeline.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@*
+    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@*
     ref:
     - refs/heads/release/v*
     - refs/tags/v*

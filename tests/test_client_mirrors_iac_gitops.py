@@ -49,8 +49,8 @@ class ClientMirrorsIacGitOpsContract(unittest.TestCase):
 
     def test_client_mirrors_vault_policy_and_role_contracts(self):
         cases = (
-            ("github-actions-iac-client-mirrors-prod", "ai-workspace-infra/iac_modules", True),
-            ("github-actions-playbooks-client-mirrors-prod", "ai-workspace-infra/playbooks", False),
+            ("github-actions-iac-client-mirrors-prod", "cloud-neutral-infra/iac_modules", True),
+            ("github-actions-playbooks-client-mirrors-prod", "cloud-neutral-infra/playbooks", False),
         )
         for name, repo, needs_iac_state in cases:
             policy = yaml.safe_load((ROOT / f"security/vault/policies/{name}.yaml").read_text(encoding="utf-8"))

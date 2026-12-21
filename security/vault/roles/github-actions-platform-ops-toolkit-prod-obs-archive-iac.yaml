@@ -14,11 +14,11 @@ spec:
   token_max_ttl: 20m
   token_explicit_max_ttl: 20m
   bound_claims:
-    repository: ai-workspace-infra/orchestrator
+    repository: cloud-neutral-infra/orchestrator
     environment: production
     ref: [refs/heads/main]
     ref_protected: 'true'
-    workflow_ref: ai-workspace-infra/orchestrator/.github/workflows/iac-orchestrator.yml@refs/heads/main
-    job_workflow_ref: ai-workspace-infra/orchestrator/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
+    workflow_ref: cloud-neutral-infra/orchestrator/.github/workflows/iac-orchestrator.yml@refs/heads/main
+    job_workflow_ref: cloud-neutral-infra/orchestrator/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
   token_policies:
   - github-actions-platform-ops-toolkit-prod-obs-archive-iac

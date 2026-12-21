@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultJWTAuthRole
 metadata:
   name: github-actions-fluxgate
-  description: GitHub Actions OIDC JWT role for ai-workspace-infra/fluxgate dual-mirror release sync.
+  description: GitHub Actions OIDC JWT role for cloud-neutral-infra/fluxgate dual-mirror release sync.
 spec:
   role_type: jwt
   user_claim: sub
@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/fluxgate
-    workflow_ref: ai-workspace-infra/fluxgate/.github/workflows/ci.yml@*
+    repository: cloud-neutral-infra/fluxgate
+    workflow_ref: cloud-neutral-infra/fluxgate/.github/workflows/ci.yml@*
     ref:
     - refs/heads/main
     - refs/tags/v*

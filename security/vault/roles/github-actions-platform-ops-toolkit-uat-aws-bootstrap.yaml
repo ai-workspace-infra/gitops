@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/platform-ops-toolkit
-    job_workflow_ref: ai-workspace-infra/platform-ops-toolkit/.github/workflows/aws-oidc-bootstrap.yml@*
+    repository: cloud-neutral-infra/platform-ops-toolkit
+    job_workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/aws-oidc-bootstrap.yml@*
     ref: refs/heads/main
     environment: uat
   token_policies:

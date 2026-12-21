@@ -16,11 +16,11 @@ spec:
   token_max_ttl: 20m
   token_explicit_max_ttl: 20m
   bound_claims:
-    repository: ai-workspace-infra/iac_modules
+    repository: cloud-neutral-infra/iac_modules
     environment: prod
     ref:
     - refs/heads/main
-    workflow_ref: ai-workspace-infra/iac_modules/.github/workflows/client-mirrors-iac.yml@refs/heads/main
+    workflow_ref: cloud-neutral-infra/iac_modules/.github/workflows/client-mirrors-iac.yml@refs/heads/main
     ref_protected: 'true'
   token_policies:
   - github-actions-iac-client-mirrors-prod

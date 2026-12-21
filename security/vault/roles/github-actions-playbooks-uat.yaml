@@ -11,13 +11,13 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/playbooks
+    repository: cloud-neutral-infra/playbooks
     job_workflow_ref:
-    - ai-workspace-infra/playbooks/.github/workflows/web-saas-domain-cd.yaml@*
-    - ai-workspace-infra/playbooks/.github/workflows/ai-workspace-domain-cd.yaml@*
-    - ai-workspace-infra/playbooks/.github/workflows/agent-proxy-domain-cd.yaml@*
-    - ai-workspace-infra/playbooks/.github/workflows/open-platform-domain-cd.yaml@*
-    - ai-workspace-infra/playbooks/.github/workflows/domain-cd.yaml@*
+    - cloud-neutral-infra/playbooks/.github/workflows/web-saas-domain-cd.yaml@*
+    - cloud-neutral-infra/playbooks/.github/workflows/ai-workspace-domain-cd.yaml@*
+    - cloud-neutral-infra/playbooks/.github/workflows/agent-proxy-domain-cd.yaml@*
+    - cloud-neutral-infra/playbooks/.github/workflows/open-platform-domain-cd.yaml@*
+    - cloud-neutral-infra/playbooks/.github/workflows/domain-cd.yaml@*
     ref:
     - refs/heads/main
     - refs/heads/release/*

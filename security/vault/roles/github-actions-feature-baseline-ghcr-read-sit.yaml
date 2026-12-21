@@ -11,10 +11,10 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-infra/playbooks
+    repository: cloud-neutral-infra/playbooks
     repository_id: '1120489996'
     repository_owner_id: '292703558'
-    job_workflow_ref: ai-workspace-infra/playbooks/.github/workflows/feature-baseline-1483.yml@refs/heads/main
+    job_workflow_ref: cloud-neutral-infra/playbooks/.github/workflows/feature-baseline-1483.yml@refs/heads/main
     ref: refs/heads/main
     environment: dev
   token_policies:
