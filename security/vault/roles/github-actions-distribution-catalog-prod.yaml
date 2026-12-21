@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/distribution
-    workflow_ref: ai-workspace-services/distribution/.github/workflows/xconnect-catalog-refresh.yml@*
+    repository: shipyard-kit/distribution
+    workflow_ref: shipyard-kit/distribution/.github/workflows/xconnect-catalog-refresh.yml@*
     environment: prod
     ref:
     - refs/heads/main

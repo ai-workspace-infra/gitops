@@ -11,9 +11,9 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/billing-service
+    repository: shipyard-kit/billing-service
     job_workflow_ref:
-    - ai-workspace-services/billing-service/.github/workflows/ci-pipeline.yml@*
+    - shipyard-kit/billing-service/.github/workflows/ci-pipeline.yml@*
     ref:
     - refs/tags/v*
     - refs/heads/release/v*

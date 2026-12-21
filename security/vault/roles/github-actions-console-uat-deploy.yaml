@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: string
   bound_claims:
-    repository: ai-workspace-services/portal
-    job_workflow_ref: ai-workspace-services/portal/.github/workflows/console-uat-pipeline.yml@refs/heads/main
+    repository: shipyard-kit/portal
+    job_workflow_ref: shipyard-kit/portal/.github/workflows/console-uat-pipeline.yml@refs/heads/main
     ref: refs/heads/main
     environment: uat
   token_policies:

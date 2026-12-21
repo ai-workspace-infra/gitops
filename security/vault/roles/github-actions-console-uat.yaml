@@ -11,10 +11,10 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/portal
+    repository: shipyard-kit/portal
     job_workflow_ref:
-    - ai-workspace-services/portal/.github/workflows/ci-pipeline.yml@*
-    - ai-workspace-services/portal/.github/workflows/console-uat-pipeline.yml@*
+    - shipyard-kit/portal/.github/workflows/ci-pipeline.yml@*
+    - shipyard-kit/portal/.github/workflows/console-uat-pipeline.yml@*
     ref:
     - refs/heads/main
     - refs/heads/release/*

@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultACLPolicy
 metadata:
   name: github-actions-portal-public-config-prod
-  description: Least-privilege Vault policy for ai-workspace-services/portal-public-config Cloudflare Worker deployment on main.
+  description: Least-privilege Vault policy for shipyard-kit/portal-public-config Cloudflare Worker deployment on main.
 spec:
   paths:
   - path: kv/data/prod/serverless/cloudflare
