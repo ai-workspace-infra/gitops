@@ -5,7 +5,7 @@ metadata:
   namespace: ingress-prod
 spec:
   interval: 5m
-  url: oci://ghcr.io/ai-workspace-xstream/charts/fluxgate
+  url: oci://ghcr.io/cloud-neutral-infra/charts/fluxgate
   ref:
     tag: "0.3.1"
   layerSelector:

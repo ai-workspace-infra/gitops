@@ -20,7 +20,7 @@ spec:
   values:
     replicaCount: 1
     image:
-      repository: ghcr.io/ai-workspace-xstream/fluxgate
+      repository: ghcr.io/cloud-neutral-infra/fluxgate
       tag: main
       pullPolicy: Always
     resources:

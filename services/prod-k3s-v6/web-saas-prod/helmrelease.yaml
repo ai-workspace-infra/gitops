@@ -228,7 +228,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/ai-workspace-services/accounts:sha-aa35757cd768918bf50fad882325375c576b14e1@sha256:ec76a6840267e673c2a82590560c12f96879d94403bc83418ae11d5aa155db71
+          IMAGE: ghcr.io/shipyard-kit/accounts:sha-aa35757cd768918bf50fad882325375c576b14e1@sha256:ec76a6840267e673c2a82590560c12f96879d94403bc83418ae11d5aa155db71
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -251,7 +251,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/ai-workspace-services/accounts:sha-aa35757cd768918bf50fad882325375c576b14e1@sha256:ec76a6840267e673c2a82590560c12f96879d94403bc83418ae11d5aa155db71
+        image: ghcr.io/shipyard-kit/accounts:sha-aa35757cd768918bf50fad882325375c576b14e1@sha256:ec76a6840267e673c2a82590560c12f96879d94403bc83418ae11d5aa155db71
         probes:
           startupProbe:
             httpGet:
@@ -292,13 +292,13 @@ spec:
           BILLING_INGEST_MODE: push
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
-          IMAGE: ghcr.io/ai-workspace-services/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
+          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/ai-workspace-services/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
+        image: ghcr.io/shipyard-kit/billing-service:sha-33c98e540e120babee9a56d4d2e14ac7eb3b753d@sha256:a6083ed86897a0b2898638f5decc3bedd6fd2e7534129e043232e3be8fe019f1
         probes:
           startupProbe:
             httpGet:
@@ -332,10 +332,10 @@ spec:
       workload:
         env:
           KNOWLEDGE_REPO_PATH: /tmp/knowledge
-          KNOWLEDGE_REPO_URL: https://github.com/ai-workspace-services/knowledge.git
+          KNOWLEDGE_REPO_URL: https://github.com/shipyard-kit/knowledge.git
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/ai-workspace-services/docs:v2026.12.02-r1@sha256:16db4d187a6301f975e1fc7c8bfe5ffbb6493304aef7e8c3114fd7903ac4cc1b
+        image: ghcr.io/shipyard-kit/docs:v2026.12.02-r1@sha256:16db4d187a6301f975e1fc7c8bfe5ffbb6493304aef7e8c3114fd7903ac4cc1b
         secretRefs:
         - web-saas-secrets
         resources:
@@ -346,7 +346,7 @@ spec:
       vpa:
         enabled: false
       workload:
-        image: ghcr.io/ai-workspace-services/xconnect-controller:sha-512bd4e4d65ec733552026616360e3cd865a743a@sha256:ea1881bded289a32093239f83bb09c4eb80ae7a228d8f642e4209091a3d60dd4
+        image: ghcr.io/shipyard-kit/xconnect-controller:sha-512bd4e4d65ec733552026616360e3cd865a743a@sha256:ea1881bded289a32093239f83bb09c4eb80ae7a228d8f642e4209091a3d60dd4
         port: 8080
         replicas: 0
         volumes:
