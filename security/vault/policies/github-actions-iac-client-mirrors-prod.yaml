@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultACLPolicy
 metadata:
   name: github-actions-iac-client-mirrors-prod
-  description: Least-privilege Vault policy for ai-workspace-infra/iac_modules client-mirrors dual-mirror provisioning and storage KV sync.
+  description: Least-privilege Vault policy for cloud-neutral-infra/iac_modules client-mirrors dual-mirror provisioning and storage KV sync.
 spec:
   paths:
   - path: kv/data/prod/serverless/cloudflare

@@ -22,11 +22,11 @@ class WriterContract(unittest.TestCase):
         self.assertEqual(role['bound_audiences'], ['vault'])
         self.assertEqual(role['token_explicit_max_ttl'], '30m')
         claims = role['bound_claims']
-        self.assertEqual(claims['repository'], 'ai-workspace-infra/Platform-Orchestrator')
+        self.assertEqual(claims['repository'], 'cloud-neutral-infra/Platform-Orchestrator')
         self.assertEqual(claims['environment'], 'prod')
         self.assertEqual(claims['ref_protected'], 'true')
         self.assertEqual(claims['ref'], ['refs/heads/main'])
-        self.assertEqual(claims['workflow_ref'], 'ai-workspace-infra/Platform-Orchestrator/.github/workflows/selfhost-stage-deploy-container.yml@refs/heads/main')
+        self.assertEqual(claims['workflow_ref'], 'cloud-neutral-infra/Platform-Orchestrator/.github/workflows/selfhost-stage-deploy-container.yml@refs/heads/main')
 
 
     def test_sit_writer_matches_declaration(self):
