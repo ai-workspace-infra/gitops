@@ -17,6 +17,24 @@ spec:
   upgrade:
     remediation:
       retries: 0
+  # A single-node host can temporarily delay exec probes under I/O pressure.
+  # Keep pg_isready and the existing failure thresholds; allow the command
+  # more time before marking the database unhealthy.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: StatefulSet
+              name: postgresql-postgresql
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+                value: 5
+              - op: add
+                path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
+                value: 5
   values:
     console:
       enabled: false
