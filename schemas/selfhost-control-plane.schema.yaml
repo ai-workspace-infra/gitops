@@ -141,7 +141,7 @@ properties:
           image:
             $ref: '#/$defs/image'
           repository:
-            const: https://github.com/ai-workspace-infra/gitops.git
+            const: https://github.com/cloud-neutral-infra/gitops.git
           target:
             $ref: '#/$defs/name'
           storage_target:

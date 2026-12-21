@@ -6,7 +6,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -18,7 +18,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -30,7 +30,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -42,7 +42,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -54,7 +54,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -66,7 +66,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -78,7 +78,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -90,7 +90,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -102,7 +102,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -114,7 +114,7 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main
 ---
@@ -126,6 +126,6 @@ metadata:
 spec:
   suspend: false
   interval: 1m
-  url: https://github.com/ai-workspace-infra/gitops.git
+  url: https://github.com/cloud-neutral-infra/gitops.git
   ref:
     branch: main

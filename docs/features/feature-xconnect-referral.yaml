@@ -32,7 +32,7 @@ pull_requests:
     role: sit-preview-provenance
     observed_state: OPEN
     head_sha: 450ab9940071883139d4a73e6cfd2f4b77d193ba
-  - repository: ai-workspace-infra/gitops
+  - repository: cloud-neutral-infra/gitops
     number: 606
     role: sit-declaration
     observed_state: MERGED
