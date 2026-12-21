@@ -9,7 +9,7 @@ metadata:
   name: web-saas-tracing-config
   namespace: web-saas-prod
 data:
-  DD_TRACE_ENABLED: "true"
+  DD_TRACE_ENABLED: "false"
   DD_REMOTE_CONFIGURATION_ENABLED: "false"
   OTEL_SDK_DISABLED: "false"
   TRACING_PROVIDER: "otel"
