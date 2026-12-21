@@ -5,9 +5,9 @@ separate roots per environment:
 
 ```text
 kv/uat/platform/{oidc,jwt,cloudflare,gcp,observability,gitea}
-kv/uat/services/{xconnect,ai-workspace}
+kv/uat/services/xconnect
 kv/prod/platform/{oidc,jwt,cloudflare,gcp,observability,gitea}
-kv/prod/services/{xconnect,ai-workspace}
+kv/prod/services/xconnect
 ```
 
 UAT maps to `open-platform-uat`; PROD maps to
@@ -52,7 +52,6 @@ are retained only for an explicitly approved migration and revocation process.
 | `kv/<env>/platform/observability` | `grafana_admin_password`, `remote_write_token` |
 | `kv/<env>/platform/gitea` | `url`, `runner_token`, `webhook_secret` |
 | `kv/<env>/services/xconnect` | `supabase_url`, `supabase_service_role`, `jwt_audience` |
-| `kv/<env>/services/ai-workspace` | `api_base_url`, `oauth_client_secret`, `jwt_audience` |
 
 The UAT and PROD GitHub Actions identities may read only their own environment roots and an
 explicit service allowlist. Terraform provisions the project, identity and network; Ansible

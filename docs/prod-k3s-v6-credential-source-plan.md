@@ -41,15 +41,15 @@ OS 公钥仍为 `kv/prod/security/{root,operator,auditor}`；Kubernetes 私有�
 | PostgreSQL `admin`；`postgresql-prod/postgresql-superuser` | `kv/prod/database/postgresql/admin` | 初始化、DDL、恢复及必要管理；不注入业务工作负载 |
 | PostgreSQL `operator` | `kv/prod/database/postgresql/operator` | 日常数据库运行维护；按审查范围读写，不默认超级用户 |
 | PostgreSQL `auditor` | `kv/prod/database/postgresql/auditor` | 独立只读，用于审计及授权迁移源读取；无目标写入或提权 |
-| Accounts；`web-saas-prod/accounts-runtime`、`accounts-db-runtime` | `kv/prod/Accounts-service` | 由不同 Secret 显式映射所需字段；数据库连接指向 V6，应用数据库身份仍限定 DML |
+| Accounts；`web-saas-prod/accounts-runtime`、`accounts-db-runtime` | `kv/prod/accounts/runtime` | 由不同 Secret 显式映射所需字段；数据库连接指向 V6，应用数据库身份仍限定 DML |
 | Billing；`web-saas-prod/billing-runtime`、`billing-db-runtime` | `kv/prod/billing-service` | 显式映射运行与数据库字段；真实支付和 webhook 的启用不由路径确认自动放行 |
-| Content；`web-saas-prod/content-runtime` | `kv/prod/Accounts-service` | 与 Accounts 共用 KV 路径，仅映射 Content 必需字段 |
+| Content；`web-saas-prod/content-runtime` | `kv/prod/accounts/runtime` | 与 Accounts 共用 KV 路径，仅映射 Content 必需字段 |
 | `vault-prod/vault-server-tls` | 公共 Vault `kv/CICD/domains/svc.plus` | 只读复用已有 TLS，验证有效期、链、key 配对与实际 SAN |
 | `ingress-prod/{console,accounts,billing}-tls` | 同上公共域名 TLS 来源 | ESO 分别生成 Secret；只有 V6 专属域名允许参与 DNS 阶段 |
 | `xworktech.com` 及其证书覆盖的品牌域名 TLS | 公共 Vault `kv/CICD/domains/xworktech.com` | 按实际路由域名/SAN 选取，单独映射 TLS Secret；源路径确认不增加公网路由或 DNS 变更 |
 
 不能将 V5 的 `database_url` 原样交付给 V6，以免新工作负载写入 V5。
-Vault KV 路径区分大小写；`Accounts-service` 保留用户指定的大写 A。表中的服务记录不增加批次目录，也不自动衍生 `/runtime`、`/database` 子记录；字段映射和记录存在性仍待实施验收。
+Vault KV 路径区分大小写；原 `kv/prod/Accounts-service` 中的 5 个键（`ACCOUNTS_CONTROLLER_CONFIG_TEMPLATE`、`DATABASE_URL`、`POSTGRES_PASSWORD`、`ROOT_BOOTSTRAP_EMAIL`、`ROOT_BOOTSTRAP_PASSWORD`）已并入 `kv/prod/accounts/runtime`，旧路径在 ESO 同步验证完成前暂留只读备份。
 Content 与 Accounts 共用 Vault KV 记录时，Vault policy 的读取授权粒度是整条记录；ESO 只映射部分字段不能被描述为 Vault 字段级隔离。
 稳定路径不等于自动复用已有密码或连接目标。已有记录不得被冷启动覆盖；V5/V6 并行期间须核对实际数据库绑定和现有消费者，冲突时停止，不能将 V5 连接原地改成 V6。
 共享域名证书不能直接假定覆盖 `*.svc.cluster.local`；内部 Vault 客户端必须使用受证书覆盖的验证名称或专用内部 SAN 证书，禁止关闭证书验证。
