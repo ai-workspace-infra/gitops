@@ -1,6 +1,6 @@
 caddy:
   podAnnotations:
-    release.svc.plus/source_repository: ai-workspace-infra/artifacts
+    release.svc.plus/source_repository: cloud-neutral-infra/artifacts
     release.svc.plus/source_sha: a7b791e2d80b203e31b9671885c9f07152f0a2fd
     release.svc.plus/image_digest: sha256:808b37be394d1f9e34eedd7bc97809cb662b6a323f468a5c76b15bde1758a4ac
     release.svc.plus/build_run_id: '40835138632'

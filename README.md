@@ -140,7 +140,7 @@ Key attributes defined in this schema:
 - `spec.cpa.instances`: Array of isolated single-account CPA instances (`cpa-codex-01`, `cpa-claude-01`, `cpa-antigravity-01`, `cpa-grok-01`)
 - `spec.new_api.public_models`: Declared public model allowlist and channel mapping
 
-Consumer Playbook: [`playbooks: deploy_ai_aggregator_v1.yml`](https://github.com/ai-workspace-infra/playbooks/blob/main/deploy_ai_aggregator_v1.yml)
+Consumer Playbook: [`playbooks: deploy_ai_aggregator_v1.yml`](https://github.com/cloud-neutral-infra/playbooks/blob/main/deploy_ai_aggregator_v1.yml)
 
 ## Consuming this repository
 
@@ -150,7 +150,7 @@ runs, which is rarely what a deployment wants:
 ```yaml
 - uses: ./.github/actions/setup-iac-env
   with:
-    gitops_repo_name: https://github.com/ai-workspace-infra/gitops.git
+    gitops_repo_name: https://github.com/cloud-neutral-infra/gitops.git
     gitops_repo_ref: ${{ inputs.gitops_repo_ref || 'main' }}
     gitops_target_path: gitops
 ```

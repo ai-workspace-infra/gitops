@@ -5,7 +5,7 @@ metadata:
   environment: uat
 spec:
   target_node: agent-server-plus-uat
-  source_repository: https://github.com/ai-workspace-infra/apisix.git
+  source_repository: https://github.com/cloud-neutral-infra/apisix.git
   source_revision: 297b9d21b5cfda37b930c32fc8eeadb2d1634d6c
   image: apisix_3.18.0-0_amd64.deb@sha256:16251cb5e51a289c852df42bf9ca580ad14bd3de40cfbb58da0c75447f9af614
   artifact:

@@ -20,7 +20,7 @@ spec:
     provider: akamai-cloud
     provisioner: terraform
     resource_contract:
-      repository: ai-workspace-infra/iac_modules
+      repository: cloud-neutral-infra/iac_modules
       path: resources/svc.plus/prod/akamai/ai-aggregator-single-node.yaml
       ref: main
       renderer: terraform-hcl-standard/akamai-cloud/scripts/generate.py
