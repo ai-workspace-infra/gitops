@@ -91,7 +91,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "v2026.12.11-google-sheets-oidc-push"
+                      delivery.svc.plus/rollout-revision: "c7b3e5bf-product-domains-seo"
                   spec:
                     containers:
                       - name: console
@@ -129,7 +129,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/shipyard-kit/console:sha-5c241ba1ea3bcaeae061a1f0b44e1f75396407ce@sha256:72c91e25bccdecaf337ac993455043d76cf08fb7b0a698abe66137a058ec428f
+                            value: ghcr.io/shipyard-kit/console:sha-c7b3e5bfef1b5e7da4d3adf17c0f66e2e75bf729@sha256:2c29423de83781d19a8401381efaf82bae17da7e624e63a0ef81fa963d37c291
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -200,7 +200,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/shipyard-kit/console:sha-5c241ba1ea3bcaeae061a1f0b44e1f75396407ce@sha256:72c91e25bccdecaf337ac993455043d76cf08fb7b0a698abe66137a058ec428f
+        image: ghcr.io/shipyard-kit/console:sha-c7b3e5bfef1b5e7da4d3adf17c0f66e2e75bf729@sha256:2c29423de83781d19a8401381efaf82bae17da7e624e63a0ef81fa963d37c291
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
