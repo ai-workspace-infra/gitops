@@ -347,7 +347,7 @@ spec:
       vpa:
         enabled: false
       workload:
-        image: ghcr.io/shipyard-kit/xconnect-controller:sha-512bd4e4d65ec733552026616360e3cd865a743a@sha256:ea1881bded289a32093239f83bb09c4eb80ae7a228d8f642e4209091a3d60dd4
+        image: ghcr.io/shipyard-products/xconnect-controller:sha-a14093bce777bdb36416af9edc718fa482a6274d@sha256:8bb5ab0a2e45ec5e28801a75318340ba5908a9dcfe79b9db822826d55e26d075
         port: 8080
         replicas: 0
         volumes:
