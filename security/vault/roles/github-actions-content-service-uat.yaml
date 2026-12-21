@@ -11,9 +11,9 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: ai-workspace-services/content-service
+    repository: shipyard-kit/content-service
     job_workflow_ref:
-    - ai-workspace-services/content-service/.github/workflows/ci-pipeline.yml@*
+    - shipyard-kit/content-service/.github/workflows/ci-pipeline.yml@*
     ref:
     - refs/heads/main
     - refs/heads/release/*
