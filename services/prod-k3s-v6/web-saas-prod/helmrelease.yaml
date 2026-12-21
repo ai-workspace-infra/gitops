@@ -68,6 +68,34 @@ spec:
                                 key: GITHUB_CLIENT_SECRET
                           - name: OAUTH_GITHUB_REDIRECT_URL
                             value: https://accounts.svc.plus/api/auth/oauth/callback/github
+                          - name: APPLE_OAUTH_CLIENT_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-apple-oauth
+                                key: APPLE_OAUTH_CLIENT_ID
+                                optional: true
+                          - name: APPLE_OAUTH_TEAM_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-apple-oauth
+                                key: APPLE_OAUTH_TEAM_ID
+                                optional: true
+                          - name: APPLE_OAUTH_KEY_ID
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-apple-oauth
+                                key: APPLE_OAUTH_KEY_ID
+                                optional: true
+                          - name: APPLE_OAUTH_PRIVATE_KEY
+                            valueFrom:
+                              secretKeyRef:
+                                name: accounts-apple-oauth
+                                key: APPLE_OAUTH_PRIVATE_KEY
+                                optional: true
+                          - name: OAUTH_APPLE_REDIRECT_URL
+                            value: https://accounts.svc.plus/api/auth/oauth/callback/apple
+                          - name: APPLE_OAUTH_IOS_BUNDLE_ID
+                            value: plus.svc.xconnect
                           - name: CONFIG_TEMPLATE
                             value: /var/run/accounts-controller-config/account.yaml
                           - name: CONFIG_PATH
@@ -91,7 +119,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "c7b3e5bf-product-domains-seo"
+                      delivery.svc.plus/rollout-revision: "39fce056-apple-oauth-email-gate"
                   spec:
                     containers:
                       - name: console
@@ -129,7 +157,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/shipyard-kit/console:sha-c7b3e5bfef1b5e7da4d3adf17c0f66e2e75bf729@sha256:2c29423de83781d19a8401381efaf82bae17da7e624e63a0ef81fa963d37c291
+                            value: ghcr.io/shipyard-kit/console:sha-39fce0561f0e887a66c74ce259de6f02bacf5285@sha256:2e245eedc62e6456997cf34f003e047c4dcd525f2f6bf326a6e65d4d626d8114
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -200,7 +228,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/shipyard-kit/console:sha-c7b3e5bfef1b5e7da4d3adf17c0f66e2e75bf729@sha256:2c29423de83781d19a8401381efaf82bae17da7e624e63a0ef81fa963d37c291
+        image: ghcr.io/shipyard-kit/console:sha-39fce0561f0e887a66c74ce259de6f02bacf5285@sha256:2e245eedc62e6456997cf34f003e047c4dcd525f2f6bf326a6e65d4d626d8114
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
@@ -228,7 +256,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/shipyard-kit/accounts:sha-b2abfe81159f00832f9ea1c1e6b6cc2e662ff948@sha256:5f8f6e259b6882e27d71626a20e7f0e311762293a0a2010d7e1858b7f94e703f
+          IMAGE: ghcr.io/shipyard-kit/accounts:sha-834bbf31e15c58a5e143c41fb00aacf73f4b217c@sha256:2adf0b2bc64428ddd9be3e56ea9987d3791e50173473c8052141ac38abbb69a1
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -252,7 +280,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/shipyard-kit/accounts:sha-b2abfe81159f00832f9ea1c1e6b6cc2e662ff948@sha256:5f8f6e259b6882e27d71626a20e7f0e311762293a0a2010d7e1858b7f94e703f
+        image: ghcr.io/shipyard-kit/accounts:sha-834bbf31e15c58a5e143c41fb00aacf73f4b217c@sha256:2adf0b2bc64428ddd9be3e56ea9987d3791e50173473c8052141ac38abbb69a1
         probes:
           startupProbe:
             httpGet:
