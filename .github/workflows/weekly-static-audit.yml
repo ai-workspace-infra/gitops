@@ -1,0 +1,58 @@
+# Weekly analyze-only static audit workflow for `cloud-neutral-infra/gitops`.
+#
+# STRICT YAML-ONLY CONTRACT:
+# - This repository remains YAML-only for static-analysis configuration (`.kube-linter.yaml`
+#   and this workflow file; zero `.json` config files or custom shell/Python audit scripts).
+# - `opengrep`, `kube-linter`, and `flux-local` execute from the shared reusable workflow
+#   engine in `shipyard-kit/.github`.
+# - `services/` and `environments/` hold Kubernetes/Flux manifests (linted); `compose/` and
+#   non-K8s declaration directories are excluded in `.kube-linter.yaml`.
+# - `fetch_days: 95` fetches enough git history for 90-day churn ranking.
+
+name: Weekly Static Audit (GitOps YAML)
+
+on:
+  schedule:
+    # Mondays 02:45 UTC
+    - cron: "45 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      report_week:
+        description: "Optional ISO week override (YYYY-Www)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  # Uncomment ONLY if you set `upsert_issue: true` below:
+  # issues: write
+
+concurrency:
+  group: weekly-static-audit-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    # Non-core analyze-only weekly audit workflow tracks @main of shipyard-kit/.github.
+    uses: shipyard-kit/.github/.github/workflows/reusable-static-audit.yml@main
+    with:
+      stack: gitops-yaml
+      repo_label: ${{ github.repository }}
+      opengrep_rules_ref: main
+      enable_knip: false
+      enable_deadcode: false
+      enable_golangci: false
+      enable_jscpd: false
+      enable_depcruise: false
+      enable_opengrep: true
+      enable_sqlfluff: false
+      enable_squawk: false
+      enable_kubelinter: true
+      enable_flux_local: true
+      enable_db_readonly: false
+      # Fetch ~95 days of git history for 90-day churn hotspot scoring.
+      fetch_days: 95
+      upsert_issue: false
+      issue_label: tech-debt-audit
+      report_week: ${{ inputs.report_week || '' }}
