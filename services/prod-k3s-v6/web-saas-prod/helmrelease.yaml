@@ -388,9 +388,16 @@ spec:
         env:
           KNOWLEDGE_REPO_PATH: /tmp/knowledge
           KNOWLEDGE_REPO_URL: https://github.com/shipyard-kit/knowledge.git
+          GOMEMLIMIT: "160MiB"
+          GOGC: "50"
+          DOCS_RELOAD_INTERVAL: "15m"
+          TRACING_PROVIDER: "none"
+          DD_TRACE_ENABLED: "false"
+          DD_AGENT_HOST: ""
+          DD_TRACE_AGENT_PORT: ""
           DD_SERVICE: web-saas-content
           DD_ENV: prod
-        image: ghcr.io/shipyard-kit/docs:v2026.12.02-r1@sha256:16db4d187a6301f975e1fc7c8bfe5ffbb6493304aef7e8c3114fd7903ac4cc1b
+        image: ghcr.io/shipyard-kit/docs:sha-7cbf484c9bf981fd0e090705dc68f8fb6912adeb@sha256:21738a8b5d44b0d4b855f9b48931e8b3eaf9f0f88dc78bb5f52f0e741eb990e3
         secretRefs:
         - web-saas-secrets
         resources:
