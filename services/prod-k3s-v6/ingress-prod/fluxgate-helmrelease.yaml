@@ -210,7 +210,7 @@ spec:
 
             # Phase 1 static offload: static marketing pages -> CF Pages (weight 100) + local web-saas-console Pod fallback (weight 0).
             # /panel*, /login*, /api/*, /healthz, /_next/static/* stay direct on Traefik -> web-saas-console Pod.
-            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /xworkmate-suite /xworkmate-suite/ /robots.txt /favicon.ico
+            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /robots.txt /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
                     mode weighted_failover
@@ -275,7 +275,7 @@ spec:
             }
 
             # Primary public entry static offload: marketing pages -> CF Pages (weight 100) + local web-saas-console Pod fallback (weight 0).
-            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /xworkmate-suite /xworkmate-suite/ /robots.txt /favicon.ico
+            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /robots.txt /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
                     mode weighted_failover
