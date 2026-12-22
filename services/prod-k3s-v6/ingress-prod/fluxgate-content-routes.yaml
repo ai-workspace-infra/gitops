@@ -1,9 +1,22 @@
 # Static-only content routing for /docs*, /blogs*, /blog*, and /ebooks* across
 # xworktech.com (primary entry) and console.svc.plus:
-# - Routes directly to Fluxgate (CF Worker content-service-edge weight 100 ->
+# - xworktech.com routes directly to Fluxgate (CF Worker content-service-edge weight 100 ->
 #   direct CF Pages xworktech-content-pages fallback weight 0).
+# - console.svc.plus permanently redirects /docs*, /blogs*, /blog*, /ebooks* to xworktech.com
+#   (keeping flat canonical paths under the primary domain).
 # - Legacy Go web-saas-content workload and failover TraefikService are retired.
 # - Crawlers are allowed (never 403) and rate/concurrency-limited at priority 280.
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: console-content-to-xworktech
+  namespace: ingress-prod
+spec:
+  redirectRegex:
+    regex: "^https?://console\\.svc\\.plus(?::\\d+)?(.*)$"
+    replacement: "https://xworktech.com${1}"
+    permanent: true
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -50,23 +63,12 @@ spec:
   routes:
     - match: >-
         Host(`console.svc.plus`) &&
-        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`) || Path(`/ebooks`) || PathPrefix(`/ebooks/`)) &&
-        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`) || Path(`/ebooks`) || PathPrefix(`/ebooks/`))
       kind: Rule
       priority: 280
       middlewares:
-        - name: crawler-in-flight
+        - name: console-content-to-xworktech
           namespace: ingress-prod
-        - name: crawler-rate-limit
-          namespace: ingress-prod
-      services:
-        - name: fluxgate
-          port: 8080
-    - match: >-
-        Host(`console.svc.plus`) &&
-        (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`) || Path(`/ebooks`) || PathPrefix(`/ebooks/`))
-      kind: Rule
-      priority: 260
       services:
         - name: fluxgate
           port: 8080
