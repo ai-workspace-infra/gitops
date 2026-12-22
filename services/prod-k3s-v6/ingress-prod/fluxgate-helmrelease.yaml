@@ -21,8 +21,8 @@ spec:
     replicaCount: 1
     image:
       repository: ghcr.io/cloud-neutral-infra/fluxgate
-      tag: main
-      pullPolicy: Always
+      tag: "main@sha256:175c9e7362799b4e7daac80ba4d78f38fce2d607e0c188893c8e81cebc77a3c1"
+      pullPolicy: IfNotPresent
     resources:
       requests:
         cpu: 25m
