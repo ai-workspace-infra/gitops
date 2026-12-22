@@ -1,0 +1,29 @@
+# Partial Server-Side Apply (SSA) tuning manifest for externally bootstrapped
+# flux-system/helm-controller on prod-k3s-v6-ulhost (2c4g / 3.9 GiB RAM node).
+#
+# Safety invariants:
+# - Never fabricate a full gotk-components.yaml (avoids unintended image/CRD drift).
+# - Container `args` is intentionally NOT included here because `args` replaces
+#   the entire slice atomically in K8s/SSA and would wipe required bootstrap flags.
+#   See README.md for inspecting live args before applying `--concurrent=2`.
+# - Must be reconciled only with `prune: false`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: helm-controller
+  namespace: flux-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: manager
+          env:
+            - name: GOMEMLIMIT
+              value: "256MiB"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 320Mi
