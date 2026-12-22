@@ -213,6 +213,26 @@ spec:
                           periodSeconds: 10
                           timeoutSeconds: 3
                           failureThreshold: 30
+          - target:
+              kind: Deployment
+              name: web-saas-flagger
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: web-saas-flagger
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: flagger
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 32Mi
+                          limits:
+                            cpu: 300m
+                            memory: 128Mi
   values:
     global:
       environment: prod
