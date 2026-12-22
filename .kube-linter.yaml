@@ -1,0 +1,70 @@
+# Analyze-only KubeLinter configuration (YAML-only — zero .json files or scripts).
+# Scopes KubeLinter to Kubernetes / Kustomize / Flux workload manifests under
+# `services/` and `environments/`, excluding Docker Compose and non-K8s declarations.
+#
+# Run (read-only JSON report):
+#   kube-linter lint --config .kube-linter.yaml --format json .
+
+checks:
+  # Start from KubeLinter recommended defaults and explicitly include high-signal reliability checks.
+  addAllBuiltIn: false
+  include:
+    - "dangling-service"
+    - "deprecated-service-account-field"
+    - "docker-sock"
+    - "drop-net-raw-capability"
+    - "env-var-secret"
+    - "host-ipc"
+    - "host-network"
+    - "host-pid"
+    - "latest-tag"
+    - "liveness-port"
+    - "minimum-three-replicas"
+    - "no-extensions-v1beta"
+    - "no-read-only-root-fs"
+    - "non-isolated-pod"
+    - "privileged-container"
+    - "privilege-escalation-container"
+    - "readiness-port"
+    - "run-as-non-root"
+    - "unset-cpu-requirements"
+    - "unset-memory-requirements"
+    - "wildcard-in-rbac-rules"
+
+  # Ignore paths that are not Kubernetes workload manifests so KubeLinter focuses cleanly
+  # on K8s/Flux manifests under `services/` and `environments/`.
+  ignorePaths:
+    - "compose/**"
+    - "delivery/**"
+    - "docs/**"
+    - "examples/**"
+    - "iac/**"
+    - "operations/**"
+    - "proposals/**"
+    - "releases/**"
+    - "resources/**"
+    - "schemas/**"
+    - "scripts/**"
+    - "security/vault/**"
+    - "security/vault-exceptions/**"
+    - "skills/**"
+    - "tests/**"
+    - "topology/**"
+    - "vpn-overlay/**"
+    - ".github/**"
+    - ".doco-cd*.yml"
+    - ".doco-cd*.yaml"
+    # Baseline Kustomization / HelmRepository / non-workload CRDs handled by kubeconform/flux-local
+    - "**/kustomization.yaml"
+    - "**/helmrepository.yaml"
+    - "**/gitrepository.yaml"
+
+  # Report-only exclusions for checks known to be noisy on single-node K3s or edge stacks.
+  # Document justification inline before adding any entry.
+  exclude:
+    # Single-node / small K3s pools intentionally run replicas: 1 or cold-standby replicas: 0.
+    - "minimum-three-replicas"
+    # Enable incrementally once NetworkPolicy rollout completes across all namespaces.
+    - "non-isolated-pod"
+
+customChecks: []
