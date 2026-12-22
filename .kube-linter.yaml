@@ -29,7 +29,6 @@ checks:
     - "run-as-non-root"
     - "unset-cpu-requirements"
     - "unset-memory-requirements"
-    - "wildcard-in-rbac-rules"
 
   # Ignore paths that are not Kubernetes workload manifests so KubeLinter focuses cleanly
   # on K8s/Flux manifests under `services/` and `environments/`.
