@@ -11,7 +11,6 @@ not evidence of a deployment or acceptance.
 | --- | --- | --- |
 | `cert-manager` | v1.20.0 | CRDs and controller; existing ClusterIssuer resources must depend on it |
 | `reloader` | 1.3.0 | Optional controller; review watched namespaces and RBAC |
-| `apisix` | 2.13.0 | Optional ingress/gateway; review topology, storage and routes in the environment overlay |
 | `external-dns` | 1.20.0 | Defaults to `--dry-run`; provider identity, allowed zones and record policy require explicit reviewed configuration |
 | `nginx-ingress` | 2.2.2 | Optional NGINX Ingress Controller; review class, exposure and TLS in the environment overlay |
 
