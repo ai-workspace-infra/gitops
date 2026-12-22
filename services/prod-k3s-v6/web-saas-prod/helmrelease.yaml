@@ -139,6 +139,8 @@ spec:
                             value: http://web-saas-accounts.web-saas-prod.svc.cluster.local:80
                           - name: RUNTIME_AGENT_SERVER_URL
                             value: http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
+                          - name: RUNTIME_XCONNECT_ZERO_PUBLIC_ORIGIN
+                            value: https://accounts.svc.plus
                           - name: RUNTIME_XCONNECT_ZERO_URL
                             value: http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80
                           - name: RUNTIME_DOCS_SERVICE_URL
