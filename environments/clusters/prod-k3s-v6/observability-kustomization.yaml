@@ -14,4 +14,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: observability-prod-config
-  path: ./services/prod-k3s-v6/observability-prod
+  # Single-track obs-ingest convergence: retire legacy vector-logs / victoria-metrics stack.
+  # Keep prune: false so existing otel-collector-queue PVC is preserved during transition.
+  path: ./services/prod-k3s-v6-ulhost/observability-prod

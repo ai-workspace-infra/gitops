@@ -47,12 +47,11 @@
 
 > 以下条目需要实时集群 `kubectl`/Vault/上游 Registry 确认后方可变更声明，切勿在未验证前盲改：
 
-1. **`observability-agent` 与 `otelcol-lite` 漂移**：
-   - `environments/clusters/prod-k3s-v6/observability-kustomization.yaml` 设置 `prune: false` 并指向 `./services/prod-k3s-v6/observability-prod`（声明启用 `vmagent` 与 `blackboxExporter`，且 `remoteWrite.url` 指向 `https://observability.svc.plus/ingest/metrics/api/v1/write`；同时 `observability-ingest-route.yaml` 已从 `main` 移除）。
-   - `otelcol-lite`（`observability-otel-collector`）实际声明在 `./services/prod-k3s-v6-ulhost/observability-prod/`；需实机确认 `kubectl -n flux-system get kustomization observability-prod -o yaml` 与 `kubectl -n observability-prod get deploy,ds,pod` 后决定是否切换目录或清理遗留负载。
-   - 未变更 `agent-release.yaml`，因 `tests/test_v6_observability_agent_probes.py` 契约仍要求 `vmagent.enabled: true` 与 `blackboxExporter.enabled: true`。
-2. **Flagger `-metrics-server` 指向已暂停的 VictoriaMetrics**：
-   - `services/prod-k3s-v6/web-saas-prod/helmrelease.yaml` 的 `flagger.metricsServer` 仍指向 `http://observability-observability-stack-victoria-metrics.observability-prod:8428`，但本目录 `helmrelease.yaml` 为 `spec.suspend: true`。当前 4 个 `Canary` 对象仅依赖 webhook 探测；变更前需确认 `web-saas-fullstack` chart 对空/缺省 `metricsServer` 的渲染行为。
+1. **`observability-agent` 与 `otelcol-lite` 已决策单轨收敛至 `obs-ingest`**：
+   - `environments/clusters/prod-k3s-v6/observability-kustomization.yaml` 已切换至 `./services/prod-k3s-v6-ulhost/observability-prod`（仅保留 `otelcol-lite` -> `https://obs-ingest.svc.plus/ingest/otlp`，`vmagent.enabled: false`，`prune: false` 保护现有 `otel-collector-queue` PVC）。
+   - 本目录（`services/prod-k3s-v6/observability-prod/`）中的旧版 `vector-logs` / `victoria-metrics` / `vmauth` / `grafana` 声明已标记为废弃，待实机确认无残留负载且同步迁移 `tests/test_v6_observability_agent_probes.py` / `tests/test_v6_observability_dataflow.py` 后物理删除。
+2. **Flagger `-metrics-server` 已切换至 `obs-ingest`**：
+   - `services/prod-k3s-v6/web-saas-prod/helmrelease.yaml` 的 `flagger.metricsServer` 已于 `#1256` 指向 `https://obs-ingest.svc.plus/vmetrics`。
 3. **Flux 控制器与 `metrics-server` 资源限制及高重启次数**：
    - `source-controller`/`helm-controller`/`kustomize-controller` 与 `kube-system/metrics-server` 不在本仓 `gitops` 声明内（由集群 bootstrap / Playbooks 管理），需结合节点内存水位与 Pod `lastState.terminated` 证据在 bootstrap 归属仓处置。
 4. **已于 `main` 闭环的历史漂移项（参考）**：
