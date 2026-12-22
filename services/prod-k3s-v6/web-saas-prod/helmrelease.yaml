@@ -457,7 +457,11 @@ spec:
     flagger:
       enabled: true
       meshProvider: traefik
-      metricsServer: http://observability-observability-stack-victoria-metrics.observability-prod:8428
+      # Unified remote VictoriaMetrics query endpoint behind Basic Auth (realm="obs-ingest").
+      # Never embed credentials in the URL. All 4 Canary manifests remain webhook-only until
+      # a dedicated read-only Vault/ESO ExternalSecret is bound in web-saas-prod and wired
+      # via Flagger MetricTemplate spec.secretRef.
+      metricsServer: https://obs-ingest.svc.plus/vmetrics
       selectorLabels: websaas.io/workload,app.kubernetes.io/name,app
       crd:
         create: true

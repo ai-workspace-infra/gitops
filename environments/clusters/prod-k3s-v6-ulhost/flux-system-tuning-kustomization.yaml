@@ -1,0 +1,23 @@
+# Declarative 2c4g tuning placeholder for externally bootstrapped flux-system controllers.
+# SAFETY:
+# - prune MUST remain false so Flux never deletes its own controllers.
+# - MUST remain suspend: true while services/prod-k3s-v6-ulhost/flux-system/ holds
+#   strategic-merge patch snippets without gotk-components.yaml (bare partial
+#   Deployments fail SSA schema validation and can hit field-manager conflicts).
+#   See services/prod-k3s-v6-ulhost/flux-system/README.md for immediate `kubectl patch`
+#   and long-term gotk-components.yaml adoption steps.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-system-tuning
+  namespace: flux-system
+spec:
+  suspend: true
+  interval: 10m
+  prune: false
+  wait: false
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: config-prod
+  path: ./services/prod-k3s-v6-ulhost/flux-system

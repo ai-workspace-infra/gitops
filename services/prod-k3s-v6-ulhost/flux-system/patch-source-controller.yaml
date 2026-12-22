@@ -1,0 +1,31 @@
+# Strategic-merge patch snippet for externally bootstrapped
+# flux-system/source-controller on prod-k3s-v6-ulhost (2c4g / 3.9 GiB RAM node).
+#
+# Safety invariants:
+# - Never fabricate a full gotk-components.yaml (avoids unintended image/CRD drift).
+# - Do NOT apply directly via SSA without a full Deployment base (lacks selector/image).
+#   Apply via `kubectl -n flux-system patch deploy source-controller --type=strategic --patch-file ...`
+#   or reference under `patches:` once live gotk-components.yaml is exported into GitOps.
+# - Container `args` is intentionally NOT included here because `args` replaces
+#   the entire slice atomically in K8s and would wipe required bootstrap flags.
+#   See README.md for inspecting live args before applying `--concurrent=2`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: source-controller
+  namespace: flux-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: manager
+          env:
+            - name: GOMEMLIMIT
+              value: "200MiB"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

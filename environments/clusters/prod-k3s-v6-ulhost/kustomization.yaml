@@ -16,3 +16,4 @@ resources:
   - web-saas-kustomization.yaml
   - cluster-identities-kustomization.yaml
   - opencost-kustomization.yaml
+  - flux-system-tuning-kustomization.yaml
