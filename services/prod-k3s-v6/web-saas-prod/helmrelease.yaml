@@ -361,6 +361,10 @@ spec:
       vpa:
         enabled: false
       workload:
+        # Cold-standby Go fallback (replicas: 0 by default). Public /docs*, /blogs*, /blog*
+        # traffic is served by Cloudflare Workers + Pages via Fluxgate hybrid routing
+        # (content-service-edge.manbuzhe2008.workers.dev). Scale to 1 on demand for cutback.
+        replicas: 0
         env:
           KNOWLEDGE_REPO_PATH: /tmp/knowledge
           KNOWLEDGE_REPO_URL: https://github.com/shipyard-kit/knowledge.git
