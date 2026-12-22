@@ -1,6 +1,8 @@
 # Explicit read-only allowlist from the cluster API discovery snapshot.
 # Refresh this list when installing or removing API groups/CRDs. No wildcard resources:
-# proxy, exec, attach, port-forward, token issuance, and authorization review APIs stay excluded.
+# secrets, pods/log, proxy, exec, attach, port-forward, token issuance, impersonate,
+# bind, escalate, write verbs, and authorization review APIs stay excluded.
+# configmaps are retained solely for non-secret configuration inspection.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -21,7 +23,6 @@ rules:
       - podtemplates
       - replicationcontrollers
       - resourcequotas
-      - secrets
       - serviceaccounts
       - services
     verbs: [get, list, watch]
@@ -85,6 +86,12 @@ rules:
       - externalsecrets
       - pushsecrets
       - secretstores
+    verbs: [get, list, watch]
+  - apiGroups: [flagger.app]
+    resources:
+      - alertproviders
+      - canaries
+      - metrictemplates
     verbs: [get, list, watch]
   - apiGroups: [flowcontrol.apiserver.k8s.io]
     resources:
@@ -212,9 +219,13 @@ rules:
     resources:
       - storageversionmigrations
     verbs: [get, list, watch]
-  - apiGroups: [""]
-    resources: [pods/log]
-    verbs: [get]
+  - apiGroups: [traefik.io]
+    resources:
+      - ingressroutes
+      - middlewares
+      - tlsoptions
+      - traefikservices
+    verbs: [get, list, watch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
