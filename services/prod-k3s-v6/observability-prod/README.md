@@ -55,6 +55,6 @@
    - `services/prod-k3s-v6/web-saas-prod/helmrelease.yaml` 的 `flagger.metricsServer` 仍指向 `http://observability-observability-stack-victoria-metrics.observability-prod:8428`，但本目录 `helmrelease.yaml` 为 `spec.suspend: true`。当前 4 个 `Canary` 对象仅依赖 webhook 探测；变更前需确认 `web-saas-fullstack` chart 对空/缺省 `metricsServer` 的渲染行为。
 3. **Flux 控制器与 `metrics-server` 资源限制及高重启次数**：
    - `source-controller`/`helm-controller`/`kustomize-controller` 与 `kube-system/metrics-server` 不在本仓 `gitops` 声明内（由集群 bootstrap / Playbooks 管理），需结合节点内存水位与 Pod `lastState.terminated` 证据在 bootstrap 归属仓处置。
-4. **未固定 Digest 与过期签名密钥过渡窗口**：
-   - `services/prod-k3s-v6/ingress-prod/fluxgate-helmrelease.yaml`（`fluxgate:main`、`pullPolicy: Always`）与 `services/prod-k3s-v6/web-saas-prod/cloudflared-pg-tunnel.yaml`（`cloudflared:2025.2.0`）需从上游 Registry 查询真实 `@sha256` digest 后固定，禁止编造 digest。
-   - `services/prod-k3s-v6/web-saas-prod/helmrelease.yaml` 中 `XCONNECT_OVERLAY_PREVIOUS_SIGNING_NOT_AFTER: "2026-12-03T00:00:00Z"` 已过期，移除前需确认线上无存量客户端依赖 `zero-signing-current` 且新签名密钥已生效。
+4. **已于 `main` 闭环的历史漂移项（参考）**：
+   - `services/prod-k3s-v6/ingress-prod/fluxgate-helmrelease.yaml`（`fluxgate:main`、`pullPolicy: IfNotPresent`）与 `services/prod-k3s-v6/web-saas-prod/cloudflared-pg-tunnel.yaml`（`cloudflared:2025.2.0`）已于 `#1255` 固定不可变 `@sha256` digest。
+   - `services/prod-k3s-v6/web-saas-prod/helmrelease.yaml` 中已过期的 `XCONNECT_OVERLAY_PREVIOUS_SIGNING_NOT_AFTER` 过渡窗口已于 `#1254` 移除。
