@@ -57,6 +57,9 @@ checks:
     - "**/kustomization.yaml"
     - "**/helmrepository.yaml"
     - "**/gitrepository.yaml"
+    # Strategic-merge patch snippets for externally bootstrapped flux-system controllers
+    # (intentionally lack selector/image/securityContext; not standalone Deployments).
+    - "services/prod-k3s-v6-ulhost/flux-system/patch-*.yaml"
 
   # Report-only exclusions for checks known to be noisy on single-node K3s or edge stacks.
   # Document justification inline before adding any entry.

@@ -22,6 +22,13 @@ spec:
           command: ["stunnel", "/etc/stunnel/stunnel.conf"]
           ports:
             - containerPort: 5433
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
           volumeMounts:
             - name: stunnel-conf
               mountPath: /etc/stunnel/stunnel.conf

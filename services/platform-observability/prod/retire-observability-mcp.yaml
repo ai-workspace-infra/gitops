@@ -24,6 +24,20 @@ spec:
       - name: mcp-victoriametrics
         image: ghcr.io/victoriametrics/mcp-victoriametrics:latest
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -50,6 +64,20 @@ spec:
       - name: mcp-grafana
         image: grafana/mcp-grafana:latest
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -76,6 +104,20 @@ spec:
       - name: mcp-victorialogs
         image: ghcr.io/victoriametrics/mcp-victorialogs:latest
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -102,3 +144,17 @@ spec:
       - name: mcp-victoriatraces
         image: ghcr.io/victoriametrics-community/mcp-victoriatraces:latest
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
