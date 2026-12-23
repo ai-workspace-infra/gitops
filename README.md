@@ -170,3 +170,10 @@ Domain-specific declaration tools remain available for focused manual review;
 they are not automatic merge gates. Execution and runtime acceptance belong to
 Playbooks and the service owners, with deployment through the declared Flux graph
 or an explicitly authorized manual operation.
+
+## License
+
+`Apache-2.0 AND LicenseRef-MITNC-1.0`
+
+- Primary license: [Apache-2.0](LICENSE)
+- Supplemental addendum: [LICENSE-MITNC-1.0](LICENSE-MITNC-1.0) (NO CLAUDE License / `MITNC-1.0`, referencing <https://github.com/the-shop/mitnc>; applies to Cloud Neutral Infra original works and modifications only while preserving upstream/third-party notices).
