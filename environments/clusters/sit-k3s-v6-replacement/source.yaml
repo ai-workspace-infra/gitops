@@ -7,6 +7,6 @@ metadata:
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   interval: 1m
-  url: https://github.com/cloud-neutral-infra/gitops.git
+  url: https://github.com/shipyard-platform/gitops.git
   ref:
     branch: main

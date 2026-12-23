@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultJWTAuthRole
 metadata:
   name: github-actions-playbooks-client-mirrors-prod
-  description: Protected prod GitHub Actions OIDC role for cloud-neutral-infra/playbooks roles/saas/client_mirrors.
+  description: Protected prod GitHub Actions OIDC role for shipyard-platform/playbooks roles/saas/client_mirrors.
 spec:
   role_type: jwt
   user_claim: sub
@@ -16,11 +16,11 @@ spec:
   token_max_ttl: 20m
   token_explicit_max_ttl: 20m
   bound_claims:
-    repository: cloud-neutral-infra/playbooks
+    repository: shipyard-platform/playbooks
     environment: prod
     ref:
     - refs/heads/main
-    workflow_ref: cloud-neutral-infra/playbooks/.github/workflows/client-mirrors-reconcile.yml@refs/heads/main
+    workflow_ref: shipyard-platform/playbooks/.github/workflows/client-mirrors-reconcile.yml@refs/heads/main
     ref_protected: 'true'
   token_policies:
   - github-actions-playbooks-client-mirrors-prod

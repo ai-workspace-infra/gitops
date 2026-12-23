@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
-    job_workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/observability-server.yml@refs/heads/main
+    repository: shipyard-platform/platform-ops-toolkit
+    job_workflow_ref: shipyard-platform/platform-ops-toolkit/.github/workflows/observability-server.yml@refs/heads/main
     ref: refs/heads/main
     environment: uat
   token_policies:

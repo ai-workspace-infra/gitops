@@ -11,28 +11,28 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
+    repository: shipyard-platform/platform-ops-toolkit
     job_workflow_ref:
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/daily-main-snapshot.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/resize-instance.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/deploy-action-runner-iac.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/configure-email-dns.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/k6-performance-test.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/uat-serverless-orchestrator.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/serverless-orchestrator.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/hybrid-orchestrator.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@*
-    - cloud-neutral-infra/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@bd098cba5acde525f2f1c4d3bc3a7bd6338c9077
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/daily-main-snapshot.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/resize-instance.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/deploy-action-runner-iac.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/configure-email-dns.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/k6-performance-test.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/uat-serverless-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/serverless-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/hybrid-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@*
+    - shipyard-platform/iac_modules/.github/workflows/cloudflare-serverless-domains.yml@bd098cba5acde525f2f1c4d3bc3a7bd6338c9077
     ref:
     - refs/heads/main
     - refs/heads/dev/*

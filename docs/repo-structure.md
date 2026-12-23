@@ -50,9 +50,9 @@ Ansible automation under the declaration directories.
 
 The consumers are deliberately separate:
 
-- [`iac_modules/scripts/pipeline/`](https://github.com/cloud-neutral-infra/iac_modules/tree/main/scripts/pipeline)
+- [`iac_modules/scripts/pipeline/`](https://github.com/shipyard-platform/iac_modules/tree/main/scripts/pipeline)
   renders and applies Terraform resources.
-- [`playbooks/scripts/pipeline/`](https://github.com/cloud-neutral-infra/playbooks/tree/main/scripts/pipeline)
+- [`playbooks/scripts/pipeline/`](https://github.com/shipyard-platform/playbooks/tree/main/scripts/pipeline)
   runs the Ansible phase from the resulting CMDB/inventory.
 - [`platform-ops-toolkit/.github/scripts/`](https://github.com/ai-workspace-infra/platform-ops-toolkit/tree/main/.github/scripts)
   orchestrates, dispatches, waits, snapshots, performs API DNS operations, and reads this data.

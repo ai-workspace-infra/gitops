@@ -3,7 +3,7 @@ apiVersion: security.gitops/v1alpha1
 kind: VaultJWTAuthRole
 metadata:
   name: github-actions-postgresql-infra-sit
-  description: cloud-neutral-infra PostgreSQL SIT CI; shared CICD credential read access only.
+  description: shipyard-platform PostgreSQL SIT CI; shared CICD credential read access only.
 spec:
   role_type: jwt
   user_claim: sub
@@ -11,9 +11,9 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/postgresql.svc.plus
+    repository: shipyard-platform/postgresql.svc.plus
     job_workflow_ref:
-    - cloud-neutral-infra/postgresql.svc.plus/.github/workflows/ci-pipeline.yml@*
+    - shipyard-platform/postgresql.svc.plus/.github/workflows/ci-pipeline.yml@*
     ref:
     - refs/pull/*/merge
     - refs/heads/*

@@ -25,7 +25,7 @@ grafana:
   pluginArchives:
   - id: aiworkspace-xconnectuserdiagnostics-app
     version: 0.1.0
-    url: https://github.com/cloud-neutral-infra/observability/releases/download/xconnect-user-diagnostics-v0.1.0/aiworkspace-xconnectuserdiagnostics-app-0.1.0.zip
+    url: https://github.com/shipyard-platform/observability/releases/download/xconnect-user-diagnostics-v0.1.0/aiworkspace-xconnectuserdiagnostics-app-0.1.0.zip
     sha256: e7486697858edf02929f57e068b2971ab23c2f183727d1c28004bfba4c42c2eb
   dashboardsConfigMap: platform-observability-dashboards
 blackboxExporter:

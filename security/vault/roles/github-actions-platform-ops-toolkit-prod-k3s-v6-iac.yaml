@@ -16,12 +16,12 @@ spec:
   token_max_ttl: 20m
   token_explicit_max_ttl: 20m
   bound_claims:
-    repository: cloud-neutral-infra/Platform-Orchestrator
+    repository: shipyard-platform/Platform-Orchestrator
     environment: prod
     ref:
     - refs/heads/main
-    workflow_ref: cloud-neutral-infra/Platform-Orchestrator/.github/workflows/iac-orchestrator.yml@refs/heads/main
-    job_workflow_ref: cloud-neutral-infra/Platform-Orchestrator/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
+    workflow_ref: shipyard-platform/Platform-Orchestrator/.github/workflows/iac-orchestrator.yml@refs/heads/main
+    job_workflow_ref: shipyard-platform/Platform-Orchestrator/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
     ref_protected: 'true'
   token_policies:
   - github-actions-platform-ops-toolkit-prod-k3s-v6-iac

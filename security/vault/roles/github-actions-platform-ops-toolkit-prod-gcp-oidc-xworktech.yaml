@@ -11,20 +11,20 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
+    repository: shipyard-platform/platform-ops-toolkit
     job_workflow_ref:
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/gcp-iac-pipeline.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@*
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-landingzone-baseline.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-account-matrix.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-resources-matrix.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/gcp-iac-pipeline.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@*
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@*
     ref:
     - refs/heads/release/v*
     - refs/tags/v*

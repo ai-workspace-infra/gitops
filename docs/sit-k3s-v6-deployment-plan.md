@@ -119,7 +119,7 @@ flowchart TD
 
 ## 5. 模块化 GitOps 目录拓扑结构
 
-在 `cloud-neutral-infra/gitops` 仓库中构建 SIT 专属声明结构：
+在 `shipyard-platform/gitops` 仓库中构建 SIT 专属声明结构：
 
 ```text
 gitops/

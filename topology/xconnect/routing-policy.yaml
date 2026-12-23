@@ -1,5 +1,5 @@
 # Canonical GitOps declaration for XConnect three-tier traffic split routing.
-# Source of truth lives in this repository (cloud-neutral-infra/gitops); it was
+# Source of truth lives in this repository (shipyard-platform/gitops); it was
 # previously kept under playbooks/config and has been moved here because it is a
 # declarative target state, not execution code.
 # Consumed by accounts control-plane (subscription & RoutingPolicy sync),
