@@ -171,6 +171,7 @@ spec:
         route_suffixes:
           - /panel*
           - /dashboard*
+          - /referrals*
           - /_edge/console/*
       - id: workspace
         worker_name: frontend-ssr-workspace-uat
