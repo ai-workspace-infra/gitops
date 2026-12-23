@@ -7,7 +7,7 @@ spec:
   interval: 10m
   url: oci://ghcr.io/shipyard-platform/distributed-web-saas-fullstack
   ref:
-    digest: sha256:410f46abae2508acc00d436a004b57a55cc75761d3b96d49ae0658fa76016eb7
+    digest: sha256:b7c4053e60544ce8782eca4c9ec8fc299b25cb87b3493c0ecf7aa2556cf0a9c6
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
