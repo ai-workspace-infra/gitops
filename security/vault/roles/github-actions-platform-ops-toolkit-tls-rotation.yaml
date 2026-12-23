@@ -11,8 +11,8 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
-    job_workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
+    repository: shipyard-platform/platform-ops-toolkit
+    job_workflow_ref: shipyard-platform/platform-ops-toolkit/.github/workflows/cron-rotate-domain-tls-certs.yaml@*
     ref: refs/heads/main
   token_policies:
   - github-actions-platform-ops-toolkit-tls-rotation

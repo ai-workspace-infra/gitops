@@ -19,7 +19,7 @@ been activated, no ESO controller/TLS Secret has been deployed, no public DNS ha
 changed, and no data migration has run. This follow-up adds the ESO/TLS gates and
 the dependency order; new declarations stay suspended until released by an immutable tag.
 
-This follows [GitOps PR #648](https://github.com/cloud-neutral-infra/gitops/pull/648).
+This follows [GitOps PR #648](https://github.com/shipyard-platform/gitops/pull/648).
 That PR is merged and declared only the isolated Akamai target/state; this follow-up
 defines the V6 release units and validation order.
 

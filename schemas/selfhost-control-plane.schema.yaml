@@ -141,7 +141,7 @@ properties:
           image:
             $ref: '#/$defs/image'
           repository:
-            const: https://github.com/cloud-neutral-infra/gitops.git
+            const: https://github.com/shipyard-platform/gitops.git
           target:
             $ref: '#/$defs/name'
           storage_target:

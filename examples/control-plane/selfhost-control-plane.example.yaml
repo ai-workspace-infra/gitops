@@ -31,7 +31,7 @@ release:
     schema_file: sql/billing-service-schema.sql
   doco_cd:
     image: 'registry.example.invalid/control-plane/doco-cd@sha256:<VERIFIED_64_HEX_DIGEST>'
-    repository: https://github.com/cloud-neutral-infra/gitops.git
+    repository: https://github.com/shipyard-platform/gitops.git
     target: '<APPLICATION_SELECTION_IN_PINNED_GITOPS>'
     storage_target: '<POSTGRESQL_ONLY_SELECTION_IN_PINNED_GITOPS>'
 execution:

@@ -142,7 +142,7 @@ release:
     schema_file: sql/billing-service-schema.sql
   doco_cd:
     image: ghcr.io/kimdre/doco-cd@sha256:46f3e44106fd0f4f30bc450682038509484d9aa28916edd6039b0af45bdc1cec
-    repository: https://github.com/cloud-neutral-infra/gitops.git
+    repository: https://github.com/shipyard-platform/gitops.git
     target: prod-v5-candidate
     storage_target: prod-v5-storage
 execution:

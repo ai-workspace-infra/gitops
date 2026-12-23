@@ -17,19 +17,19 @@ spec:
     - vault
     bound_claims_type: glob
     bound_claims:
-      repository: cloud-neutral-infra/platform-ops-toolkit
+      repository: shipyard-platform/platform-ops-toolkit
       job_workflow_ref:
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/akamai-cloud-iac.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/ai-aggregator-v1.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
-      - cloud-neutral-infra/iac_modules/.github/workflows/akamai-state-preflight.yml@f8b3d52e4f2b6528fcf4fa762ea7bf83f8145d06
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
-      - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-akamai-state-preflight.yaml@refs/heads/main
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/akamai-cloud-iac.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/ai-aggregator-v1.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-orchestrator.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-resolve.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-infra.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-deploy.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-migrate.yml@*
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/selfhost-stage-verify.yml@*
+      - shipyard-platform/iac_modules/.github/workflows/akamai-state-preflight.yml@f8b3d52e4f2b6528fcf4fa762ea7bf83f8145d06
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
+      - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-akamai-state-preflight.yaml@refs/heads/main
       ref: refs/heads/main
       environment: uat
     token_policies:

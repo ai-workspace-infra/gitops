@@ -5,7 +5,7 @@ metadata:
   namespace: postgresql-prod
 spec:
   interval: 10m
-  url: oci://ghcr.io/cloud-neutral-infra/distributed-web-saas-fullstack
+  url: oci://ghcr.io/shipyard-platform/distributed-web-saas-fullstack
   ref:
     digest: sha256:410f46abae2508acc00d436a004b57a55cc75761d3b96d49ae0658fa76016eb7
   layerSelector:

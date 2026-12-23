@@ -11,13 +11,13 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/playbooks
+    repository: shipyard-platform/playbooks
     job_workflow_ref:
-    - cloud-neutral-infra/playbooks/.github/workflows/web-saas-domain-cd.yaml@*
-    - cloud-neutral-infra/playbooks/.github/workflows/ai-workspace-domain-cd.yaml@*
-    - cloud-neutral-infra/playbooks/.github/workflows/agent-proxy-domain-cd.yaml@*
-    - cloud-neutral-infra/playbooks/.github/workflows/open-platform-domain-cd.yaml@*
-    - cloud-neutral-infra/playbooks/.github/workflows/domain-cd.yaml@*
+    - shipyard-platform/playbooks/.github/workflows/web-saas-domain-cd.yaml@*
+    - shipyard-platform/playbooks/.github/workflows/ai-workspace-domain-cd.yaml@*
+    - shipyard-platform/playbooks/.github/workflows/agent-proxy-domain-cd.yaml@*
+    - shipyard-platform/playbooks/.github/workflows/open-platform-domain-cd.yaml@*
+    - shipyard-platform/playbooks/.github/workflows/domain-cd.yaml@*
     ref:
     - refs/tags/v*
     - refs/heads/release/v*

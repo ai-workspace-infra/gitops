@@ -1,4 +1,4 @@
-# Weekly analyze-only static audit workflow for `cloud-neutral-infra/gitops`.
+# Weekly analyze-only static audit workflow for `shipyard-platform/gitops`.
 #
 # STRICT YAML-ONLY CONTRACT:
 # - This repository remains YAML-only for static-analysis configuration (`.kube-linter.yaml`

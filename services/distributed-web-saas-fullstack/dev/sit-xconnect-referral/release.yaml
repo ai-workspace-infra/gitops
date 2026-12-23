@@ -1,7 +1,7 @@
 # Immutable six-component Helm values overlay. Update atomically through the reviewed release writer.
 caddy:
   podAnnotations:
-    release.svc.plus/source_repository: cloud-neutral-infra/artifacts
+    release.svc.plus/source_repository: shipyard-platform/artifacts
     release.svc.plus/source_sha: 959d6c8ec8dfdf1224fe3b976ae4548d38947332
     release.svc.plus/image_digest: sha256:9895385033fea2bdb445841b45f37e6cd58b9e071a16e4c147e483abb74a0acf
     release.svc.plus/build_run_id: '30419099530'

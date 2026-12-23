@@ -5,7 +5,7 @@ metadata:
   namespace: web-saas-prod
 spec:
   interval: 10m
-  url: oci://ghcr.io/cloud-neutral-infra/distributed-web-saas-fullstack
+  url: oci://ghcr.io/shipyard-platform/distributed-web-saas-fullstack
   ref:
     digest: sha256:52264c8303dfdb8f25cab12157f34e6fa2baef5e7e3788af20d1c1b0310fda6a
   layerSelector:

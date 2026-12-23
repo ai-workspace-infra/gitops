@@ -11,11 +11,11 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
+    repository: shipyard-platform/platform-ops-toolkit
     repository_id: '1284966060'
     repository_owner_id: '292703558'
     environment: prod
-    workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/vault-server.yml@refs/heads/main
+    workflow_ref: shipyard-platform/platform-ops-toolkit/.github/workflows/vault-server.yml@refs/heads/main
     ref: refs/heads/main
   token_policies:
   - github-actions-platform-ops-toolkit-shared-vault-legacy-ssh

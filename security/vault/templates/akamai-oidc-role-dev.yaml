@@ -17,11 +17,11 @@ spec:
     - vault
     bound_claims_type: string
     bound_claims:
-      repository: cloud-neutral-infra/platform-ops-toolkit
+      repository: shipyard-platform/platform-ops-toolkit
       ref: refs/heads/main
       environment: dev
-      workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/dev-host-lifecycle.yml@refs/heads/main
-      job_workflow_ref: cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
+      workflow_ref: shipyard-platform/platform-ops-toolkit/.github/workflows/dev-host-lifecycle.yml@refs/heads/main
+      job_workflow_ref: shipyard-platform/platform-ops-toolkit/.github/workflows/iac-pipeline-multi-cloud-stages.yaml@refs/heads/main
     token_policies:
     - github-actions-platform-ops-toolkit-dev-akamai-oidc-bootstrap-__ACCOUNT__
     token_no_default_policy: true

@@ -1,6 +1,6 @@
 # 2C4G observability-agent v1.3.0 convergence for prod-k3s-v6-ulhost (live host 152.32.131.48).
 # Note: services/prod-k3s-v6/observability-prod/ is the legacy/source overlay and is intentionally untouched.
-# PR references (cloud-neutral-infra/artifacts):
+# PR references (shipyard-platform/artifacts):
 #   - otelcol-lite OCB image: PR #311 (merged @ b85630c2459ff092f94efaea6154b6a5f154e91a)
 #   - observability-agent v1.3.0 chart: PR #312 (merged @ 93a216c871da362156192008d5642a36a6cbd18f)
 # Both immutable GHCR digests are pinned below.
@@ -11,7 +11,7 @@ metadata:
   namespace: observability-prod
 spec:
   interval: 5m
-  url: oci://ghcr.io/cloud-neutral-infra/observability-agent
+  url: oci://ghcr.io/shipyard-platform/observability-agent
   ref:
     digest: sha256:019326347a6979454adb2e12c8a13d84d05e551138762ef5b9f031633423350c
   layerSelector:
@@ -186,9 +186,9 @@ spec:
       enabled: true
       fullnameOverride: observability-otel-collector
       image:
-        repository: ghcr.io/cloud-neutral-infra/otelcol-lite
+        repository: ghcr.io/shipyard-platform/otelcol-lite
         tag: "0.114.0"
-        # Pinned from cloud-neutral-infra/artifacts PR #311 publish run 50793381200.
+        # Pinned from shipyard-platform/artifacts PR #311 publish run 50793381200.
         # Rollback: otel/opentelemetry-collector-contrib:0.114.0@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197
         digest: "sha256:24103d8839fadc27aadaa86c3e0160b47a4af9ef122672553194fa269704e9b7"
       service:

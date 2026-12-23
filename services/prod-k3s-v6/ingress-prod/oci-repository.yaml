@@ -5,7 +5,7 @@ metadata:
   namespace: ingress-prod
 spec:
   interval: 10m
-  url: oci://ghcr.io/cloud-neutral-infra/distributed-web-saas-fullstack
+  url: oci://ghcr.io/shipyard-platform/distributed-web-saas-fullstack
   ref:
     digest: sha256:9ff979e214f3355947d6033d8d0d108239bbf33c0912db8365c626a233d0e0dd
   layerSelector:

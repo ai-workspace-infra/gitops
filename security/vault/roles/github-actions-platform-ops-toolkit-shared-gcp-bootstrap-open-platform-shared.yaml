@@ -11,11 +11,11 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
+    repository: shipyard-platform/platform-ops-toolkit
     environment: prod
     workflow_ref:
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@refs/heads/main
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@refs/heads/main
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/gcp-oidc-bootstrap.yml@refs/heads/main
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/iac-orchestrator.yml@refs/heads/main
     ref: refs/heads/main
   token_policies:
   - github-actions-platform-ops-toolkit-shared-gcp-bootstrap-open-platform-shared

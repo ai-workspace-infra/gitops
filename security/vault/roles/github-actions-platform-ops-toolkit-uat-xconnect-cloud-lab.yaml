@@ -11,10 +11,10 @@ spec:
   - vault
   bound_claims_type: glob
   bound_claims:
-    repository: cloud-neutral-infra/platform-ops-toolkit
+    repository: shipyard-platform/platform-ops-toolkit
     job_workflow_ref:
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/xconnect-zero-cloud.yaml@refs/heads/main
-    - cloud-neutral-infra/platform-ops-toolkit/.github/workflows/xconnect-runtime-control.yml@refs/heads/main
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/xconnect-zero-cloud.yaml@refs/heads/main
+    - shipyard-platform/platform-ops-toolkit/.github/workflows/xconnect-runtime-control.yml@refs/heads/main
     ref: refs/heads/main
     environment: uat
   token_policies:

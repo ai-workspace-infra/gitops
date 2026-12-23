@@ -5,7 +5,7 @@ metadata:
   namespace: observability-prod
 spec:
   interval: 10m
-  url: oci://ghcr.io/cloud-neutral-infra/observability-stack
+  url: oci://ghcr.io/shipyard-platform/observability-stack
   ref:
     digest: sha256:5d4dcc49fc669bb9cbc12b57ccd4bdaa99100c80f684fe158af7c8c80f690c81
   layerSelector:

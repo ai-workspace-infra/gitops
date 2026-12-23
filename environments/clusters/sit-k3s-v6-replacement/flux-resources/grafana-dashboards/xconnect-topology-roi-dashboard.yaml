@@ -204,7 +204,7 @@ data:
             "followLiveVu": false,
             "nodeHostname": "$instance",
             "totalRamMib": 939,
-            "k6WorkflowUrl": "https://github.com/cloud-neutral-infra/playbooks/actions/workflows/k6-proxy-performance.yml"
+            "k6WorkflowUrl": "https://github.com/shipyard-platform/playbooks/actions/workflows/k6-proxy-performance.yml"
           }
         }
       ]
