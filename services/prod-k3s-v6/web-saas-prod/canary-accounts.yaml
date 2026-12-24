@@ -31,10 +31,35 @@ spec:
         metadata:
           type: bash
           cmd: >-
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/healthz)" = 200 &&
             curl -fsS --max-time 3 http://web-saas-accounts-canary.web-saas-prod/api/ping | grep -q '"status":"ok"' &&
-            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/account/apple/catalog)" = 401 &&
-            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://web-saas-accounts-canary.web-saas-prod/api/account/apple/sync)" = 401 &&
-            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://web-saas-accounts-canary.web-saas-prod/api/billing/apple/notifications)" = 400
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/account/apple/catalog)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://web-saas-accounts-canary.web-saas-prod/api/account/apple/sync)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://web-saas-accounts-canary.web-saas-prod/api/billing/apple/notifications)" = 400
+      - name: accounts-auth-register-probe
+        type: pre-rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 15s
+        metadata:
+          type: bash
+          cmd: >-
+            curl -fsS --max-time 3 http://web-saas-accounts-canary.web-saas-prod/api/auth/registration-policy | grep -q '"mode"' &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://web-saas-accounts-canary.web-saas-prod/api/auth/login)" = 400 &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/auth/session)" = 401
+      - name: accounts-sync-subscription-probe
+        type: pre-rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 20s
+        metadata:
+          type: bash
+          cmd: >-
+            curl -fsS --max-time 3 http://web-saas-accounts-canary.web-saas-prod/api/billing/plans | grep -q '"plans"' &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/auth/subscriptions)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/account/usage/summary)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/account/policy)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/account/service-readiness)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/auth/sync/config)" = 401 &&
+            test "$(curl -sS --max-time 2 -o /dev/null -w '%{http_code}' http://web-saas-accounts-canary.web-saas-prod/api/auth/sync/subscription)" = 401
       - name: accounts-rollout-probe
         type: rollout
         url: http://flagger-loadtester.web-saas-prod/

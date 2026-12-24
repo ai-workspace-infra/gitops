@@ -30,7 +30,19 @@ spec:
         timeout: 15s
         metadata:
           type: bash
-          cmd: "curl -fsS --max-time 5 http://web-saas-xconnect-controller-canary.web-saas-prod/readyz >/dev/null && test $(curl -sS --max-time 4 -o /dev/null -w %{http_code} http://web-saas-xconnect-controller-canary.web-saas-prod/api/agent-server/v1/nodes) = 401"
+          cmd: >-
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-xconnect-controller-canary.web-saas-prod/healthz)" = 200 &&
+            curl -fsS --max-time 4 http://web-saas-xconnect-controller-canary.web-saas-prod/readyz | grep -q '"status":"ready"' &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-xconnect-controller-canary.web-saas-prod/api/agent-server/v1/nodes)" = 401
+      - name: xconnect-controller-sync-probe
+        type: pre-rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 15s
+        metadata:
+          type: bash
+          cmd: >-
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-xconnect-controller-canary.web-saas-prod/api/auth/sync/config)" = 401 &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-xconnect-controller-canary.web-saas-prod/api/auth/sync/subscription)" = 401
       - name: xconnect-controller-rollout-probe
         type: rollout
         url: http://flagger-loadtester.web-saas-prod/

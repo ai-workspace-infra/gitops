@@ -25,13 +25,26 @@ spec:
     maxWeight: 50
     stepWeight: 10
     webhooks:
+      - name: console-home-auth-pages-probe
+        type: pre-rollout
+        url: http://flagger-loadtester.web-saas-prod/
+        timeout: 15s
+        metadata:
+          type: bash
+          cmd: >-
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-console-canary.web-saas-prod/)" = 200 &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-console-canary.web-saas-prod/login)" = 200 &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-console-canary.web-saas-prod/register)" = 200 &&
+            test "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://web-saas-console-canary.web-saas-prod/register/complete)" = 200
       - name: console-pre-rollout-probe
         type: pre-rollout
         url: http://flagger-loadtester.web-saas-prod/
         timeout: 15s
         metadata:
           type: bash
-          cmd: "curl -fsS --max-time 5 http://web-saas-console-canary.web-saas-prod/api/ping | grep -q '\"status\":\"ok\"'"
+          cmd: >-
+            curl -fsS --max-time 3 http://web-saas-console-canary.web-saas-prod/api/ping | grep -q '"status":"ok"' &&
+            curl -fsS --max-time 3 http://web-saas-console-canary.web-saas-prod/api/auth/session | grep -q '"user":null'
       - name: console-rollout-probe
         type: rollout
         url: http://flagger-loadtester.web-saas-prod/
