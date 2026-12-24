@@ -38,7 +38,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: postgres-backup
-              image: ghcr.io/shipyard-kit/postgresql:v2026.11.19-r2@sha256:d523ce772d4e9586afbbdb79090cf5441346c477cf8f8921cf7159cd2577b3af
+              image: ghcr.io/shipyard-kit/postgresql:sha-9c77d517c930970f662f39b2cf58f260105e2dc4-pg18@sha256:9d0d0501c63b221f6da5cbb1f67c3a4b69e4cf027a54888796229e30ba67345e
               imagePullPolicy: IfNotPresent
               resources:
                 requests:

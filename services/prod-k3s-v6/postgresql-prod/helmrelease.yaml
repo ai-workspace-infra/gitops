@@ -35,6 +35,25 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
                 value: 5
+              - op: replace
+                path: /spec/replicas
+                value: 0
+          - target:
+              version: v1
+              kind: Service
+              name: postgresql-postgresql
+            patch: |-
+              - op: replace
+                path: /spec/selector/app.kubernetes.io~1instance
+                value: postgresql-pg18
+          - target:
+              version: v1
+              kind: Service
+              name: postgresql-postgresql-headless
+            patch: |-
+              - op: replace
+                path: /spec/selector/app.kubernetes.io~1instance
+                value: postgresql-pg18
   values:
     console:
       enabled: false
