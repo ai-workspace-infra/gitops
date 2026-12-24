@@ -69,7 +69,7 @@ metadata:
     app.kubernetes.io/part-of: distributed-web-saas-fullstack
 spec:
   serviceName: postgresql-pg18-headless
-  replicas: 0
+  replicas: 1
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: Retain
     whenScaled: Retain
