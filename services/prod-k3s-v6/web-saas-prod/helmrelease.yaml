@@ -256,7 +256,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/shipyard-kit/accounts:sha-f56d66af80b76b048ca942732b0d4bbe5b333350@sha256:53c35043dc2539ae486e49bbb00cca71d9b561bfdffbb40fea270a177b96c102
+          IMAGE: ghcr.io/shipyard-kit/accounts:sha-3311b2197cd5a25f8265d5541136009e35a3a879@sha256:7531eb939e49f2e6838ac2fe21e9809579978f0af10f007ac75331fcf5fee588
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -280,7 +280,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/shipyard-kit/accounts:sha-f56d66af80b76b048ca942732b0d4bbe5b333350@sha256:53c35043dc2539ae486e49bbb00cca71d9b561bfdffbb40fea270a177b96c102
+        image: ghcr.io/shipyard-kit/accounts:sha-3311b2197cd5a25f8265d5541136009e35a3a879@sha256:7531eb939e49f2e6838ac2fe21e9809579978f0af10f007ac75331fcf5fee588
         probes:
           startupProbe:
             httpGet:
