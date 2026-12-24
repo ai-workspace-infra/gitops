@@ -14,18 +14,14 @@ spec:
     deployment_mode: embedded
   entrypoint:
     component: caddy-ingress
-    domain: ai.svc.plus
-    alias_domains:
-      - ai.sit.onwalk.net
+    domain: ai.sit.onwalk.net
     tls: automatic
     tls_secret: shared-observability-tls
     public_port: 443
   desktop:
     enabled: true
     port: 8090
-    domain: desktop.svc.plus
-    alias_domains:
-      - desktop.sit.onwalk.net
+    domain: desktop.sit.onwalk.net
     tls: automatic
     tls_secret: shared-observability-tls
   gateway:
