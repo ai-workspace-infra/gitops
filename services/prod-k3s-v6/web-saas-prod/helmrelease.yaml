@@ -121,7 +121,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "f3ba5289-xconnect-panel-polish"
+                      delivery.svc.plus/rollout-revision: "ce436c81-seo-robots-sitemap"
                   spec:
                     containers:
                       - name: console
@@ -157,7 +157,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/shipyard-kit/console:sha-f3ba5289b145a617d1d8e18f246ce5173dd96b9d@sha256:3c0f47576af52b7bd73f0db7f6b11661bcbc58d0b1e0e51e594aed608da096f5
+                            value: ghcr.io/shipyard-kit/console:sha-ce436c81e3b1a9f0977c84b4b9f652a5d64cec91@sha256:06b18378291f9b072b73f1813ad456cf3845ad9be42fdd31a8223c90c9450719
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -228,7 +228,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/shipyard-kit/console:sha-f3ba5289b145a617d1d8e18f246ce5173dd96b9d@sha256:3c0f47576af52b7bd73f0db7f6b11661bcbc58d0b1e0e51e594aed608da096f5
+        image: ghcr.io/shipyard-kit/console:sha-ce436c81e3b1a9f0977c84b4b9f652a5d64cec91@sha256:06b18378291f9b072b73f1813ad456cf3845ad9be42fdd31a8223c90c9450719
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}

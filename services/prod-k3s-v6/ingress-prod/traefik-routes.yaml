@@ -31,6 +31,14 @@ spec:
         - kind: TraefikService
           name: web-saas-xconnect-controller
           namespace: web-saas-prod
+    # Accounts /robots.txt (closed to crawlers + explicit Anthropic AI bot block)
+    - match: (Host(`accounts-selfhost-prod-v6.svc.plus`) || Host(`accounts.svc.plus`)) && Path(`/robots.txt`)
+      kind: Rule
+      priority: 250
+      services:
+        - name: fluxgate
+          namespace: ingress-prod
+          port: 8080
     # Accounts (Auth / Sessions / API)
     - match: Host(`accounts-selfhost-prod-v6.svc.plus`) || Host(`accounts.svc.plus`)
       kind: Rule

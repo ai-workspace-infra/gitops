@@ -55,10 +55,27 @@ spec:
             metrics 0.0.0.0:9102
         }
 
-        accounts.svc.plus {
+        accounts.svc.plus, accounts-selfhost-prod-v6.svc.plus {
             @health path /healthz
             handle @health {
                 respond "ok" 200
+            }
+
+            @robots path /robots.txt
+            handle @robots {
+                header Content-Type "text/plain; charset=utf-8"
+                header X-Robots-Tag "noindex, nofollow"
+                header Cache-Control "public, max-age=3600"
+                respond <<ROBOTS 200
+        User-agent: ClaudeBot
+        User-agent: Claude-SearchBot
+        User-agent: Claude-User
+        User-agent: Claude-Agent
+        Disallow: /*
+
+        User-agent: *
+        Disallow: /
+        ROBOTS
             }
 
             # 1) Anti-deadlock SSE and stateful agent status/heartbeat ingest stay pinned to in-cluster Go origin
