@@ -1,4 +1,16 @@
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: accounts-robots-headers
+  namespace: ingress-prod
+spec:
+  headers:
+    customResponseHeaders:
+      Content-Type: "text/plain; charset=utf-8"
+      X-Robots-Tag: "noindex, nofollow"
+      Cache-Control: "public, max-age=3600"
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: prod-platform-routes
@@ -35,6 +47,9 @@ spec:
     - match: (Host(`accounts-selfhost-prod-v6.svc.plus`) || Host(`accounts.svc.plus`)) && Path(`/robots.txt`)
       kind: Rule
       priority: 250
+      middlewares:
+        - name: accounts-robots-headers
+          namespace: ingress-prod
       services:
         - name: fluxgate
           namespace: ingress-prod
