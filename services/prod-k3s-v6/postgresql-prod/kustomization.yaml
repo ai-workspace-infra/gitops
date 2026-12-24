@@ -8,3 +8,4 @@ resources:
 - vault-secrets.yaml
 - business-networkpolicy.yaml
 - backup-cronjob.yaml
+- postgresql-pg18.yaml
