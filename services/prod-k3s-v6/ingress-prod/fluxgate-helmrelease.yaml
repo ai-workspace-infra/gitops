@@ -21,7 +21,7 @@ spec:
     replicaCount: 1
     image:
       repository: ghcr.io/shipyard-platform/fluxgate
-      tag: "sha-9d07785@sha256:49702c492d80bd0c52391a9750b6643a2e03da085b6c9b765aa4bbcd0a849028"
+      tag: "sha-220de1e@sha256:c381c35c27efe233a8b120147dce6dfea384a1c6e5217bf9d7c21921f45b615f"
       pullPolicy: IfNotPresent
     resources:
       requests:
@@ -180,8 +180,10 @@ spec:
         }
 
         console.svc.plus {
-            # Static-only content split: /docs*, /blogs*, /blog*, /ebooks* -> CF Worker (weight 100) + CF Pages direct fallback (weight 0).
-            # Zero Go origin dependency (web-saas-content retired).
+            # Static-only content split (3-tier ordered fallback):
+            # Tier 1: CF Worker Free (weight 100, daily_budget 85000 / 100k free tier)
+            # Tier 2: CF Pages direct Free (weight 0, role fallback, unlimited static requests)
+            # Tier 3: in-cluster VPS Nginx cold standby fallback (weight 0, role fallback, replicas: 0)
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {
@@ -194,10 +196,10 @@ spec:
                         header_up X-Forwarded-By fluxgate-hybrid
                         header_up X-Forwarded-Host console.svc.plus
                         header_up X-Forwarded-Proto https
-                        connect_timeout 1500ms
-                        read_timeout 5000ms
+                        connect_timeout 1200ms
+                        read_timeout 3000ms
                         daily_budget 85000
-                        fallback_on_status 429 501 502 503 504 522 524
+                        fallback_on_status 429 500 501 502 503 504 522 524
                     }
 
                     upstream cf_pages_direct https://xworktech-content-pages.pages.dev {
@@ -207,8 +209,19 @@ spec:
                         header_up X-Forwarded-By fluxgate-pages-fallback
                         header_up X-Forwarded-Host console.svc.plus
                         header_up X-Forwarded-Proto https
-                        connect_timeout 1500ms
-                        read_timeout 5000ms
+                        connect_timeout 1200ms
+                        read_timeout 3000ms
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                    }
+
+                    upstream vps_content_static http://content-static.web-saas-prod.svc.cluster.local:80 {
+                        weight 0
+                        role fallback
+                        header_up X-Forwarded-By fluxgate-vps-fallback
+                        header_up X-Forwarded-Host console.svc.plus
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 300ms
+                        read_timeout 3000ms
                     }
                 }
             }
@@ -246,8 +259,10 @@ spec:
         }
 
         xworktech.com {
-            # Primary public entry: /docs*, /blogs*, /blog*, /ebooks* -> CF Worker (weight 100) + CF Pages direct fallback (weight 0).
-            # Zero Go origin dependency (web-saas-content retired).
+            # Primary public entry (3-tier ordered fallback):
+            # Tier 1: CF Worker Free (weight 100, daily_budget 85000 / 100k free tier)
+            # Tier 2: CF Pages direct Free (weight 0, role fallback, unlimited static requests)
+            # Tier 3: in-cluster VPS Nginx cold standby fallback (weight 0, role fallback, replicas: 0)
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {
@@ -260,10 +275,10 @@ spec:
                         header_up X-Forwarded-By fluxgate-hybrid
                         header_up X-Forwarded-Host xworktech.com
                         header_up X-Forwarded-Proto https
-                        connect_timeout 1500ms
-                        read_timeout 5000ms
+                        connect_timeout 1200ms
+                        read_timeout 3000ms
                         daily_budget 85000
-                        fallback_on_status 429 501 502 503 504 522 524
+                        fallback_on_status 429 500 501 502 503 504 522 524
                     }
 
                     upstream cf_pages_direct https://xworktech-content-pages.pages.dev {
@@ -273,8 +288,19 @@ spec:
                         header_up X-Forwarded-By fluxgate-pages-fallback
                         header_up X-Forwarded-Host xworktech.com
                         header_up X-Forwarded-Proto https
-                        connect_timeout 1500ms
-                        read_timeout 5000ms
+                        connect_timeout 1200ms
+                        read_timeout 3000ms
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                    }
+
+                    upstream vps_content_static http://content-static.web-saas-prod.svc.cluster.local:80 {
+                        weight 0
+                        role fallback
+                        header_up X-Forwarded-By fluxgate-vps-fallback
+                        header_up X-Forwarded-Host xworktech.com
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 300ms
+                        read_timeout 3000ms
                     }
                 }
             }

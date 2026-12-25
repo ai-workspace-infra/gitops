@@ -1,0 +1,97 @@
+# Ultra-light static Nginx COLD STANDBY fallback for /docs*, /blogs*, /blog*, and /ebooks*
+# Primary traffic runs on Cloudflare Free tier (Tier 1 CF Worker -> Tier 2 CF Pages direct).
+# Kept at replicas: 0 (0 MiB steady-state RAM on prod-k3s-v6); scale to 1 for VPS cold-backup failover (~6–12 MiB RSS).
+# Image digest pinned from content-service main publish-static-image run 51725947432.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: content-static
+  namespace: web-saas-prod
+  labels:
+    app.kubernetes.io/name: content-static
+    app.kubernetes.io/part-of: web-saas-prod
+    app.kubernetes.io/component: static-fallback
+    shipyard.io/standby-mode: cold
+spec:
+  replicas: 0
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: content-static
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: content-static
+        app.kubernetes.io/part-of: web-saas-prod
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: ghcr.io/shipyard-kit/content-static:sha-df596c8ea6f42a1c5bbda90bcc1f71568d998d69@sha256:95ba1f32262d42cdcf9c8e4178fc208ea64acf69df2ebf087de1d73ed187ff98
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 8Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: content-static
+  namespace: web-saas-prod
+  labels:
+    app.kubernetes.io/name: content-static
+    app.kubernetes.io/part-of: web-saas-prod
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: content-static
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

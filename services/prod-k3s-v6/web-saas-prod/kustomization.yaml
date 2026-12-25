@@ -18,6 +18,7 @@ resources:
 - canary-billing.yaml
 - canary-console.yaml
 - noncore-standby-workloads.yaml
+- content-static.yaml
 - cloudflared-pg-tunnel.yaml
 - jp05-eso.yaml
 - canary-controller.yaml

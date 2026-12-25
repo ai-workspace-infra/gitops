@@ -1,11 +1,30 @@
 # Static-only content routing for /docs*, /blogs*, /blog*, and /ebooks* across
 # xworktech.com (primary entry) and console.svc.plus:
-# - xworktech.com routes directly to Fluxgate (CF Worker content-service-edge weight 100 ->
-#   direct CF Pages xworktech-content-pages fallback weight 0).
+# - xworktech.com routes to Fluxgate (Tier 1 CF Worker weight 100, daily_budget 85000 -> Tier 2 direct
+#   CF Pages fallback weight 0 (unlimited Free requests) -> Tier 3 in-cluster VPS content-static cold backup weight 0, replicas 0).
+# - If Fluxgate itself is unreachable or returns 502-504, Traefik fails over directly
+#   to content-static.web-saas-prod:80 (ClusterIP Service forbids spec.failover.service.healthCheck).
 # - console.svc.plus permanently redirects /docs*, /blogs*, /blog*, /ebooks* to xworktech.com
 #   (keeping flat canonical paths under the primary domain).
-# - Legacy Go web-saas-content workload and failover TraefikService are retired.
 # - Crawlers are allowed (never 403) and rate/concurrency-limited at priority 280.
+---
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: fluxgate-content-failover
+  namespace: ingress-prod
+spec:
+  failover:
+    service:
+      name: fluxgate
+      port: 8080
+    fallback:
+      name: content-static
+      namespace: web-saas-prod
+      port: 80
+    errors:
+      status:
+        - "502-504"
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -39,16 +58,16 @@ spec:
         - name: crawler-rate-limit
           namespace: ingress-prod
       services:
-        - name: fluxgate
-          port: 8080
+        - name: fluxgate-content-failover
+          kind: TraefikService
     - match: >-
         Host(`xworktech.com`) &&
         (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`) || Path(`/blog`) || PathPrefix(`/blog/`) || Path(`/ebooks`) || PathPrefix(`/ebooks/`))
       kind: Rule
       priority: 260
       services:
-        - name: fluxgate
-          port: 8080
+        - name: fluxgate-content-failover
+          kind: TraefikService
   tls:
     secretName: brand-console-tls
 ---
@@ -70,7 +89,7 @@ spec:
         - name: console-content-to-xworktech
           namespace: ingress-prod
       services:
-        - name: fluxgate
-          port: 8080
+        - name: fluxgate-content-failover
+          kind: TraefikService
   tls:
     secretName: console-tls
