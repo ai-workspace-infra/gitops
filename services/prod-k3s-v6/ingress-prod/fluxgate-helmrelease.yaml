@@ -226,9 +226,10 @@ spec:
                 }
             }
 
-            # Phase 1 static offload: static marketing pages -> CF Pages (weight 100) + local web-saas-console Pod fallback (weight 0).
-            # /panel*, /login*, /api/*, /healthz, /_next/static/* stay direct on Traefik -> web-saas-console Pod.
-            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /robots.txt /favicon.ico
+            # Phase 1 static offload: console.svc.plus /favicon.ico -> CF Pages (weight 100, unlimited Free) + local web-saas-console Pod fallback (weight 0).
+            # / (307 -> /panel), /panel*, /login*, /register*, /api/*, /robots.txt, /sitemap.xml, /llms.txt, /auth.md, /.well-known/*, /healthz, /_next/static/*
+            # stay strictly pinned on VPS via Traefik -> web-saas-console Pod.
+            @console_pages_static path /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
                     mode weighted_failover
@@ -240,8 +241,7 @@ spec:
                         header_up X-Forwarded-By fluxgate-hybrid
                         connect_timeout 1500ms
                         read_timeout 5000ms
-                        daily_budget 85000
-                        fallback_on_status 404 429 501 502 503 504 522 524
+                        fallback_on_status 404 429 500 501 502 503 504 522 524
                     }
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -305,8 +305,11 @@ spec:
                 }
             }
 
-            # Primary public entry static offload: marketing pages -> CF Pages (weight 100) + local web-saas-console Pod fallback (weight 0).
-            @console_pages_static path / /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /support /support/ /robots.txt /favicon.ico
+            # Wave 1 static offload: exact 25 pure-static routes exported by shipyard-kit/portal static-dashboard + /favicon.ico
+            # -> CF Pages (weight 100, unlimited Free static requests) + hot VPS web-saas-console Pod fallback (weight 0).
+            # Accept: text/markdown, /.well-known/*, /robots.txt, /sitemap.xml, /llms.txt, /auth.md, /download*, /_next/static/*,
+            # and all /login*, /register*, /panel*, /dashboard*, /referrals*, /api/* stay strictly routed to VPS web-saas-console.
+            @console_pages_static path / /en /en/ /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /services /services/ /support /support/ /support/discussions /support/discussions/ /xworkmate-suite /xworkmate-suite/ /referral /referral/ /products /products/ /products/xconnect /products/xconnect/ /products/xconnect/referral /products/xconnect/referral/ /products/xconnect-zero /products/xconnect-zero/ /products/xworkmate /products/xworkmate/ /products/open-platform /products/open-platform/ /products/ai-workspace /products/ai-workspace/ /products/cloud-hub /products/cloud-hub/ /xconnect /xconnect/ /xscopehub /xscopehub/ /xcloudflow /xcloudflow/ /global-mesh /global-mesh/ /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
                     mode weighted_failover
@@ -318,8 +321,7 @@ spec:
                         header_up X-Forwarded-By fluxgate-hybrid
                         connect_timeout 1500ms
                         read_timeout 5000ms
-                        daily_budget 85000
-                        fallback_on_status 404 429 501 502 503 504 522 524
+                        fallback_on_status 404 429 500 501 502 503 504 522 524
                     }
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -337,7 +339,7 @@ spec:
         }
 
         xconnect.svc.plus {
-            @product_home path /products/xconnect
+            @product_home path /products/xconnect /products/xconnect/
             handle @product_home {
                 hybrid_proxy {
                     mode weighted_failover
@@ -346,6 +348,7 @@ spec:
                     upstream xconnect_pages https://xconnect-product-pages.pages.dev {
                         weight 100
                         rewrite_host xconnect-product-pages.pages.dev
+                        header_up X-Forwarded-By fluxgate-hybrid
                         connect_timeout 1500ms
                         read_timeout 3000ms
                         fallback_on_status 301 302 307 308 403 404 429 500 501 502 503 504 522 524
@@ -358,6 +361,10 @@ spec:
                         read_timeout 10000ms
                     }
                 }
+            }
+
+            handle {
+                reverse_proxy http://web-saas-console.web-saas-prod.svc.cluster.local:80
             }
         }
 

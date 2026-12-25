@@ -1,7 +1,11 @@
-# Global crawler rate-limiting and concurrency caps for xworktech.com and console.svc.plus.
+# Global crawler rate-limiting and concurrency caps for remaining VPS routes on xworktech.com and console.svc.plus.
+# Priority hierarchy (matching prod-xworktech-content-hybrid and prod-xworktech-static-hybrid):
+#   280: FluxGate edge offload routes for crawlers (crawler-in-flight + crawler-rate-limit -> CF Pages/Worker)
+#   270: Remaining VPS routes for crawlers (this file -> web-saas-console)
+#   260: FluxGate edge offload routes for general traffic
 # Crawlers are explicitly allowed (200 OK within quota, never 403), and throttled with
 # 429 Too Many Requests when bursting beyond rate or concurrent connection limits.
-# Health probes (/livez, /healthz, /api/ping, Blackbox Exporter, kube-probe, Prometheus) are excluded.
+# Health probes and discovery documents (/sitemap.xml, /robots.txt, /llms.txt, /auth.md, /livez, /healthz, /api/ping) are excluded.
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -37,7 +41,7 @@ spec:
     - websecure
   routes:
     - match: >-
-        Host(`xworktech.com`) && HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`) && !Path(`/sitemap.xml`) && !Path(`/robots.txt`) && !Path(`/llms.txt`) && !PathPrefix(`/livez`) && !PathPrefix(`/healthz`) && !PathPrefix(`/api/ping`) && !HeaderRegexp(`User-Agent`, `(?i)(Blackbox Exporter|kube-probe|Prometheus)`)
+        Host(`xworktech.com`) && HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`) && !Path(`/sitemap.xml`) && !Path(`/robots.txt`) && !Path(`/llms.txt`) && !Path(`/auth.md`) && !PathPrefix(`/livez`) && !PathPrefix(`/healthz`) && !PathPrefix(`/api/ping`) && !HeaderRegexp(`User-Agent`, `(?i)(Blackbox Exporter|kube-probe|Prometheus)`)
       kind: Rule
       priority: 270
       middlewares:
