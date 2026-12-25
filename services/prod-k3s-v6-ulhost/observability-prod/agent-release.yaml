@@ -416,13 +416,12 @@ spec:
               max_interval: 30s
               max_elapsed_time: 0s
           otlphttp/guance:
-            traces_endpoint: "${env:GUANCE_OTLP_ENDPOINT}"
+            # DataWay standard token returns HTTP 403 kodo.tokenScopeMismatch with X-Token/To-Headless headers;
+            # verified HTTP 200 with ?token=<token> query parameter on cn6-openway.guance.com/v1/write/tracing.
+            traces_endpoint: "${env:GUANCE_OTLP_ENDPOINT}?token=${env:GUANCE_OTLP_TOKEN}"
             encoding: proto
             compression: gzip
             timeout: 15s
-            headers:
-              X-Token: "${env:GUANCE_OTLP_TOKEN}"
-              To-Headless: "true"
             sending_queue:
               enabled: true
               num_consumers: 1
