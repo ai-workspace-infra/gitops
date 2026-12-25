@@ -19,8 +19,8 @@ spec:
         name: xconnect.svc.plus
         type: A
         content: 152.32.131.48
-        proxied: false # staged canary: switch after xworktech.com observation window
-        ttl: 1
+        proxied: true # switched after xworktech.com 15m canary passed
+        ttl: 1 # auto when proxied
       - name: console.svc.plus
         type: A
         content: 152.32.131.48
