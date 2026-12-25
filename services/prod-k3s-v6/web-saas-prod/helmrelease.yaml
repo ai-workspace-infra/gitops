@@ -133,6 +133,51 @@ spec:
                               configMapKeyRef:
                                 name: web-saas-download-channels
                                 key: download-channels.json
+                          - name: ANALYTICS_DISABLED
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_DISABLED
+                          - name: ANALYTICS_BRAND_GOOGLE_ID
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_BRAND_GOOGLE_ID
+                          - name: ANALYTICS_BRAND_GTM_ID
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_BRAND_GTM_ID
+                          - name: ANALYTICS_BRAND_CLOUDFLARE_SITE_TAG
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_BRAND_CLOUDFLARE_SITE_TAG
+                          - name: ANALYTICS_GOOGLE_ID
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_GOOGLE_ID
+                          - name: ANALYTICS_GTM_ID
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_GTM_ID
+                          - name: ANALYTICS_XCONNECT_CLOUDFLARE_SITE_TAG
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_XCONNECT_CLOUDFLARE_SITE_TAG
+                          - name: ANALYTICS_XWORKMATE_CLOUDFLARE_SITE_TAG
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_XWORKMATE_CLOUDFLARE_SITE_TAG
+                          - name: ANALYTICS_SVC_PLUS_CLOUDFLARE_SITE_TAG
+                            valueFrom:
+                              configMapKeyRef:
+                                name: web-saas-analytics-config
+                                key: ANALYTICS_SVC_PLUS_CLOUDFLARE_SITE_TAG
                           - name: RUNTIME_ENV
                             value: prod
                           - name: RUNTIME_AUTH_URL
