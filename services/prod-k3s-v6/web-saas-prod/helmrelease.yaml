@@ -306,6 +306,8 @@ spec:
           DB_PORT: '5432'
           POSTGRES_USER: postgres
           DB_NAME: account
+          DB_MAX_OPEN_CONNS: "8"
+          DB_MAX_IDLE_CONNS: "2"
           XWORKMATE_SHARED_TENANT_DOMAIN: svc.plus
           SUBSCRIPTION_GRACE_PERIOD: "72h"
           ACCOUNTS_ENABLE_LEGACY_AGENT_SERVER_ROUTES: "false"
@@ -363,6 +365,8 @@ spec:
           DB_PORT: '5432'
           POSTGRES_USER: postgres
           DB_NAME: account
+          DB_MAX_OPEN_CONNS: "4"
+          DB_MAX_IDLE_CONNS: "1"
           BILLING_INGEST_MODE: push
           CORE_V1_POSTGRES_ENABLED: "true"
           DEFAULT_REGION: jp

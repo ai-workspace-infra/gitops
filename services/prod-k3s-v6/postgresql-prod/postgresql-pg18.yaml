@@ -94,11 +94,13 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - -c
-            - effective_cache_size=1280MB
+            - effective_cache_size=768MB
             - -c
             - idle_in_transaction_session_timeout=30s
             - -c
             - idle_session_timeout=10min
+            - -c
+            - io_workers=1
             - -c
             - lock_timeout=5s
             - -c
@@ -106,7 +108,7 @@ spec:
             - -c
             - maintenance_work_mem=64MB
             - -c
-            - max_connections=60
+            - max_connections=40
             - -c
             - pg_stat_statements.max=2000
             - -c
@@ -114,11 +116,13 @@ spec:
             - -c
             - random_page_cost=1.1
             - -c
-            - shared_buffers=256MB
+            - shared_buffers=128MB
             - -c
             - shared_preload_libraries=pg_stat_statements
             - -c
             - statement_timeout=30s
+            - -c
+            - wal_buffers=4MB
             - -c
             - work_mem=4MB
           env:
@@ -172,10 +176,10 @@ spec:
           resources:
             requests:
               cpu: 200m
-              memory: 512Mi
+              memory: 320Mi
             limits:
               cpu: 300m
-              memory: 768Mi
+              memory: 512Mi
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
