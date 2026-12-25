@@ -301,7 +301,7 @@ spec:
       workload:
         replicas: 0
         env:
-          IMAGE: ghcr.io/shipyard-kit/accounts:sha-28ba0b001c529c1caa4992ca43333f787087ba9c@sha256:1a2f766780dd36bfd5c30e6169c28d3ccfee14d5275f4660c09473c746f3fbe9
+          IMAGE: ghcr.io/shipyard-kit/accounts:sha-6477cc73b34e044e2420e61d8bedc6bc5e16d5d4@sha256:fc3337b5274125e725b1c2e9bde41c57e408c54d45c59bcef9d52ab13024726e
           DB_HOST: postgresql-postgresql.postgresql-prod.svc.cluster.local
           DB_PORT: '5432'
           POSTGRES_USER: postgres
@@ -327,7 +327,7 @@ spec:
         - accounts-db-runtime
         - accounts-bootstrap
         - accounts-stripe
-        image: ghcr.io/shipyard-kit/accounts:sha-28ba0b001c529c1caa4992ca43333f787087ba9c@sha256:1a2f766780dd36bfd5c30e6169c28d3ccfee14d5275f4660c09473c746f3fbe9
+        image: ghcr.io/shipyard-kit/accounts:sha-6477cc73b34e044e2420e61d8bedc6bc5e16d5d4@sha256:fc3337b5274125e725b1c2e9bde41c57e408c54d45c59bcef9d52ab13024726e
         probes:
           startupProbe:
             httpGet:
@@ -371,13 +371,13 @@ spec:
           CORE_V1_POSTGRES_ENABLED: "true"
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
-          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-07b258fbb2d194f8ac0b84138374ad095a47dec3@sha256:4fd2eeec765bf4d023e1bd78496a7f2fc293cfaa6f1b25c77e68a583320568eb
+          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-22d23933591880f6e824a9dd6fa4f8c906e30093@sha256:9c79ca1c45ee0633ea5768d54d5b1870b95227631ceee9819958776ccf955c97
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/shipyard-kit/billing-service:sha-07b258fbb2d194f8ac0b84138374ad095a47dec3@sha256:4fd2eeec765bf4d023e1bd78496a7f2fc293cfaa6f1b25c77e68a583320568eb
+        image: ghcr.io/shipyard-kit/billing-service:sha-22d23933591880f6e824a9dd6fa4f8c906e30093@sha256:9c79ca1c45ee0633ea5768d54d5b1870b95227631ceee9819958776ccf955c97
         probes:
           startupProbe:
             httpGet:
@@ -411,7 +411,7 @@ spec:
       vpa:
         enabled: false
       workload:
-        image: ghcr.io/shipyard-products/xconnect-controller:sha-a14093bce777bdb36416af9edc718fa482a6274d@sha256:8bb5ab0a2e45ec5e28801a75318340ba5908a9dcfe79b9db822826d55e26d075
+        image: ghcr.io/shipyard-products/xconnect-controller:sha-f762450a73caf6197e001a8c20e827e8a390a4ef@sha256:b1bbd50d500ad0887bce8ec307a747c8ad9387e169c8408f3474d268586a3bf9
         port: 8080
         replicas: 0
         volumes:
