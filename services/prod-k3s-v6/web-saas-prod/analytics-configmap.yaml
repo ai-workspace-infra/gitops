@@ -17,9 +17,9 @@ data:
   ANALYTICS_BRAND_GOOGLE_ID: "G-8VDD1HV3XP"
   ANALYTICS_BRAND_GTM_ID: "GTM-MZRZN4V9"
   ANALYTICS_BRAND_CLOUDFLARE_SITE_TAG: "cfd8cbf91d9a43dfb4ff560dbda82a4d"
-  # Non-brand hosts (www.svc.plus, xconnect.svc.plus, xworkmate.svc.plus).
-  # Set ANALYTICS_GOOGLE_ID / ANALYTICS_GTM_ID when ready to report into GA4.
-  ANALYTICS_GOOGLE_ID: ""
+  # Non-brand hosts (www.svc.plus, xconnect.svc.plus, xworkmate.svc.plus)
+  # share the same GA4 property as xworktech.com / xworkmate.com.
+  ANALYTICS_GOOGLE_ID: "G-8VDD1HV3XP"
   ANALYTICS_GTM_ID: ""
   ANALYTICS_XCONNECT_CLOUDFLARE_SITE_TAG: "ce782c0fdbc848e4aa73b346b20ae8b7"
   ANALYTICS_XWORKMATE_CLOUDFLARE_SITE_TAG: "74887e4c941547f4a8791f0d8a38ef0f"
