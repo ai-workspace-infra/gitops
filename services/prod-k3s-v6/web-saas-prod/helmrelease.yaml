@@ -364,6 +364,7 @@ spec:
           POSTGRES_USER: postgres
           DB_NAME: account
           BILLING_INGEST_MODE: push
+          CORE_V1_POSTGRES_ENABLED: "true"
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
           IMAGE: ghcr.io/shipyard-kit/billing-service:sha-a3870b1b72fc836aa1e244315ba6486ef14324b8@sha256:d668b989436d807a82e1e09ff80dc33bcd8be22a42a635e43b8e9b7cd6969fcd
