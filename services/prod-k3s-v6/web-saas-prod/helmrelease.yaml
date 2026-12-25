@@ -202,7 +202,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/shipyard-kit/console:sha-dfe8bdcf5a1941a3be536e3a7964f9df9fd60203@sha256:865c76f08c4a6fca1e16ac8c8f7b28420486e85416ce8345b7288c3a65d99535
+                            value: ghcr.io/shipyard-kit/console:sha-88393e321cb5861c708da8797ad7a9c927093e32@sha256:e97a41aa26e5fe442bdddbca898d86a5b6164ff989fa41fdcc8ca61f9b36402c
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -273,7 +273,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/shipyard-kit/console:sha-dfe8bdcf5a1941a3be536e3a7964f9df9fd60203@sha256:865c76f08c4a6fca1e16ac8c8f7b28420486e85416ce8345b7288c3a65d99535
+        image: ghcr.io/shipyard-kit/console:sha-88393e321cb5861c708da8797ad7a9c927093e32@sha256:e97a41aa26e5fe442bdddbca898d86a5b6164ff989fa41fdcc8ca61f9b36402c
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
