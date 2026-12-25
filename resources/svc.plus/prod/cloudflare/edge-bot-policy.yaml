@@ -35,10 +35,14 @@ spec:
     always_use_https: "on"
     min_tls_version: "1.0"
   bot_management:
-    # Baseline prior to xconnect.svc.plus orange-cloud rollout.
+    # Live state after enabling CF AI Labyrinth on svc.plus (2026-12-26).
+    enable_js: false
     fight_mode: false
     ai_bots_protection: disabled
+    content_bots_protection: disabled
+    crawler_protection: enabled # Cloudflare AI Labyrinth link maze
     ai_training: disallow
     ai_search: disabled
+    ai_user: only_on_ad_pages
     is_robots_txt_managed: false
     bot_preference_sync_enabled: false
