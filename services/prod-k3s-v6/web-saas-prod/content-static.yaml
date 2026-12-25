@@ -1,0 +1,96 @@
+# Ultra-light static Nginx fallback for /docs*, /blogs*, /blog*, and /ebooks*
+# Target RSS: ~6–12 MiB (requests: 16Mi, limits: 32Mi).
+# Image digest MUST be pinned from content-service publish-static-image CI run before merging.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: content-static
+  namespace: web-saas-prod
+  labels:
+    app.kubernetes.io/name: content-static
+    app.kubernetes.io/part-of: web-saas-prod
+    app.kubernetes.io/component: static-fallback
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: content-static
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: content-static
+        app.kubernetes.io/part-of: web-saas-prod
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          # TODO(release): pin exact @sha256:... digest from content-service main publish-static-image run before merging
+          image: ghcr.io/shipyard-kit/content-static:sha-PENDING_PHASE3_MERGE
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 8Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: content-static
+  namespace: web-saas-prod
+  labels:
+    app.kubernetes.io/name: content-static
+    app.kubernetes.io/part-of: web-saas-prod
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: content-static
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
