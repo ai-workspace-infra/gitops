@@ -371,13 +371,13 @@ spec:
           CORE_V1_POSTGRES_ENABLED: "true"
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
-          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-a3870b1b72fc836aa1e244315ba6486ef14324b8@sha256:d668b989436d807a82e1e09ff80dc33bcd8be22a42a635e43b8e9b7cd6969fcd
+          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-07b258fbb2d194f8ac0b84138374ad095a47dec3@sha256:4fd2eeec765bf4d023e1bd78496a7f2fc293cfaa6f1b25c77e68a583320568eb
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/shipyard-kit/billing-service:sha-a3870b1b72fc836aa1e244315ba6486ef14324b8@sha256:d668b989436d807a82e1e09ff80dc33bcd8be22a42a635e43b8e9b7cd6969fcd
+        image: ghcr.io/shipyard-kit/billing-service:sha-07b258fbb2d194f8ac0b84138374ad095a47dec3@sha256:4fd2eeec765bf4d023e1bd78496a7f2fc293cfaa6f1b25c77e68a583320568eb
         probes:
           startupProbe:
             httpGet:
