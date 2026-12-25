@@ -186,11 +186,12 @@ spec:
       enabled: true
       fullnameOverride: observability-otel-collector
       image:
-        repository: ghcr.io/shipyard-platform/otelcol-lite
+        # Switched from otelcol-lite:0.114.0 because filterprocessor is not compiled into
+        # otelcol-lite:0.114.0 (shipyard-platform/artifacts oci/otelcol-lite/builder-config.yaml).
+        # Using the documented contrib rollback image until filterprocessor v0.114.0 is added to otelcol-lite.
+        repository: otel/opentelemetry-collector-contrib
         tag: "0.114.0"
-        # Pinned from shipyard-platform/artifacts PR #311 publish run 50793381200.
-        # Rollback: otel/opentelemetry-collector-contrib:0.114.0@sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197
-        digest: "sha256:24103d8839fadc27aadaa86c3e0160b47a4af9ef122672553194fa269704e9b7"
+        digest: "sha256:37fa87091cfaaec7234a27e4e395a40c31c2bfaea97a349a4afef6d9e9681197"
       service:
         name: observability-otel-collector
         type: ClusterIP
@@ -286,15 +287,198 @@ spec:
                 labels:
                   service: postgresql
                   instance: prod-postgresql-0
+      # Dual-write configOverride keeps obs-ingest unchanged and adds Guance Cloud APM
+      # Headless OTLP HTTP export (traces_endpoint avoids appending /v1/traces) with
+      # probe span filtering (/healthz, /readyz, /api/ping, /livez).
+      configOverride: |
+        extensions:
+          health_check:
+            endpoint: 0.0.0.0:13133
+          basicauth/obs_ingest:
+            client_auth:
+              username: "${env:OBS_INGEST_USERNAME}"
+              password: "${env:OBS_INGEST_PASSWORD}"
+          file_storage/obs_ingest_queue:
+            directory: /var/lib/otelcol/queue
+            create_directory: true
+            fsync: false
+            compaction:
+              on_start: true
+              on_rebound: true
+              directory: /var/lib/otelcol/queue
+              rebound_needed_threshold_mib: 64
+              rebound_trigger_threshold_mib: 128
+              max_transaction_size: 65536
+
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: 0.0.0.0:4317
+              http:
+                endpoint: 0.0.0.0:4318
+          prometheus:
+            config:
+              scrape_configs:
+                - job_name: node-exporter
+                  scrape_interval: 60s
+                  static_configs:
+                    - targets: ["observability-agent.observability-prod.svc:9100"]
+                      labels:
+                        nodename: "prod-k3s-v6"
+                        instance: "prod-k3s-v6"
+                - job_name: process-exporter
+                  scrape_interval: 60s
+                  static_configs:
+                    - targets: ["observability-agent-process.observability-prod.svc:9256"]
+                      labels:
+                        instance: "prod-k3s-v6"
+                - job_name: kube-state-metrics
+                  scrape_interval: 60s
+                  static_configs:
+                    - targets: ["observability-agent-state.observability-prod.svc:8080"]
+                - job_name: kubelet-cadvisor
+                  scrape_interval: 120s
+                  scheme: https
+                  metrics_path: /metrics/cadvisor
+                  bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+                  tls_config:
+                    ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                  static_configs:
+                    - targets: ["10.7.11.78:10250"]
+                      labels:
+                        node: "prod-k3s-v6"
+                        instance: "prod-k3s-v6"
+                - job_name: traefik
+                  scrape_interval: 60s
+                  static_configs:
+                    - targets: ["traefik-metrics.ingress-prod.svc:9100"]
+                      labels:
+                        service: traefik-ingress
+                        instance: traefik-ingress
+                - job_name: postgres-exporter
+                  scrape_interval: 60s
+                  static_configs:
+                    - targets: ["postgresql-postgresql-exporter.postgresql-prod.svc:9187"]
+                      labels:
+                        service: postgresql
+                        instance: prod-postgresql-0
+
+        processors:
+          memory_limiter:
+            check_interval: 1s
+            limit_mib: 88
+            spike_limit_mib: 24
+          filter/drop_probes:
+            error_mode: ignore
+            traces:
+              span:
+                - 'attributes["http.target"] == "/healthz"'
+                - 'attributes["http.target"] == "/readyz"'
+                - 'attributes["http.target"] == "/api/ping"'
+                - 'attributes["http.target"] == "/livez"'
+                - 'attributes["url.path"] == "/healthz"'
+                - 'attributes["url.path"] == "/readyz"'
+                - 'attributes["url.path"] == "/api/ping"'
+                - 'attributes["url.path"] == "/livez"'
+                - 'attributes["http.route"] == "/healthz"'
+                - 'attributes["http.route"] == "/readyz"'
+                - 'attributes["http.route"] == "/api/ping"'
+                - 'attributes["http.route"] == "/livez"'
+          resource/cluster:
+            attributes:
+              - key: deployment.environment
+                value: "prod"
+                action: upsert
+              - key: k8s.cluster.name
+                value: "prod-k3s-v6-ulhost"
+                action: upsert
+          batch:
+            send_batch_size: 512
+            timeout: 15s
+
+        exporters:
+          otlphttp/obs_ingest:
+            endpoint: "${env:OTEL_EXPORTER_OTLP_ENDPOINT}"
+            encoding: proto
+            compression: gzip
+            timeout: 15s
+            auth:
+              authenticator: basicauth/obs_ingest
+            sending_queue:
+              enabled: true
+              num_consumers: 2
+              queue_size: 256
+              storage: file_storage/obs_ingest_queue
+            retry_on_failure:
+              enabled: true
+              initial_interval: 2s
+              max_interval: 30s
+              max_elapsed_time: 0s
+          otlphttp/guance:
+            traces_endpoint: "${env:GUANCE_OTLP_ENDPOINT}"
+            encoding: proto
+            compression: gzip
+            timeout: 15s
+            headers:
+              X-Token: "${env:GUANCE_OTLP_TOKEN}"
+              To-Headless: "true"
+            sending_queue:
+              enabled: true
+              num_consumers: 1
+              queue_size: 128
+            retry_on_failure:
+              enabled: true
+              initial_interval: 2s
+              max_interval: 30s
+              max_elapsed_time: 60s
+
+        service:
+          telemetry:
+            logs:
+              level: "info"
+          extensions:
+            - health_check
+            - basicauth/obs_ingest
+            - file_storage/obs_ingest_queue
+          pipelines:
+            metrics:
+              receivers: ["otlp", "prometheus"]
+              processors: [memory_limiter, resource/cluster, batch]
+              exporters: [otlphttp/obs_ingest]
+            logs:
+              receivers: [otlp]
+              processors: [memory_limiter, resource/cluster, batch]
+              exporters: [otlphttp/obs_ingest]
+            traces/obs_ingest:
+              receivers: [otlp]
+              processors: [memory_limiter, resource/cluster, batch]
+              exporters: [otlphttp/obs_ingest]
+            traces/guance:
+              receivers: [otlp]
+              processors: [memory_limiter, filter/drop_probes, resource/cluster, batch]
+              exporters: [otlphttp/guance]
       env:
         - name: GOMEMLIMIT
           value: "80MiB"
         - name: GOGC
           value: "50"
+      # Distinct env var names avoid colliding with chart-injected OTEL_EXPORTER_OTLP_ENDPOINT (obs-ingest).
+      secretEnv:
+        - name: GUANCE_OTLP_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: datakit-dataway-secret
+              key: OTEL_EXPORTER_OTLP_ENDPOINT
+        - name: GUANCE_OTLP_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: datakit-dataway-secret
+              key: GUANCE_OTLP_TOKEN
       resources:
         requests:
           cpu: 20m
           memory: 64Mi
         limits:
           cpu: 200m
-          memory: 128Mi
+          memory: 192Mi
