@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nginx
-          image: ghcr.io/shipyard-kit/content-static:sha-df596c8ea6f42a1c5bbda90bcc1f71568d998d69@sha256:95ba1f32262d42cdcf9c8e4178fc208ea64acf69df2ebf087de1d73ed187ff98
+          image: ghcr.io/shipyard-kit/content-static:sha-3e9a8718ae5ed8365ec47670035ecf80dfc9c61e@sha256:bb810fb89279234a056eb31676ddc8a14d6f0c75f875d94c4fd3c102a486310a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
