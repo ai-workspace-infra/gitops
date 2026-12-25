@@ -21,7 +21,7 @@ spec:
     replicaCount: 1
     image:
       repository: ghcr.io/shipyard-platform/fluxgate
-      tag: "sha-9d07785@sha256:49702c492d80bd0c52391a9750b6643a2e03da085b6c9b765aa4bbcd0a849028"
+      tag: "sha-220de1e@sha256:c381c35c27efe233a8b120147dce6dfea384a1c6e5217bf9d7c21921f45b615f"
       pullPolicy: IfNotPresent
     resources:
       requests:

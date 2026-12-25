@@ -1,7 +1,7 @@
 # Ultra-light static Nginx COLD STANDBY fallback for /docs*, /blogs*, /blog*, and /ebooks*
 # Primary traffic runs on Cloudflare Free tier (Tier 1 CF Worker -> Tier 2 CF Pages direct).
 # Kept at replicas: 0 (0 MiB steady-state RAM on prod-k3s-v6); scale to 1 for VPS cold-backup failover (~6–12 MiB RSS).
-# Image digest MUST be pinned from content-service publish-static-image CI run before merging.
+# Image digest pinned from content-service main publish-static-image run 51725947432.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -35,8 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nginx
-          # TODO(release): pin exact @sha256:... digest from content-service main publish-static-image run before merging
-          image: ghcr.io/shipyard-kit/content-static:sha-PENDING_PHASE3_MERGE
+          image: ghcr.io/shipyard-kit/content-static:sha-df596c8ea6f42a1c5bbda90bcc1f71568d998d69@sha256:95ba1f32262d42cdcf9c8e4178fc208ea64acf69df2ebf087de1d73ed187ff98
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
