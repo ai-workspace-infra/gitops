@@ -22,7 +22,7 @@ pull_requests:
     role: business-baseline
     observed_state: MERGED
     merge_sha: 2a272f295235efdd39f469245ad74177d1a5ff5d
-  - repository: ai-workspace-services/frontend-router
+  - repository: shipyard-kit/frontend-router
     number: 35
     role: business-baseline
     observed_state: MERGED

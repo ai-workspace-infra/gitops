@@ -90,7 +90,7 @@ spec:
     - name: frontend-router
       required: true
       source:
-        repository: ai-workspace-services/frontend-router
+        repository: shipyard-kit/frontend-router
         workflow: release.yml
         trigger: tag
         dispatch_if_missing: false
