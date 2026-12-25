@@ -366,13 +366,13 @@ spec:
           BILLING_INGEST_MODE: push
           DEFAULT_REGION: jp
           ARREARS_SUSPEND_THRESHOLD: "72h"
-          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-7d00cdfb00368914ce25aa60e523d01a33291946@sha256:c7853980be275395a47cba01ca1561c9a4a2de5bcc1fac88f56c6677cd07af17
+          IMAGE: ghcr.io/shipyard-kit/billing-service:sha-a3870b1b72fc836aa1e244315ba6486ef14324b8@sha256:d668b989436d807a82e1e09ff80dc33bcd8be22a42a635e43b8e9b7cd6969fcd
           DD_SERVICE: web-saas-billing
           DD_ENV: prod
         secretRefs:
         - web-saas-secrets
         - billing-db-runtime
-        image: ghcr.io/shipyard-kit/billing-service:sha-7d00cdfb00368914ce25aa60e523d01a33291946@sha256:c7853980be275395a47cba01ca1561c9a4a2de5bcc1fac88f56c6677cd07af17
+        image: ghcr.io/shipyard-kit/billing-service:sha-a3870b1b72fc836aa1e244315ba6486ef14324b8@sha256:d668b989436d807a82e1e09ff80dc33bcd8be22a42a635e43b8e9b7cd6969fcd
         probes:
           startupProbe:
             httpGet:
