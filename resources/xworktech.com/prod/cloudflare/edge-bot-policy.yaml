@@ -1,0 +1,80 @@
+apiVersion: gitops.svc.plus/v1alpha1
+kind: CloudflareEdgePolicy
+metadata:
+  name: xworktech-edge-bot-policy
+  project: xworktech.com
+  environment: prod
+spec:
+  provider: cloudflare
+  # Declarative source of truth matching live Cloudflare API state as of 2026-12-25.
+  # Apply / reconcile only with explicit opt-in; do not silently weaken WAF rules.
+  validation:
+    production_apply_requires_explicit_opt_in: true
+  zone: xworktech.com
+  zone_id: a342f194bf4f598ee62709ea2e4c885d
+  dns_proxy:
+    records:
+      - id: 6d36dabf96c46821ce361a373a6e07b9
+        name: xworktech.com
+        type: A
+        content: 152.32.131.48
+        proxied: true
+        ttl: 1 # auto when proxied
+      - id: 1ad1f2aba8af47a43a3b0d33f66e3f10
+        name: www.xworktech.com
+        type: A
+        content: 152.32.131.48
+        proxied: false
+        ttl: 1
+  zone_settings:
+    ssl: full
+    rocket_loader: "off"
+    always_use_https: "off"
+    min_tls_version: "1.0"
+  bot_management:
+    # Allow GPTBot and AI training crawlers; strictly block Anthropic/Claude crawlers
+    # via the custom WAF rules below.
+    enable_js: false
+    fight_mode: false
+    ai_bots_protection: disabled
+    content_bots_protection: disabled
+    crawler_protection: enabled # Cloudflare AI Labyrinth link maze
+    ai_training: disabled
+    ai_search: disabled
+    ai_user: only_on_ad_pages
+    ai_agents:
+      anthropic_agent: disabled
+      google_agent: disabled
+      instinct: disabled
+      muse: disabled
+      openai_agent: disabled
+    is_robots_txt_managed: true
+    bot_preference_sync_enabled: true
+    cf_robots_variant: "off"
+    ai_bots_migration_opt_out: false
+  custom_waf_rulesets:
+    - id: de2cd6e83cea4fa5880a846f16947daf
+      name: default
+      phase: http_request_firewall_custom
+      kind: zone
+      rules:
+        - id: 00d6ee7ddf454345b37b3841cbe69665
+          description: "AI Crawl Control - Block AI bots by User Agent"
+          action: block
+          enabled: true
+          expression: '(http.request.uri.path ne "/robots.txt" and ((http.user_agent contains "Claude-SearchBot") or (http.user_agent contains "ClaudeBot")))'
+        - id: 5d6cf0fe5c9a4513957e6ff11445c624
+          description: "Block Anthropic Claude AI Bots"
+          action: block
+          enabled: true
+          expression: '(http.request.uri.path ne "/robots.txt" and ((http.user_agent contains "ClaudeBot") or (http.user_agent contains "Claude-SearchBot") or (http.user_agent contains "Claude-User") or (http.user_agent contains "Claude-Agent")))'
+  expected_behavior:
+    allow_user_agents:
+      - GPTBot/1.0
+      - OAI-SearchBot/1.0
+      - Googlebot/2.1
+    block_user_agents:
+      - ClaudeBot
+      - Claude-SearchBot
+      - Claude-User
+      - Claude-Agent

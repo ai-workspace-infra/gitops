@@ -1,0 +1,44 @@
+apiVersion: gitops.svc.plus/v1alpha1
+kind: CloudflareEdgePolicy
+metadata:
+  name: svc-plus-edge-bot-policy
+  project: svc.plus
+  environment: prod
+spec:
+  provider: cloudflare
+  # Declarative baseline matching live Cloudflare API state as of 2026-12-25.
+  # Apply / reconcile only with explicit opt-in; keep accounts.svc.plus DNS-only
+  # so billing webhooks and auth APIs are never intercepted by CF bot challenges.
+  validation:
+    production_apply_requires_explicit_opt_in: true
+  zone: svc.plus
+  zone_id: bf3427f83a2c52c8285ab3d741a6ee27
+  dns_proxy:
+    records:
+      - id: 5d599e654bbfc90983dfb4963c1f3417
+        name: xconnect.svc.plus
+        type: A
+        content: 152.32.131.48
+        proxied: true # switched after xworktech.com 15m canary passed
+        ttl: 1 # auto when proxied
+      - name: console.svc.plus
+        type: A
+        content: 152.32.131.48
+        proxied: false # auth/panel stays pinned to origin unless Bypass Cache rules are configured
+      - name: accounts.svc.plus
+        type: A
+        content: 152.32.131.48
+        proxied: false # keep DNS-only for webhooks and core auth APIs
+  zone_settings:
+    ssl: strict
+    rocket_loader: "off"
+    always_use_https: "on"
+    min_tls_version: "1.0"
+  bot_management:
+    # Baseline prior to xconnect.svc.plus orange-cloud rollout.
+    fight_mode: false
+    ai_bots_protection: disabled
+    ai_training: disallow
+    ai_search: disabled
+    is_robots_txt_managed: false
+    bot_preference_sync_enabled: false
