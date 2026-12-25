@@ -181,9 +181,9 @@ spec:
 
         console.svc.plus {
             # Static-only content split (3-tier ordered fallback):
-            # Tier 1: CF Worker (weight 100, daily_budget 85000)
-            # Tier 2: CF Pages direct (weight 0, role fallback)
-            # Tier 3: in-cluster VPS Nginx static fallback (weight 0, role fallback, ~6-12MiB RSS)
+            # Tier 1: CF Worker Free (weight 100, daily_budget 85000 / 100k free tier)
+            # Tier 2: CF Pages direct Free (weight 0, role fallback, unlimited static requests)
+            # Tier 3: in-cluster VPS Nginx cold standby fallback (weight 0, role fallback, replicas: 0)
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {
@@ -260,9 +260,9 @@ spec:
 
         xworktech.com {
             # Primary public entry (3-tier ordered fallback):
-            # Tier 1: CF Worker (weight 100, daily_budget 85000)
-            # Tier 2: CF Pages direct (weight 0, role fallback)
-            # Tier 3: in-cluster VPS Nginx static fallback (weight 0, role fallback, ~6-12MiB RSS)
+            # Tier 1: CF Worker Free (weight 100, daily_budget 85000 / 100k free tier)
+            # Tier 2: CF Pages direct Free (weight 0, role fallback, unlimited static requests)
+            # Tier 3: in-cluster VPS Nginx cold standby fallback (weight 0, role fallback, replicas: 0)
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {

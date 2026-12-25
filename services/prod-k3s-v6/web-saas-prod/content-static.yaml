@@ -1,5 +1,6 @@
-# Ultra-light static Nginx fallback for /docs*, /blogs*, /blog*, and /ebooks*
-# Target RSS: ~6–12 MiB (requests: 16Mi, limits: 32Mi).
+# Ultra-light static Nginx COLD STANDBY fallback for /docs*, /blogs*, /blog*, and /ebooks*
+# Primary traffic runs on Cloudflare Free tier (Tier 1 CF Worker -> Tier 2 CF Pages direct).
+# Kept at replicas: 0 (0 MiB steady-state RAM on prod-k3s-v6); scale to 1 for VPS cold-backup failover (~6–12 MiB RSS).
 # Image digest MUST be pinned from content-service publish-static-image CI run before merging.
 ---
 apiVersion: apps/v1
@@ -11,8 +12,9 @@ metadata:
     app.kubernetes.io/name: content-static
     app.kubernetes.io/part-of: web-saas-prod
     app.kubernetes.io/component: static-fallback
+    shipyard.io/standby-mode: cold
 spec:
-  replicas: 1
+  replicas: 0
   revisionHistoryLimit: 2
   selector:
     matchLabels:

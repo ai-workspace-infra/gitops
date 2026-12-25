@@ -1,7 +1,7 @@
 # Static-only content routing for /docs*, /blogs*, /blog*, and /ebooks* across
 # xworktech.com (primary entry) and console.svc.plus:
-# - xworktech.com routes to Fluxgate (Tier 1 CF Worker weight 100 -> Tier 2 direct
-#   CF Pages fallback weight 0 -> Tier 3 in-cluster VPS content-static Nginx fallback weight 0).
+# - xworktech.com routes to Fluxgate (Tier 1 CF Worker weight 100, daily_budget 85000 -> Tier 2 direct
+#   CF Pages fallback weight 0 (unlimited Free requests) -> Tier 3 in-cluster VPS content-static cold backup weight 0, replicas 0).
 # - If Fluxgate itself is unreachable or returns 502-504, Traefik fails over directly
 #   to content-static.web-saas-prod:80 (ClusterIP Service forbids spec.failover.service.healthCheck).
 # - console.svc.plus permanently redirects /docs*, /blogs*, /blog*, /ebooks* to xworktech.com
