@@ -438,10 +438,6 @@ spec:
           XRAY_CONNECTION_PROFILES_FILE: /var/run/xconnect-profiles/profiles.json
           OTEL_SERVICE_NAME: web-saas-xconnect-controller
           OTEL_ENVIRONMENT: prod
-          OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-          OTEL_TRACES_SAMPLER_ARG: "0.0"
-          OTEL_SDK_DISABLED: "true"
-          TRACING_PROVIDER: "none"
           DD_TRACE_ENABLED: "false"
           DD_REMOTE_CONFIGURATION_ENABLED: "false"
           DD_AGENT_HOST: ""
