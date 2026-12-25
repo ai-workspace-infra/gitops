@@ -121,7 +121,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "cf8825ea-panel-policy-notice"
+                      delivery.svc.plus/rollout-revision: "2aa875c6-gitops-web-analytics"
                   spec:
                     containers:
                       - name: console
@@ -202,7 +202,7 @@ spec:
                           - name: OBSERVABILITY_AUTH_USERNAME
                             value: observability
                           - name: FRONTEND_IMAGE
-                            value: ghcr.io/shipyard-kit/console:sha-cf8825eaa5f5dc7aed114912b152103a467b1dc5@sha256:e73528efbab066b96bc5dd9f53baec80e17256918c4ef24ea949fa3bfa0a4c56
+                            value: ghcr.io/shipyard-kit/console:sha-2aa875c6ef41b57086fc995eaab29d2d370de343@sha256:dab25c9c7bac19b0c9370baebc56ee058c8ea71dfb07702870daca088daa23d2
                           - name: NEXT_TELEMETRY_DISABLED
                             value: "1"
                           - name: NODE_OPTIONS
@@ -273,7 +273,7 @@ spec:
       deploymentProfile: single-container
       singleContainer:
         replicas: 0
-        image: ghcr.io/shipyard-kit/console:sha-cf8825eaa5f5dc7aed114912b152103a467b1dc5@sha256:e73528efbab066b96bc5dd9f53baec80e17256918c4ef24ea949fa3bfa0a4c56
+        image: ghcr.io/shipyard-kit/console:sha-2aa875c6ef41b57086fc995eaab29d2d370de343@sha256:dab25c9c7bac19b0c9370baebc56ee058c8ea71dfb07702870daca088daa23d2
         resources:
           requests: {cpu: 100m, memory: 256Mi}
           limits: {cpu: 500m, memory: 512Mi}
