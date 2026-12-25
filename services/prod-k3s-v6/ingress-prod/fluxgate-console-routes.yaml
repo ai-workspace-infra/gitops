@@ -162,6 +162,12 @@ spec:
       services:
         - name: fluxgate-console-failover
           kind: TraefikService
+    - match: Host(`xworktech.com`) && PathPrefix(`/_next/static/`)
+      kind: Rule
+      priority: 260
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
   tls:
     secretName: brand-console-tls
 ---
