@@ -1,0 +1,74 @@
+# ==============================================================================
+# Optional Guance (观测云) Bypass Verification Config & Vault ExternalSecret
+# 零硬编码绑定 · 默认关闭（GUANCE_BYPASS_ENABLED="false"）· 旁路可插拔
+#
+# NOTE:
+# - 此文件为 `.example.yaml`，不会被 `kustomization.yaml` 自动应用到 prod-k3s-v6。
+# - prod-k3s-v6 当前 `observability-prod/datakit` 副本数为 0，因此推荐优先使用
+#   Public OpenWay（site + clientToken + applicationId）直连上报，避免增加集群内存压力。
+# - 严禁将真实的 applicationId / clientToken / DataWay endpoint 提交至 Git；
+#   启用时请先写入 Vault 路径 `kv/prod/observability/guance-rum`，再在
+#   `web-saas-prod/helmrelease.yaml` 的 console 容器中通过 `envFrom` 挂载。
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-saas-guance-bypass-config
+  namespace: web-saas-prod
+data:
+  # 总开关：false 时 Portal 不渲染任何 Guance <script>、不发起任何网络请求
+  GUANCE_BYPASS_ENABLED: "false"
+  # 服务标识与泳道标签（用于区分 primary vs canary 对比）
+  GUANCE_RUM_SERVICE: "web-saas-console"
+  GUANCE_RUM_ENV: "prod"
+  GUANCE_CANARY_LANE: "primary"
+  # 采样控制（默认关闭 Session Replay 以控制隐私与带宽）
+  GUANCE_RUM_SESSION_SAMPLE_RATE: "100"
+  GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE: "0"
+  GUANCE_RUM_TRACK_INTERACTIONS: "false"
+  # OFREP / @cloudcare/gfeature-web 评估超时（毫秒，500..10000）
+  GUANCE_GFEATURE_TIMEOUT_MS: "3000"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: web-saas-guance-bypass-secrets
+  namespace: web-saas-prod
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: SecretStore
+    name: web-saas-secrets-reader
+  target:
+    name: web-saas-guance-bypass-secrets
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: GUANCE_RUM_APPLICATION_ID
+      remoteRef:
+        key: prod/observability/guance-rum
+        property: application_id
+    - secretKey: GUANCE_RUM_CLIENT_TOKEN
+      remoteRef:
+        key: prod/observability/guance-rum
+        property: client_token
+    - secretKey: GUANCE_RUM_SITE
+      remoteRef:
+        key: prod/observability/guance-rum
+        property: site
+    - secretKey: GUANCE_GFEATURE_ENDPOINT
+      remoteRef:
+        key: prod/observability/guance-rum
+        property: gfeature_endpoint
+    - secretKey: GUANCE_GFEATURE_ENVIRONMENT
+      remoteRef:
+        key: prod/observability/guance-rum
+        property: gfeature_environment
+# Optional helmrelease.yaml console container snippet:
+# envFrom:
+#   - configMapRef:
+#       name: web-saas-guance-bypass-config
+#       optional: true
+#   - secretRef:
+#       name: web-saas-guance-bypass-secrets
+#       optional: true
