@@ -50,6 +50,11 @@ data:
       ~*text/markdown 1;
     }
 
+    map $host $is_product_host {
+      default 0;
+      ~^(xconnect|xworkmate|xconnect-zero|openplatform|open-platform)\.svc\.plus$ 1;
+    }
+
     # Keep the same path and exemption policy as Portal and frontend-router.
     # Capture the raw path (without the query), as URL.pathname does at the edge.
     map $request_uri $www_raw_path {
@@ -140,15 +145,37 @@ data:
         return 418;
       }
 
-      location = /products/xconnect {
+      location = /products {
         error_page 418 = @frontend_server;
         return 418;
+      }
+
+      location ^~ /products/ {
+        error_page 418 = @frontend_server;
+        return 418;
+      }
+
+      location ~ ^/(about|company|contact|prices|privacy|terms|services|support|support/discussions|referral|xworkmate-suite)/?$ {
+        error_page 418 = @frontend_server;
+        if ($www_marketing_to_frontend) { return 418; }
+        if ($prefers_markdown) {
+          return 418;
+        }
+        if ($is_product_host) {
+          return 418;
+        }
+        add_header Link '</.well-known/api-catalog>; rel="api-catalog", </llms.txt>; rel="describedby"; type="text/plain", </auth.md>; rel="authenticate"; type="text/markdown", </.well-known/agent.json>; rel="service-meta", </.well-known/mcp/server-card.json>; rel="mcp-server"' always;
+        add_header Vary "Accept" always;
+        try_files $uri $uri/index.html @frontend_server;
       }
 
       location / {
         error_page 418 = @frontend_server;
         if ($www_marketing_to_frontend) { return 418; }
         if ($prefers_markdown) {
+          return 418;
+        }
+        if ($is_product_host) {
           return 418;
         }
         try_files $uri $uri/index.html @frontend_server;

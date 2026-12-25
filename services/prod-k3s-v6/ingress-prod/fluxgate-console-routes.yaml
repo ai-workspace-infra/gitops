@@ -1,9 +1,17 @@
-# Pluggable Traefik -> Fluxgate Phase 1 static offload for xworktech.com (primary entry) and console.svc.plus:
-# - xworktech.com static marketing pages & /favicon.ico -> Fluxgate (cf_pages weight 100) + web-saas-console Pod fallback (weight 0).
-# - console.svc.plus static marketing pages permanently 301 redirect to https://xworktech.com (keeping console.svc.plus purely for the Console).
-# - Dynamic /panel*, /login*, /api/*, /robots.txt, /healthz, /_next/static/*, and console-selfhost-prod-v6.svc.plus
-#   remain directly routed by traefik-ingress -> web-saas-console.
-# - ClusterIP Service forbids spec.healthCheck in Traefik v3; native readinessProbe + failover errors handle fallback.
+# Pluggable Traefik -> Fluxgate Wave 1 static offload for xworktech.com (primary entry) and console.svc.plus:
+# - xworktech.com routes ONLY the exact 25 pure-static routes exported by shipyard-kit/portal static-dashboard
+#   plus /favicon.ico (when !Accept: text/markdown) -> Fluxgate (cf_pages weight 100, unlimited Free) +
+#   hot VPS web-saas-console Pod fallback (weight 0).
+# - Crawler priority hierarchy (matching prod-xworktech-content-hybrid):
+#     280: FluxGate static offload for crawlers (with crawler-in-flight + crawler-rate-limit + discovery headers)
+#     270: Remaining VPS routes for crawlers (traefik-crawler-ratelimit.yaml -> web-saas-console)
+#     260: FluxGate static offload for general traffic (with discovery headers)
+# - console.svc.plus public marketing/legal/product paths permanently 301 redirect to https://xworktech.com (prio 280),
+#   while console.svc.plus/ (307 -> /panel), /login*, /register*, /email-verification*, /logout*, /panel*,
+#   /dashboard*, /referrals*, /account-recovery*, /email/*, /account-deletion*, /api/*, /healthz, /livez,
+#   /_next/static/*, /.well-known/*, /robots.txt, /sitemap.xml, /llms.txt, /auth.md, Accept: text/markdown,
+#   and console-selfhost-prod-v6.svc.plus remain directly routed to VPS web-saas-console.
+# - ClusterIP Service forbids spec.failover.service.healthCheck in Traefik v3; native readinessProbe + failover errors handle fallback.
 ---
 apiVersion: traefik.io/v1alpha1
 kind: TraefikService
@@ -77,17 +85,77 @@ spec:
   routes:
     - match: >-
         Host(`xworktech.com`) && (
+        Path(`/`) ||
+        Path(`/en`) || Path(`/en/`) ||
         Path(`/about`) || Path(`/about/`) ||
         Path(`/company`) || Path(`/company/`) ||
         Path(`/contact`) || Path(`/contact/`) ||
         Path(`/prices`) || Path(`/prices/`) ||
         Path(`/privacy`) || Path(`/privacy/`) ||
         Path(`/terms`) || Path(`/terms/`) ||
+        Path(`/services`) || Path(`/services/`) ||
         Path(`/support`) || Path(`/support/`) ||
+        Path(`/support/discussions`) || Path(`/support/discussions/`) ||
+        Path(`/xworkmate-suite`) || Path(`/xworkmate-suite/`) ||
+        Path(`/referral`) || Path(`/referral/`) ||
+        Path(`/products`) || Path(`/products/`) ||
+        Path(`/products/xconnect`) || Path(`/products/xconnect/`) ||
+        Path(`/products/xconnect/referral`) || Path(`/products/xconnect/referral/`) ||
+        Path(`/products/xconnect-zero`) || Path(`/products/xconnect-zero/`) ||
+        Path(`/products/xworkmate`) || Path(`/products/xworkmate/`) ||
+        Path(`/products/open-platform`) || Path(`/products/open-platform/`) ||
+        Path(`/products/ai-workspace`) || Path(`/products/ai-workspace/`) ||
+        Path(`/products/cloud-hub`) || Path(`/products/cloud-hub/`) ||
+        Path(`/xconnect`) || Path(`/xconnect/`) ||
+        Path(`/xscopehub`) || Path(`/xscopehub/`) ||
+        Path(`/xcloudflow`) || Path(`/xcloudflow/`) ||
+        Path(`/global-mesh`) || Path(`/global-mesh/`) ||
+        Path(`/favicon.ico`)
+        ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    - match: >-
+        Host(`xworktech.com`) && (
+        Path(`/`) ||
+        Path(`/en`) || Path(`/en/`) ||
+        Path(`/about`) || Path(`/about/`) ||
+        Path(`/company`) || Path(`/company/`) ||
+        Path(`/contact`) || Path(`/contact/`) ||
+        Path(`/prices`) || Path(`/prices/`) ||
+        Path(`/privacy`) || Path(`/privacy/`) ||
+        Path(`/terms`) || Path(`/terms/`) ||
+        Path(`/services`) || Path(`/services/`) ||
+        Path(`/support`) || Path(`/support/`) ||
+        Path(`/support/discussions`) || Path(`/support/discussions/`) ||
+        Path(`/xworkmate-suite`) || Path(`/xworkmate-suite/`) ||
+        Path(`/referral`) || Path(`/referral/`) ||
+        Path(`/products`) || Path(`/products/`) ||
+        Path(`/products/xconnect`) || Path(`/products/xconnect/`) ||
+        Path(`/products/xconnect/referral`) || Path(`/products/xconnect/referral/`) ||
+        Path(`/products/xconnect-zero`) || Path(`/products/xconnect-zero/`) ||
+        Path(`/products/xworkmate`) || Path(`/products/xworkmate/`) ||
+        Path(`/products/open-platform`) || Path(`/products/open-platform/`) ||
+        Path(`/products/ai-workspace`) || Path(`/products/ai-workspace/`) ||
+        Path(`/products/cloud-hub`) || Path(`/products/cloud-hub/`) ||
+        Path(`/xconnect`) || Path(`/xconnect/`) ||
+        Path(`/xscopehub`) || Path(`/xscopehub/`) ||
+        Path(`/xcloudflow`) || Path(`/xcloudflow/`) ||
+        Path(`/global-mesh`) || Path(`/global-mesh/`) ||
         Path(`/favicon.ico`)
         ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`)
       kind: Rule
-      priority: 250
+      priority: 260
       middlewares:
         - name: console-agent-discovery-headers
           namespace: ingress-prod
@@ -114,19 +182,51 @@ spec:
         Path(`/prices`) || Path(`/prices/`) ||
         Path(`/privacy`) || Path(`/privacy/`) ||
         Path(`/terms`) || Path(`/terms/`) ||
-        Path(`/support`) || Path(`/support/`)
+        Path(`/services`) || Path(`/services/`) ||
+        Path(`/support`) || Path(`/support/`) ||
+        Path(`/support/discussions`) || Path(`/support/discussions/`) ||
+        Path(`/xworkmate-suite`) || Path(`/xworkmate-suite/`) ||
+        Path(`/referral`) || Path(`/referral/`) ||
+        Path(`/products`) || Path(`/products/`) ||
+        Path(`/products/xconnect`) || Path(`/products/xconnect/`) ||
+        Path(`/products/xconnect/referral`) || Path(`/products/xconnect/referral/`) ||
+        Path(`/products/xconnect-zero`) || Path(`/products/xconnect-zero/`) ||
+        Path(`/products/xworkmate`) || Path(`/products/xworkmate/`) ||
+        Path(`/products/open-platform`) || Path(`/products/open-platform/`) ||
+        Path(`/products/ai-workspace`) || Path(`/products/ai-workspace/`) ||
+        Path(`/products/cloud-hub`) || Path(`/products/cloud-hub/`) ||
+        Path(`/xconnect`) || Path(`/xconnect/`) ||
+        Path(`/xscopehub`) || Path(`/xscopehub/`) ||
+        Path(`/xcloudflow`) || Path(`/xcloudflow/`) ||
+        Path(`/global-mesh`) || Path(`/global-mesh/`)
         )
       kind: Rule
-      priority: 250
+      priority: 280
       middlewares:
         - name: console-marketing-to-xworktech
           namespace: ingress-prod
       services:
         - name: fluxgate-console-failover
           kind: TraefikService
+    - match: >-
+        Host(`console.svc.plus`) && Path(`/favicon.ico`) &&
+        !HeaderRegexp(`Accept`, `(?i)text/markdown`) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
     - match: Host(`console.svc.plus`) && Path(`/favicon.ico`) && !HeaderRegexp(`Accept`, `(?i)text/markdown`)
       kind: Rule
-      priority: 250
+      priority: 260
       middlewares:
         - name: console-agent-discovery-headers
           namespace: ingress-prod

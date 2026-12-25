@@ -18,10 +18,10 @@ spec:
         api_cname_records:
           accounts.svc.plus:
             serverless: accounts-serverless-prod.svc.plus
-            selfhost: accounts-k3s-v5.svc.plus
+            selfhost: accounts-selfhost-prod-v6.svc.plus
           billing.svc.plus:
             serverless: billing-serverless-prod.svc.plus
-            selfhost: billing-k3s-v5.svc.plus
+            selfhost: billing-selfhost-prod-v6.svc.plus
         canonical_records:
           accounts.svc.plus: accounts-serverless-prod.svc.plus
           www.svc.plus: console-serverless-prod.svc.plus
@@ -64,13 +64,13 @@ spec:
             target: selfhost
   domains:
     console.svc.plus:
-      selfhost: console-k3s-v5.svc.plus
+      selfhost: console-selfhost-prod-v6.svc.plus
       serverless: console-serverless-prod.svc.plus
     accounts.svc.plus:
-      selfhost: accounts-k3s-v5.svc.plus
+      selfhost: accounts-selfhost-prod-v6.svc.plus
       serverless: accounts-serverless-prod.svc.plus
     billing.svc.plus:
-      selfhost: billing-k3s-v5.svc.plus
+      selfhost: billing-selfhost-prod-v6.svc.plus
       serverless: billing-serverless-prod.svc.plus
   public_endpoints:
     console:
@@ -130,7 +130,9 @@ spec:
       worker_url: https://frontend-router-prod.manbuzhe2008.workers.dev
       host: console-serverless-prod.svc.plus
       pages_origin: https://ai-workspace-portal-prod.pages.dev
-      api_origin: https://accounts-serverless-prod.svc.plus
+      api_origin: https://accounts.svc.plus
+      console_origin: https://console.svc.plus
+      vps_fallback_origin: https://console-selfhost-prod-v6.svc.plus
       static_cache_ttl: 604800
       public_cache_ttl: 3600
       static_prefixes:
@@ -197,10 +199,10 @@ spec:
           - /_edge/workspace/*
     edge_gateway:
       defaults:
-        primary_upstream: https://accounts-k3s-v5.svc.plus
+        primary_upstream: https://accounts-selfhost-prod-v6.svc.plus
         fallback_upstream: https://prod-accounts-b7wzzanztq-de.a.run.app
         jwt_issuer: https://accounts-serverless-prod.svc.plus
-        billing_primary_upstream: https://billing-k3s-v5.svc.plus
+        billing_primary_upstream: https://billing-selfhost-prod-v6.svc.plus
         billing_fallback_upstream: https://prod-billing-service-b7wzzanztq-de.a.run.app
         timeout_ms: '2500'
       boundaries:

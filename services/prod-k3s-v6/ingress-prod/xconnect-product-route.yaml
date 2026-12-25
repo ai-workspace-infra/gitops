@@ -1,3 +1,8 @@
+# XConnect product subdomain routing:
+# - `/` (when !Accept: text/markdown) rewrites to /products/xconnect and offloads through FluxGate
+#   (xconnect-product-pages.pages.dev w=100 -> hot VPS web-saas-console:80 fallback) at prio 280 (crawlers) / 260 (general).
+# - `Accept: text/markdown` on `/`, plus /.well-known/*, /robots.txt, /sitemap.xml, /llms.txt, /auth.md,
+#   /_next/static/*, and all /login*, /register*, /panel*, /api/* stay routed directly to VPS web-saas-console:80.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -7,6 +12,37 @@ spec:
   entryPoints:
     - websecure
   routes:
+    - match: >-
+        Host(`xconnect.svc.plus`) && Path(`/`) &&
+        !HeaderRegexp(`Accept`, `(?i)text/markdown`) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+        - name: xconnect-product-home
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    - match: >-
+        Host(`xconnect.svc.plus`) && Path(`/`) &&
+        !HeaderRegexp(`Accept`, `(?i)text/markdown`)
+      kind: Rule
+      priority: 260
+      middlewares:
+        - name: xconnect-product-home
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
     - match: Host(`xconnect.svc.plus`) && Path(`/`)
       kind: Rule
       middlewares:
