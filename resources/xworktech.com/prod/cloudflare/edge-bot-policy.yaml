@@ -38,7 +38,7 @@ spec:
     fight_mode: false
     ai_bots_protection: disabled
     content_bots_protection: disabled
-    crawler_protection: disabled
+    crawler_protection: enabled # Cloudflare AI Labyrinth link maze
     ai_training: disabled
     ai_search: disabled
     ai_user: only_on_ad_pages
