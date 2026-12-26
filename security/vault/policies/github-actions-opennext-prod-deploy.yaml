@@ -1,0 +1,14 @@
+---
+apiVersion: security.gitops/v1alpha1
+kind: VaultACLPolicy
+metadata:
+  name: github-actions-opennext-prod-deploy
+  description: Least-privilege Vault policy for shipyard-kit/portal OpenNext PROD Workers deployment on main.
+spec:
+  paths:
+  - path: kv/data/prod/serverless/cloudflare
+    capabilities:
+    - read
+  - path: kv/metadata/prod/serverless/cloudflare
+    capabilities:
+    - read
