@@ -88,6 +88,28 @@ spec:
       imagePullSecrets:
         - name: postgresql-ghcr-pull
       terminationGracePeriodSeconds: 30
+      initContainers:
+        - name: init-pg-tls
+          image: ghcr.io/shipyard-kit/postgresql:sha-9c77d517c930970f662f39b2cf58f260105e2dc4-pg18@sha256:9d0d0501c63b221f6da5cbb1f67c3a4b69e4cf027a54888796229e30ba67345e
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              openssl req -new -x509 -days 3650 -nodes \
+                -out /pg-tls/server.crt \
+                -keyout /pg-tls/server.key \
+                -subj "/CN=postgresql-postgresql.postgresql-prod.svc.cluster.local" \
+                -addext "subjectAltName=DNS:postgresql-postgresql.postgresql-prod.svc.cluster.local,DNS:postgresql-pg18.postgresql-prod.svc.cluster.local,DNS:pg-xconnect-prod.svc.plus"
+              chown 999:999 /pg-tls/server.crt /pg-tls/server.key
+              chmod 600 /pg-tls/server.key
+              chmod 644 /pg-tls/server.crt
+          volumeMounts:
+            - name: pg-tls
+              mountPath: /pg-tls
       containers:
         - name: postgresql
           image: ghcr.io/shipyard-kit/postgresql:sha-9c77d517c930970f662f39b2cf58f260105e2dc4-pg18@sha256:9d0d0501c63b221f6da5cbb1f67c3a4b69e4cf027a54888796229e30ba67345e
@@ -119,6 +141,12 @@ spec:
             - shared_buffers=128MB
             - -c
             - shared_preload_libraries=pg_stat_statements
+            - -c
+            - ssl=on
+            - -c
+            - ssl_cert_file=/pg-tls/server.crt
+            - -c
+            - ssl_key_file=/pg-tls/server.key
             - -c
             - statement_timeout=30s
             - -c
@@ -190,7 +218,14 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
+            - name: pg-tls
+              mountPath: /pg-tls
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: data-postgresql-pg18-0
+        - name: pg-tls
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
