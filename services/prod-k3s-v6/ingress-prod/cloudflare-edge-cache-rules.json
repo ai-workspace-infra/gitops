@@ -1,0 +1,90 @@
+{
+  "_comment": "Versioned reference for Cloudflare Free Zone http_request_cache_settings rulesets applied via cf CLI (not reconciled by Kustomize). To rollback any zone in ~2s, pass {\"rules\": []} to `cf rulesets entrypoint replace http_request_cache_settings --zone <zone_id> --body ...`.",
+  "zones": {
+    "xworktech.com": {
+      "zone_id": "a342f194bf4f598ee62709ea2e4c885d",
+      "phase": "http_request_cache_settings",
+      "payload": {
+        "description": "Edge cache rules for xworktech.com public static and content routes",
+        "rules": [
+          {
+            "action": "set_cache_settings",
+            "description": "Cache public static HTML and docs on xworktech.com (HTTP 200 only; bypass markdown, session cookies, API/panel/auth)",
+            "enabled": true,
+            "expression": "(http.host eq \"xworktech.com\" and http.request.method in {\"GET\" \"HEAD\"} and not any(http.request.headers[\"accept\"][*] contains \"text/markdown\") and not (http.cookie contains \"session\") and not starts_with(http.request.uri.path, \"/api/\") and not starts_with(http.request.uri.path, \"/panel\") and not starts_with(http.request.uri.path, \"/login\") and not starts_with(http.request.uri.path, \"/register\") and not starts_with(http.request.uri.path, \"/dashboard\") and not starts_with(http.request.uri.path, \"/referrals\") and not starts_with(http.request.uri.path, \"/download\") and not starts_with(http.request.uri.path, \"/.well-known/\") and not (http.request.uri.path in {\"/robots.txt\" \"/sitemap.xml\" \"/llms.txt\" \"/auth.md\"}))",
+            "action_parameters": {
+              "cache": true,
+              "edge_ttl": {
+                "mode": "override_origin",
+                "default": 0,
+                "status_code_ttl": [
+                  {
+                    "status_code": 200,
+                    "value": 300
+                  }
+                ]
+              },
+              "browser_ttl": {
+                "mode": "respect_origin"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "svc.plus": {
+      "zone_id": "bf3427f83a2c52c8285ab3d741a6ee27",
+      "phase": "http_request_cache_settings",
+      "payload": {
+        "description": "Edge cache rules for xconnect.svc.plus public home and anonymous auth shell",
+        "rules": [
+          {
+            "action": "set_cache_settings",
+            "description": "Cache xconnect.svc.plus public home and /products/xconnect (HTTP 200 only; bypass markdown)",
+            "enabled": true,
+            "expression": "(http.host eq \"xconnect.svc.plus\" and http.request.method in {\"GET\" \"HEAD\"} and http.request.uri.path in {\"/\" \"/products/xconnect\" \"/products/xconnect/\"} and not any(http.request.headers[\"accept\"][*] contains \"text/markdown\"))",
+            "action_parameters": {
+              "cache": true,
+              "edge_ttl": {
+                "mode": "override_origin",
+                "default": 0,
+                "status_code_ttl": [
+                  {
+                    "status_code": 200,
+                    "value": 300
+                  }
+                ]
+              },
+              "browser_ttl": {
+                "mode": "respect_origin"
+              }
+            }
+          },
+          {
+            "action": "set_cache_settings",
+            "description": "Cache xconnect.svc.plus anonymous /login and /register HTML shell (HTTP 200 only; bypass RSC, query, session cookies)",
+            "enabled": true,
+            "expression": "(http.host eq \"xconnect.svc.plus\" and http.request.method in {\"GET\" \"HEAD\"} and http.request.uri.path in {\"/login\" \"/register\"} and http.request.uri.query eq \"\" and not any(http.request.headers[\"rsc\"][*] ne \"\") and not any(http.request.headers[\"next-router-prefetch\"][*] ne \"\") and not any(http.request.headers[\"next-router-state-tree\"][*] ne \"\") and not (http.cookie contains \"session\"))",
+            "action_parameters": {
+              "cache": true,
+              "edge_ttl": {
+                "mode": "override_origin",
+                "default": 0,
+                "status_code_ttl": [
+                  {
+                    "status_code": 200,
+                    "value": 120
+                  }
+                ]
+              },
+              "browser_ttl": {
+                "mode": "override_origin",
+                "default": 0
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

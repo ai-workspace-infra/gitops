@@ -43,6 +43,33 @@ spec:
       services:
         - name: fluxgate-console-failover
           kind: TraefikService
+    - match: >-
+        Host(`xconnect.svc.plus`) && (Path(`/products/xconnect`) || Path(`/products/xconnect/`)) &&
+        !HeaderRegexp(`Accept`, `(?i)text/markdown`) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    - match: >-
+        Host(`xconnect.svc.plus`) && (Path(`/products/xconnect`) || Path(`/products/xconnect/`)) &&
+        !HeaderRegexp(`Accept`, `(?i)text/markdown`)
+      kind: Rule
+      priority: 260
+      middlewares:
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
     - match: Host(`xconnect.svc.plus`) && PathPrefix(`/_next/static/`)
       kind: Rule
       priority: 270
