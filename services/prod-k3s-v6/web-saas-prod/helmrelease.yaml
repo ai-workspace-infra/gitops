@@ -121,7 +121,7 @@ spec:
                 template:
                   metadata:
                     annotations:
-                      delivery.svc.plus/rollout-revision: "2aa875c6-gitops-web-analytics"
+                      delivery.svc.plus/rollout-revision: "20261226-nginx-ping-microcache"
                   spec:
                     containers:
                       - name: console
