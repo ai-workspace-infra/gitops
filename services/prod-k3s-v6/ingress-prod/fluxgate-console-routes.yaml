@@ -239,6 +239,60 @@ spec:
       services:
         - name: fluxgate-console-failover
           kind: TraefikService
+    # Phase 2 OpenNext worker-owned immutable assets (/_edge/auth/*, /_edge/console/*)
+    - match: Host(`console.svc.plus`) && (PathPrefix(`/_edge/auth/`) || PathPrefix(`/_edge/console/`))
+      kind: Rule
+      priority: 260
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    # Phase 2 OpenNext Auth SSR pages (weight 10 in Fluxgate; /api/* and SMTP strictly stay on VPS)
+    - match: >-
+        Host(`console.svc.plus`) && (
+        Path(`/login`) || PathPrefix(`/login/`) ||
+        Path(`/register`) || PathPrefix(`/register/`) ||
+        Path(`/email-verification`) || PathPrefix(`/email-verification/`) ||
+        Path(`/logout`) || PathPrefix(`/logout/`)
+        ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`) &&
+        HeaderRegexp(`User-Agent`, `(?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|anthropic-ai|PerplexityBot|Bytespider|CCBot|Amazonbot|meta-externalagent|Googlebot|bingbot|YandexBot|Baiduspider|Sogou|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Applebot|DataForSeoBot)`)
+      kind: Rule
+      priority: 280
+      middlewares:
+        - name: crawler-in-flight
+          namespace: ingress-prod
+        - name: crawler-rate-limit
+          namespace: ingress-prod
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    - match: >-
+        Host(`console.svc.plus`) && (
+        Path(`/login`) || PathPrefix(`/login/`) ||
+        Path(`/register`) || PathPrefix(`/register/`) ||
+        Path(`/email-verification`) || PathPrefix(`/email-verification/`) ||
+        Path(`/logout`) || PathPrefix(`/logout/`)
+        ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`)
+      kind: Rule
+      priority: 260
+      middlewares:
+        - name: console-agent-discovery-headers
+          namespace: ingress-prod
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
+    # Phase 2 OpenNext Console SSR pages (weight 10 in Fluxgate; /api/* and SMTP strictly stay on VPS)
+    - match: >-
+        Host(`console.svc.plus`) && (
+        Path(`/panel`) || PathPrefix(`/panel/`) ||
+        Path(`/referrals`) || PathPrefix(`/referrals/`)
+        ) && !HeaderRegexp(`Accept`, `(?i)text/markdown`)
+      kind: Rule
+      priority: 260
+      services:
+        - name: fluxgate-console-failover
+          kind: TraefikService
     - match: Host(`console-selfhost-prod-v6.svc.plus`) && (Path(`/docs`) || PathPrefix(`/docs/`) || Path(`/blogs`) || PathPrefix(`/blogs/`))
       kind: Rule
       priority: 250

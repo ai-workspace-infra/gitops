@@ -244,6 +244,18 @@ spec:
         }
 
         console.svc.plus {
+            # 0) HARD CONSTRAINT: SMTP / email-sending APIs and all /api/* stay strictly pinned on VPS.
+            @smtp_and_api_vps_pinned path /api/auth/register/send /api/auth/password/forgot /api/auth/password/forgot/* /api/auth/password/reset /api/auth/password/reset/* /api/auth/verify-email /api/auth/verify-email/send /api/contact* /api/marketing/email* /api/admin/marketing* /api/* /email/preferences /email/unsubscribe
+            handle @smtp_and_api_vps_pinned {
+                reverse_proxy http://web-saas-console.web-saas-prod.svc.cluster.local:80
+            }
+
+            # 0b) Discovery and health probes stay pinned on VPS.
+            @agent_and_probes path /robots.txt /sitemap.xml /llms.txt /auth.md /.well-known/* /healthz /livez
+            handle @agent_and_probes {
+                reverse_proxy http://web-saas-console.web-saas-prod.svc.cluster.local:80
+            }
+
             # Static-only content split (3-tier ordered fallback):
             # Tier 1: CF Worker Free (weight 100, daily_budget 85000 / 100k free tier)
             # Tier 2: CF Pages direct Free (weight 0, role fallback, unlimited static requests)
@@ -346,6 +358,207 @@ spec:
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
                         weight 0
+                        role fallback
+                        connect_timeout 1500ms
+                        read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
+                    }
+                }
+            }
+
+            # Phase 2 OpenNext worker-owned immutable assets (100% Worker; VPS does not serve /_edge/*).
+            @opennext_auth_assets path /_edge/auth/*
+            handle @opennext_auth_assets {
+                hybrid_proxy {
+                    pool_name console-opennext-auth-assets
+                    mode dynamic_weighted
+                    latency_target 300ms
+                    retry_safe_methods GET HEAD
+
+                    upstream cf_opennext_auth https://frontend-ssr-auth-prod.manbuzhe2008.workers.dev {
+                        weight 100
+                        rewrite_host frontend-ssr-auth-prod.manbuzhe2008.workers.dev
+                        header_up X-Forwarded-By fluxgate-hybrid
+                        header_up X-Forwarded-Host console.svc.plus
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 1500ms
+                        read_timeout 5000ms
+                        daily_budget 85000
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /login
+                            method HEAD
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
+                    }
+
+                    upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+                        weight 0
+                        role fallback
+                        connect_timeout 1500ms
+                        read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
+                    }
+                }
+            }
+
+            @opennext_console_assets path /_edge/console/*
+            handle @opennext_console_assets {
+                hybrid_proxy {
+                    pool_name console-opennext-console-assets
+                    mode dynamic_weighted
+                    latency_target 300ms
+                    retry_safe_methods GET HEAD
+
+                    upstream cf_opennext_console https://frontend-ssr-console-prod.manbuzhe2008.workers.dev {
+                        weight 100
+                        rewrite_host frontend-ssr-console-prod.manbuzhe2008.workers.dev
+                        header_up X-Forwarded-By fluxgate-hybrid
+                        header_up X-Forwarded-Host console.svc.plus
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 1500ms
+                        read_timeout 5000ms
+                        daily_budget 85000
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /panel
+                            method HEAD
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200 307
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
+                    }
+
+                    upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+                        weight 0
+                        role fallback
+                        connect_timeout 1500ms
+                        read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
+                    }
+                }
+            }
+
+            # Phase 2 OpenNext Auth SSR boundary (weight 10 -> Worker, 90 -> VPS; SMTP/API excluded above).
+            @opennext_auth_ssr path /login /login/* /register /register/* /email-verification /email-verification/* /logout /logout/*
+            handle @opennext_auth_ssr {
+                hybrid_proxy {
+                    pool_name console-opennext-auth-ssr
+                    mode dynamic_weighted
+                    latency_target 300ms
+                    sticky_key cookie(xc_session)
+                    retry_safe_methods GET HEAD OPTIONS
+
+                    upstream cf_opennext_auth https://frontend-ssr-auth-prod.manbuzhe2008.workers.dev {
+                        weight 10
+                        rewrite_host frontend-ssr-auth-prod.manbuzhe2008.workers.dev
+                        header_up X-Forwarded-By fluxgate-hybrid
+                        header_up X-Forwarded-Host console.svc.plus
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 1500ms
+                        read_timeout 5000ms
+                        daily_budget 85000
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /login
+                            method HEAD
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
+                    }
+
+                    upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+                        weight 90
+                        role fallback
+                        connect_timeout 1500ms
+                        read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
+                    }
+                }
+            }
+
+            # Phase 2 OpenNext Console SSR boundary (weight 10 -> Worker, 90 -> VPS; /api/* excluded above).
+            @opennext_console_ssr path /panel /panel/* /referrals /referrals/*
+            handle @opennext_console_ssr {
+                hybrid_proxy {
+                    pool_name console-opennext-console-ssr
+                    mode dynamic_weighted
+                    latency_target 300ms
+                    sticky_key cookie(xc_session)
+                    retry_safe_methods GET HEAD OPTIONS
+
+                    upstream cf_opennext_console https://frontend-ssr-console-prod.manbuzhe2008.workers.dev {
+                        weight 10
+                        rewrite_host frontend-ssr-console-prod.manbuzhe2008.workers.dev
+                        header_up X-Forwarded-By fluxgate-hybrid
+                        header_up X-Forwarded-Host console.svc.plus
+                        header_up X-Forwarded-Proto https
+                        connect_timeout 1500ms
+                        read_timeout 5000ms
+                        daily_budget 85000
+                        fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /panel
+                            method HEAD
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200 307
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
+                    }
+
+                    upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+                        weight 90
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
