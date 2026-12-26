@@ -1,0 +1,172 @@
+---
+# Phase 2 Opt-in Reference Template: Fluxgate OpenNext Dual-Active Rollout
+# STATUS: STANDBY / OPT-IN ONLY — NOT included in kustomization.yaml and NOT reconciled by Flux.
+# DO NOT copy into fluxgate-helmrelease.yaml until:
+#   1) frontend-ssr-auth-prod and frontend-ssr-console-prod are rebuilt & deployed from main.
+#   2) Both Workers pass smoke checks on workers.dev (auth, session cookie, RSC, zero 5xx).
+#   3) Initial rollout starts strictly at cf_worker weight 0 / console_pod weight 100.
+#
+# HARD CONSTRAINT (SMTP / Email-Sending Pinning):
+#   ANY route or background worker involving SMTP email sending MUST stay strictly pinned
+#   on VPS (web-saas-console / web-saas-accounts). NEVER offload SMTP-capable routes to
+#   Cloudflare OpenNext Workers or CF edge.
+#   Note: All /api/* routes (including /api/auth/register/send, /api/auth/password/forgot*,
+#   /api/auth/password/reset*, /api/auth/verify-email*, contact mail send, and marketing
+#   email SMTP endpoints/workers) are explicitly pinned to VPS BEFORE any hybrid_proxy rule.
+metadata:
+  name: fluxgate-opennext-phase2-example
+  namespace: ingress-prod
+  reconciledByFlux: false
+  liveTrafficWeight: 0
+  targetHostnames:
+    - console.svc.plus
+    - xconnect.svc.plus
+  fallbackOrigin: http://web-saas-console.web-saas-prod.svc.cluster.local:80
+  fallbackOnStatus:
+    - 429
+    - 500
+    - 501
+    - 502
+    - 503
+    - 504
+    - 522
+    - 524
+  # Rollout ladder for BOTH frontend-ssr-auth-prod and frontend-ssr-console-prod.
+  # Always keep cf_worker_weight + console_pod_weight == 100.
+  rolloutStages:
+    - stage: 0-shadow-ready
+      cf_worker_weight: 0
+      console_pod_weight: 100
+      gate: Verify Worker health, TLS, and Fluxgate config reload with 0% live traffic.
+    - stage: 1-canary-10
+      cf_worker_weight: 10
+      console_pod_weight: 90
+      gate: Hold >=15m; verify 5xx rate <0.1%, p95 latency <= baseline, 0 auth/cookie loops.
+    - stage: 2-half-50
+      cf_worker_weight: 50
+      console_pod_weight: 50
+      gate: Hold >=30m; verify VPS CPU drop on web-saas-console and PG latency stability.
+    - stage: 3-full-100-with-hot-fallback
+      cf_worker_weight: 100
+      console_pod_weight: 0
+      gate: Keep web-saas-console running hot at role fallback for instant 429/5xx failover.
+  # Mandatory VPS-pinned exclusions (SMTP email sending, all APIs, agent discovery, probes).
+  vpsPinnedExclusions:
+    smtpAndEmailRoutes:
+      - /api/auth/register/send
+      - /api/auth/password/forgot
+      - /api/auth/password/forgot/*
+      - /api/auth/password/reset
+      - /api/auth/password/reset/*
+      - /api/auth/verify-email
+      - /api/auth/verify-email/send
+      - /api/contact*
+      - /api/marketing/email*
+      - /api/admin/marketing*
+    backgroundWorkers:
+      - ACCOUNTS_ENABLE_MARKETING_EMAIL_WORKER (web-saas-accounts Pod on VPS)
+      - ACCOUNTS_ENABLE_LEGACY_MARKETING_EMAIL_ROUTES (web-saas-accounts Pod on VPS)
+    otherVpsPinnedRoutes:
+      - /api/*
+      - /email/preferences
+      - /email/unsubscribe
+      - /robots.txt
+      - /sitemap.xml
+      - /llms.txt
+      - /auth.md
+      - /.well-known/*
+      - /healthz
+      - /livez
+      - "Accept: text/markdown"
+  rollbackRunbook:
+    cloudflareCache2s:
+      description: Clear http_request_cache_settings entrypoint rules in ~2s (append --dry-run to validate syntax safely).
+      commands:
+        - "cf rulesets entrypoint replace http_request_cache_settings --zone a342f194bf4f598ee62709ea2e4c885d --body '{\"rules\":[]}'"
+        - "cf rulesets entrypoint replace http_request_cache_settings --zone bf3427f83a2c52c8285ab3d741a6ee27 --body '{\"rules\":[]}'"
+      dryRunChecks:
+        - "cf rulesets entrypoint replace http_request_cache_settings --zone a342f194bf4f598ee62709ea2e4c885d --dry-run --body '{\"rules\":[]}'"
+        - "cf rulesets entrypoint replace http_request_cache_settings --zone bf3427f83a2c52c8285ab3d741a6ee27 --dry-run --body '{\"rules\":[]}'"
+    fluxgateConfig5s:
+      description: ConfigMap directory mount hot-reloads via ArcSwap in ~5s with zero Pod restart.
+      steps:
+        - "1) Set weight 0 on cf_opennext_auth / cf_opennext_console and weight 100 on console_pod (or revert the rollout PR)."
+        - "2) Reconcile immediately: flux reconcile helmrelease fluxgate -n ingress-prod --with-source"
+        - "3) Confirm ArcSwap reload: kubectl -n ingress-prod logs deploy/fluxgate --since=2m | grep -i reload"
+        - "4) Verify VPS origin response and zero 5xx: curl -sS -o /dev/null -w '%{http_code}\\n' https://console.svc.plus/login"
+fluxgateSnippetExample: |
+  # Merge into the `console.svc.plus` and/or `xconnect.svc.plus` site blocks of
+  # `services/prod-k3s-v6/ingress-prod/fluxgate-helmrelease.yaml` ONLY after Workers are verified.
+  # Replace worker URLs below with the deployed prod workers.dev hostnames if different.
+
+  # 0) HARD CONSTRAINT: SMTP / email-sending APIs and all /api/* stay strictly pinned on VPS.
+  @smtp_and_api_vps_pinned path /api/auth/register/send /api/auth/password/forgot /api/auth/password/forgot/* /api/auth/password/reset /api/auth/password/reset/* /api/auth/verify-email /api/auth/verify-email/send /api/contact* /api/marketing/email* /api/admin/marketing* /api/* /email/preferences /email/unsubscribe
+  handle @smtp_and_api_vps_pinned {
+      reverse_proxy http://web-saas-console.web-saas-prod.svc.cluster.local:80
+  }
+
+  # 0b) Discovery, markdown negotiation, and health probes stay pinned on VPS.
+  @agent_and_probes path /robots.txt /sitemap.xml /llms.txt /auth.md /.well-known/* /healthz /livez
+  handle @agent_and_probes {
+      reverse_proxy http://web-saas-console.web-saas-prod.svc.cluster.local:80
+  }
+
+  # 1) OpenNext Auth SSR boundary (pages only; SMTP/API routes excluded above).
+  # Step weights: 0 -> 10 -> 50 -> 100 (keep console_pod = 100 - cf_opennext_auth).
+  @opennext_auth_ssr path /login* /register* /email-verification* /logout* /account-recovery* /account-deletion*
+  handle @opennext_auth_ssr {
+      hybrid_proxy {
+          mode weighted_failover
+          retry_safe_methods GET HEAD OPTIONS
+          # Optional if verified in deployed Fluxgate build: sticky_key header(Cookie)
+
+          upstream cf_opennext_auth https://frontend-ssr-auth-prod.manbuzhe2008.workers.dev {
+              weight 0
+              rewrite_host frontend-ssr-auth-prod.manbuzhe2008.workers.dev
+              header_up X-Forwarded-By fluxgate-hybrid
+              header_up X-Forwarded-Host console.svc.plus
+              header_up X-Forwarded-Proto https
+              connect_timeout 1500ms
+              read_timeout 5000ms
+              daily_budget 85000
+              fallback_on_status 429 500 501 502 503 504 522 524
+          }
+
+          upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+              weight 100
+              role fallback
+              connect_timeout 1500ms
+              read_timeout 10000ms
+          }
+      }
+  }
+
+  # 2) OpenNext Console SSR boundary (panel/dashboard/referrals HTML shells only).
+  # Step weights: 0 -> 10 -> 50 -> 100 (keep console_pod = 100 - cf_opennext_console).
+  @opennext_console_ssr path /panel* /dashboard* /referrals*
+  handle @opennext_console_ssr {
+      hybrid_proxy {
+          mode weighted_failover
+          retry_safe_methods GET HEAD OPTIONS
+          # Optional if verified in deployed Fluxgate build: sticky_key header(Cookie)
+
+          upstream cf_opennext_console https://frontend-ssr-console-prod.manbuzhe2008.workers.dev {
+              weight 0
+              rewrite_host frontend-ssr-console-prod.manbuzhe2008.workers.dev
+              header_up X-Forwarded-By fluxgate-hybrid
+              header_up X-Forwarded-Host console.svc.plus
+              header_up X-Forwarded-Proto https
+              connect_timeout 1500ms
+              read_timeout 5000ms
+              daily_budget 85000
+              fallback_on_status 429 500 501 502 503 504 522 524
+          }
+
+          upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
+              weight 100
+              role fallback
+              connect_timeout 1500ms
+              read_timeout 10000ms
+          }
+      }
+  }
