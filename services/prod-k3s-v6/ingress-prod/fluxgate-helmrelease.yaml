@@ -92,7 +92,7 @@ spec:
                         fallback_on_status 429 500 501 502 503 504 522 524
                         fallback_on_header X-XConnect-Fallback=origin-go
                         health_check {
-                            path /healthz
+                            path /readyz
                             method GET
                             interval 60s
                             timeout 2s
