@@ -21,7 +21,7 @@ spec:
     replicaCount: 1
     image:
       repository: ghcr.io/shipyard-platform/fluxgate
-      tag: "sha-220de1e@sha256:c381c35c27efe233a8b120147dce6dfea384a1c6e5217bf9d7c21921f45b615f"
+      tag: "sha-c9934a0@sha256:5f2a3ffe84296a14467ff0972f28991faa2c7e66b4691eb4f8938eb84aec42cd"
       pullPolicy: IfNotPresent
     resources:
       requests:
@@ -76,7 +76,9 @@ spec:
             @xconnect_dual path /api/agent-server/v1/* /api/overlay/v1/* /api/auth/sync/*
             handle @xconnect_dual {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name accounts-xconnect-dual
+                    mode dynamic_weighted
+                    latency_target 200ms
                     sticky_key header(Authorization)
                     retry_safe_methods GET HEAD OPTIONS
 
@@ -89,6 +91,17 @@ spec:
                         daily_budget 25000
                         fallback_on_status 429 500 501 502 503 504 522 524
                         fallback_on_header X-XConnect-Fallback=origin-go
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream go_origin http://web-saas-xconnect-controller.web-saas-prod.svc.cluster.local:80 {
@@ -96,6 +109,15 @@ spec:
                         role fallback
                         connect_timeout 2000ms
                         read_timeout 15000ms
+                        health_check {
+                            path /readyz
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
@@ -104,7 +126,9 @@ spec:
             @portal_public_config path /api/internal/public-overview /api/internal/sandbox/guest
             handle @portal_public_config {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name accounts-portal-public-config
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD OPTIONS
 
                     upstream cf_worker https://portal-public-config-edge.manbuzhe2008.workers.dev {
@@ -115,6 +139,17 @@ spec:
                         read_timeout 3000ms
                         daily_budget 85000
                         fallback_on_status 429 501 502 503 504 522 524
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream go_origin http://web-saas-portal-public-config.web-saas-prod.svc.cluster.local:80 {
@@ -122,6 +157,7 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 5000ms
+                        health_check off
                     }
                 }
             }
@@ -129,7 +165,9 @@ spec:
             @task_session_orchestrator path /api/task-sessions* /api/v1/namespaces* /api/v1/sessions* /api/internal/task-scheduler/*
             handle @task_session_orchestrator {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name accounts-task-session
+                    mode dynamic_weighted
+                    latency_target 200ms
                     sticky_key header(Authorization)
                     retry_safe_methods GET HEAD OPTIONS
 
@@ -141,6 +179,17 @@ spec:
                         read_timeout 5000ms
                         daily_budget 85000
                         fallback_on_status 429 501 502 503 504 522 524
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream go_origin http://web-saas-task-session-orchestrator.web-saas-prod.svc.cluster.local:80 {
@@ -148,6 +197,7 @@ spec:
                         role fallback
                         connect_timeout 2000ms
                         read_timeout 10000ms
+                        health_check off
                     }
                 }
             }
@@ -155,7 +205,9 @@ spec:
             @xworkmate_profile_bridge path /api/auth/xworkmate/* /api/internal/bridge/credentials/introspect
             handle @xworkmate_profile_bridge {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name accounts-xworkmate-bridge
+                    mode dynamic_weighted
+                    latency_target 200ms
                     sticky_key header(Authorization)
                     retry_safe_methods GET HEAD OPTIONS
 
@@ -167,6 +219,17 @@ spec:
                         read_timeout 5000ms
                         daily_budget 85000
                         fallback_on_status 429 501 502 503 504 522 524
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream go_origin http://web-saas-xworkmate-profile-bridge.web-saas-prod.svc.cluster.local:80 {
@@ -174,6 +237,7 @@ spec:
                         role fallback
                         connect_timeout 2000ms
                         read_timeout 10000ms
+                        health_check off
                     }
                 }
             }
@@ -187,7 +251,9 @@ spec:
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name console-content-public
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD OPTIONS
 
                     upstream cf_content_edge https://content-service-edge.manbuzhe2008.workers.dev {
@@ -200,6 +266,17 @@ spec:
                         read_timeout 3000ms
                         daily_budget 85000
                         fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream cf_pages_direct https://xworktech-content-pages.pages.dev {
@@ -212,6 +289,16 @@ spec:
                         connect_timeout 1200ms
                         read_timeout 3000ms
                         fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200 301 302
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream vps_content_static http://content-static.web-saas-prod.svc.cluster.local:80 {
@@ -222,6 +309,7 @@ spec:
                         header_up X-Forwarded-Proto https
                         connect_timeout 300ms
                         read_timeout 3000ms
+                        health_check off
                     }
                 }
             }
@@ -232,7 +320,9 @@ spec:
             @console_pages_static path /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name console-pages-static
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD OPTIONS
 
                     upstream cf_pages https://ai-workspace-portal-prod.pages.dev {
@@ -242,6 +332,16 @@ spec:
                         connect_timeout 1500ms
                         read_timeout 5000ms
                         fallback_on_status 404 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -249,6 +349,15 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
@@ -266,7 +375,9 @@ spec:
             @content_public path /docs /docs/* /blogs /blogs/* /blog /blog/* /ebooks /ebooks/*
             handle @content_public {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name xworktech-content-public
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD OPTIONS
 
                     upstream cf_content_edge https://content-service-edge.manbuzhe2008.workers.dev {
@@ -279,6 +390,17 @@ spec:
                         read_timeout 3000ms
                         daily_budget 85000
                         fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /healthz
+                            method GET
+                            interval 60s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                            slow_start 30s
+                        }
                     }
 
                     upstream cf_pages_direct https://xworktech-content-pages.pages.dev {
@@ -291,6 +413,16 @@ spec:
                         connect_timeout 1200ms
                         read_timeout 3000ms
                         fallback_on_status 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200 301 302
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream vps_content_static http://content-static.web-saas-prod.svc.cluster.local:80 {
@@ -301,6 +433,7 @@ spec:
                         header_up X-Forwarded-Proto https
                         connect_timeout 300ms
                         read_timeout 3000ms
+                        health_check off
                     }
                 }
             }
@@ -312,7 +445,9 @@ spec:
             @console_pages_static path / /en /en/ /about /about/ /company /company/ /contact /contact/ /prices /prices/ /privacy /privacy/ /terms /terms/ /services /services/ /support /support/ /support/discussions /support/discussions/ /xworkmate-suite /xworkmate-suite/ /referral /referral/ /products /products/ /products/xconnect /products/xconnect/ /products/xconnect/referral /products/xconnect/referral/ /products/xconnect-zero /products/xconnect-zero/ /products/xworkmate /products/xworkmate/ /products/open-platform /products/open-platform/ /products/ai-workspace /products/ai-workspace/ /products/cloud-hub /products/cloud-hub/ /xconnect /xconnect/ /xscopehub /xscopehub/ /xcloudflow /xcloudflow/ /global-mesh /global-mesh/ /favicon.ico
             handle @console_pages_static {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name xworktech-pages-static
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD OPTIONS
 
                     upstream cf_pages https://ai-workspace-portal-prod.pages.dev {
@@ -322,6 +457,16 @@ spec:
                         connect_timeout 1500ms
                         read_timeout 5000ms
                         fallback_on_status 404 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -329,6 +474,15 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
@@ -336,7 +490,9 @@ spec:
             @portal_next_static path /_next/static/*
             handle @portal_next_static {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name xworktech-next-static
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD
 
                     upstream cf_pages https://ai-workspace-portal-prod.pages.dev {
@@ -346,6 +502,16 @@ spec:
                         connect_timeout 1500ms
                         read_timeout 5000ms
                         fallback_on_status 404 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream console_pod http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -353,6 +519,15 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
@@ -366,7 +541,9 @@ spec:
             @product_home path /products/xconnect /products/xconnect/
             handle @product_home {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name xconnect-product-home
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD
 
                     upstream xconnect_pages https://xconnect-product-pages.pages.dev {
@@ -376,6 +553,16 @@ spec:
                         connect_timeout 1500ms
                         read_timeout 3000ms
                         fallback_on_status 301 302 307 308 403 404 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /products/xconnect
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream portal_origin http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -383,6 +570,15 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
@@ -390,7 +586,9 @@ spec:
             @xconnect_next_static path /_next/static/*
             handle @xconnect_next_static {
                 hybrid_proxy {
-                    mode weighted_failover
+                    pool_name xconnect-next-static
+                    mode dynamic_weighted
+                    latency_target 200ms
                     retry_safe_methods GET HEAD
 
                     upstream xconnect_pages https://xconnect-product-pages.pages.dev {
@@ -400,6 +598,16 @@ spec:
                         connect_timeout 1500ms
                         read_timeout 5000ms
                         fallback_on_status 404 429 500 501 502 503 504 522 524
+                        health_check {
+                            path /products/xconnect
+                            method HEAD
+                            interval 15s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                            passive_fail_threshold 3
+                        }
                     }
 
                     upstream portal_origin http://web-saas-console.web-saas-prod.svc.cluster.local:80 {
@@ -407,6 +615,15 @@ spec:
                         role fallback
                         connect_timeout 1500ms
                         read_timeout 10000ms
+                        health_check {
+                            path /livez
+                            method GET
+                            interval 10s
+                            timeout 2s
+                            unhealthy_threshold 3
+                            healthy_threshold 2
+                            expected_status 200
+                        }
                     }
                 }
             }
