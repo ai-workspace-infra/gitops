@@ -173,12 +173,19 @@ spec:
             periodSeconds: 20
             successThreshold: 1
             timeoutSeconds: 5
+          # 2-vCPU (2000m) budget justification (60m soak 2026-12-25T16:15Z-17:16Z):
+          # PG sat pinned at 288m-301m across all 11 active 5m intervals while RAM stayed
+          # 206-267Mi (220-267Mi active, 206Mi recovery) and node CPU was 1253m-1564m (62-78%).
+          # Raising CPU limit 300m -> 600m (30% of 2 vCPU) removes CFS throttling while keeping
+          # >=1400m headroom for web-saas-console/accounts/traefik before Phase 2 SSR offload.
+          # Declared active prod-k3s-v6 sum: requests 800m (unchanged), limits 3855m -> 4155m.
+          # Memory request/limit and max_connections=40 are intentionally unchanged.
           resources:
             requests:
               cpu: 200m
               memory: 320Mi
             limits:
-              cpu: 300m
+              cpu: 600m
               memory: 512Mi
           volumeMounts:
             - name: data
